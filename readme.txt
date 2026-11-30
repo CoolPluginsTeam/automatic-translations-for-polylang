@@ -82,6 +82,7 @@ This addon works by duplicating and translating **page/post titles, content, ima
 * ✅ **Gemini Translation Support:** Use Gemini AI to generate high-quality, context-aware translations.
 * ✅ **Google Translate Widget Support:** Automate the translation process using the Google Translate Widget.
 * ✅ **OpenAI Translation Support:** Access OpenAI’s advanced language models for more natural translations.
+* ✅ **MCP Integration:** Use AI assistants like Claude, Codex, and Cursor to find missing translations, translate posts and pages, and manage languages on your Polylang site.
 * ✅ **Premium Support:** [Quick Support](https://coolplugins.net/support/?utm_source=atfp_plugin&utm_medium=readme&utm_campaign=support&utm_content=premium_support)
   (**Support time:- 24-48 hours**)
 
