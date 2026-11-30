@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: AutoPoly - AI Translation For Polylang 1.6.5\n"
+"Project-Id-Version: AutoPoly - AI Translation For Polylang 1.6.6\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/automatic-translations-for-polylang\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-18T06:54:43+00:00\n"
+"POT-Creation-Date: 2026-11-30T05:14:26+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: automatic-translations-for-polylang\n"
@@ -42,6 +42,7 @@ msgstr ""
 
 #: admin/atfp-dashboard/views/dashboard.php:27
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/popup-setting-modal/index.js:192
 msgid "Google Translate"
 msgstr ""
 
@@ -55,6 +56,7 @@ msgstr ""
 
 #: admin/atfp-dashboard/views/dashboard.php:45
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/popup-setting-modal/index.js:179
 msgid "Yandex Translate"
 msgstr ""
 
@@ -148,6 +150,8 @@ msgstr ""
 #: admin/atfp-dashboard/views/dashboard.php:161
 #: assets/automatic-translate/index.js:1
 #: assets/bulk-translate/index.js:1
+#: includes/src/automatic-translate/popup-setting-modal/providers.js:72
+#: includes/src/bulk-translate/setting-modal/providers.js:71
 msgid "Docs"
 msgstr ""
 
@@ -180,6 +184,12 @@ msgstr ""
 #: admin/atfp-dashboard/views/free-vs-pro.php:17
 #: assets/automatic-translate/index.js:1
 #: assets/bulk-translate/index.js:1
+#: includes/src/automatic-translate/component/translate-provider/index.js:88
+#: includes/src/automatic-translate/component/translate-provider/index.js:99
+#: includes/src/automatic-translate/component/translate-provider/index.js:110
+#: includes/src/bulk-translate/components/translate-provider/index.js:157
+#: includes/src/bulk-translate/components/translate-provider/index.js:168
+#: includes/src/bulk-translate/components/translate-provider/index.js:179
 msgid "Buy Pro"
 msgstr ""
 
@@ -197,6 +207,7 @@ msgstr ""
 
 #: admin/atfp-dashboard/views/free-vs-pro.php:27
 #: assets/bulk-translate/index.js:3
+#: includes/src/bulk-translate/components/pro-notice/bulk-choice.js:222
 msgid "Pro"
 msgstr ""
 
@@ -243,6 +254,7 @@ msgstr ""
 #: admin/atfp-dashboard/views/free-vs-pro.php:93
 #: assets/automatic-translate/index.js:1
 #: assets/js/atfp-elementor-translate-confirm-box.js:52
+#: includes/src/automatic-translate/index.js:224
 msgid "Bulk Translation"
 msgstr ""
 
@@ -841,6 +853,8 @@ msgstr ""
 
 #: automatic-translation-for-polylang.php:251
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/popup-string-modal/body.js:61
+#: includes/src/automatic-translate/popup-string-modal/body.js:108
 msgid "Translation"
 msgstr ""
 
@@ -886,6 +900,7 @@ msgstr ""
 
 #: automatic-translation-for-polylang.php:453
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/setting-modal/engines.js:84
 msgid "Dashboard"
 msgstr ""
 
@@ -963,6 +978,16 @@ msgstr ""
 #: assets/bulk-translate/index.js:3
 #: assets/bulk-translate/index.js:4
 #: assets/bulk-translate/index.js:8
+#: includes/src/bulk-translate/App.js:271
+#: includes/src/bulk-translate/App.js:272
+#: includes/src/bulk-translate/components/error-modal-box/index.js:76
+#: includes/src/bulk-translate/components/error-modal-box/index.js:77
+#: includes/src/bulk-translate/components/pro-notice/bulk-choice.js:257
+#: includes/src/bulk-translate/components/pro-notice/bulk-choice.js:258
+#: includes/src/bulk-translate/components/pro-notice/index.js:112
+#: includes/src/bulk-translate/components/pro-notice/index.js:113
+#: includes/src/bulk-translate/setting-modal/header.js:30
+#: includes/src/bulk-translate/setting-modal/header.js:31
 msgid "Close"
 msgstr ""
 
@@ -1074,6 +1099,8 @@ msgstr ""
 #: assets/automatic-translate/index.js:1
 #: assets/js/atfp-re-translation.js:87
 #: assets/js/atfp-re-translation.js:99
+#: includes/src/automatic-translate/index.js:144
+#: includes/src/automatic-translate/index.js:146
 msgid "Re-Translate"
 msgstr ""
 
@@ -1195,6 +1222,7 @@ msgstr ""
 
 #: helper/class-atfp-helper.php:977
 #: assets/bulk-translate/index.js:3
+#: includes/src/bulk-translate/components/pro-notice/bulk-choice.js:43
 msgid "(no title)"
 msgstr ""
 
@@ -1296,154 +1324,216 @@ msgstr ""
 
 #: assets/automatic-translate/index.js:1
 #: assets/bulk-translate/index.js:1
+#: includes/src/automatic-translate/popup-string-modal/header.js:15
 msgid "STEP 2 OF 2"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/popup-string-modal/header.js:17
 msgid "Start Automatic Translation Process"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/component/error-modal-box/index.js:70
+#: includes/src/automatic-translate/popup-setting-modal/header.js:13
+#: includes/src/automatic-translate/popup-string-modal/header.js:19
 msgid "close"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/component/translate-provider/google/index.js:46
 msgid "Google Translate could not load. This is usually caused by an ad blocker or privacy extension blocking translate.google.com - please disable it for this site and reload the page."
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/component/translate-provider/local-ai-translator/index.js:78
 msgid "Translate To"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
 #: assets/bulk-translate/index.js:1
+#: includes/src/automatic-translate/component/translate-provider/index.js:31
+#: includes/src/automatic-translate/component/translate-provider/index.js:43
+#: includes/src/bulk-translate/components/translate-provider/index.js:100
+#: includes/src/bulk-translate/components/translate-provider/index.js:142
 msgid "Choose Language"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
 #: assets/bulk-translate/index.js:1
+#: includes/src/automatic-translate/component/translate-provider/index.js:34
+#: includes/src/automatic-translate/component/translate-provider/index.js:46
+#: includes/src/automatic-translate/component/translate-provider/index.js:61
+#: includes/src/automatic-translate/component/translate-provider/index.js:77
+#: includes/src/bulk-translate/components/translate-provider/index.js:103
+#: includes/src/bulk-translate/components/translate-provider/index.js:116
+#: includes/src/bulk-translate/components/translate-provider/index.js:132
+#: includes/src/bulk-translate/components/translate-provider/index.js:145
 msgid "View Error"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
 #: assets/bulk-translate/index.js:1
+#: includes/src/automatic-translate/component/translate-provider/index.js:55
+#: includes/src/automatic-translate/component/translate-provider/index.js:71
+#: includes/src/bulk-translate/components/translate-provider/index.js:112
+#: includes/src/bulk-translate/components/translate-provider/index.js:126
 #, js-format
 msgid "Translate Using %s"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
 #: assets/bulk-translate/index.js:1
+#: includes/src/automatic-translate/component/translate-provider/index.js:84
+#: includes/src/automatic-translate/component/translate-provider/index.js:95
+#: includes/src/automatic-translate/component/translate-provider/index.js:106
+#: includes/src/bulk-translate/components/translate-provider/index.js:153
+#: includes/src/bulk-translate/components/translate-provider/index.js:164
+#: includes/src/bulk-translate/components/translate-provider/index.js:175
 #, js-format
 msgid "Translate Using %s Model"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/popup-string-modal/body.js:42
 msgid "Automatic translation is in progress...."
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/popup-string-modal/body.js:42
 msgid "It will take few minutes, enjoy ☕ coffee in this time!"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/popup-string-modal/body.js:42
 msgid "Please do not leave this window or browser tab while translation is in progress..."
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/popup-string-modal/body.js:59
+#: includes/src/automatic-translate/popup-string-modal/body.js:106
 msgid "S.No"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/popup-string-modal/body.js:60
+#: includes/src/automatic-translate/popup-string-modal/body.js:107
 msgid "Source Text"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/popup-string-modal/body.js:95
 msgid "No strings are available for translation"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/popup-string-modal/footer.js:11
 msgid "Wahooo! You have saved your valuable time via auto translating"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/popup-string-modal/footer.js:11
 msgid "characters using"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/popup-string-modal/footer.js:13
 msgid "Updating"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/popup-string-modal/footer.js:13
 msgid "Update Content"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
 #: assets/bulk-translate/index.js:1
+#: includes/src/automatic-translate/popup-setting-modal/header.js:8
+#: includes/src/bulk-translate/setting-modal/header.js:19
 msgid "STEP 1 OF 2"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/popup-setting-modal/header.js:10
 msgid "Select Translation Engine"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
 #: assets/bulk-translate/index.js:1
+#: includes/src/automatic-translate/popup-setting-modal/header.js:11
+#: includes/src/bulk-translate/setting-modal/engines.js:55
 msgid "Select an AI provider to automatically translate your content."
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
 #: assets/bulk-translate/index.js:1
+#: includes/src/automatic-translate/popup-setting-modal/providers.js:71
+#: includes/src/bulk-translate/setting-modal/providers.js:70
 #, js-format
 msgid "View %s Documentation"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
 #: assets/bulk-translate/index.js:1
+#: includes/src/automatic-translate/popup-setting-modal/footer.js:17
+#: includes/src/bulk-translate/setting-modal/footer.js:47
 msgid "Start Translation"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
 #: assets/bulk-translate/index.js:1
+#: includes/src/automatic-translate/component/error-modal-box/index.js:76
+#: includes/src/bulk-translate/components/error-modal-box/index.js:94
 msgid "Back"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/popup-setting-modal/index.js:176
 #, js-format
 msgid "Yandex Translate does not support the target language: %s."
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/popup-setting-modal/index.js:189
 #, js-format
 msgid "Google Translate does not support the target language: %s."
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/popup-setting-modal/index.js:156
 #, js-format
 msgid "%s AI Translator"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/popup-setting-modal/index.js:163
 msgid "Edge AI Translator"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/index.js:53
 msgid "⚠️ For accurate custom field translations, please disable the Custom Fields synchronization in "
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
 #: assets/bulk-translate/index.js:8
+#: includes/src/automatic-translate/index.js:59
+#: includes/src/bulk-translate/App.js:234
 msgid "Polylang settings"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/index.js:61
 msgid ". This may affect linked posts or pages."
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/index.js:69
 msgid "No block rules were found. It appears that the block-rules.JSON file could not be fetched, possibly because it is blocked by your server settings. Please check your server configuration to resolve this issue."
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/index.js:202
 msgid "AI"
 msgstr ""
 
@@ -1451,100 +1541,132 @@ msgstr ""
 #: assets/bulk-translate/index.js:8
 #: assets/js/atfp-elementor-translate-confirm-box.js:30
 #: assets/js/atfp-re-translation.js:62
+#: includes/src/automatic-translate/index.js:203
+#: includes/src/bulk-translate/App.js:262
 msgid "AI Translation"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
+#: includes/src/automatic-translate/index.js:209
 #, js-format
 msgid "Would you like to duplicate your original %s content and have it automatically translated into %s?"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
 #: assets/js/atfp-elementor-translate-confirm-box.js:39
+#: includes/src/automatic-translate/index.js:212
 msgid "Translate Now"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
 #: assets/js/atfp-elementor-translate-confirm-box.js:43
+#: includes/src/automatic-translate/index.js:216
 msgid "Translate Multiple Pages & Posts"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
 #: assets/js/atfp-elementor-translate-confirm-box.js:47
+#: includes/src/automatic-translate/index.js:219
 msgid "You’ve already translated"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
 #: assets/js/atfp-elementor-translate-confirm-box.js:49
+#: includes/src/automatic-translate/index.js:221
 msgid "characters manually."
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
 #: assets/js/atfp-elementor-translate-confirm-box.js:51
+#: includes/src/automatic-translate/index.js:223
 msgid "Save time by translating multiple posts and pages in multiple languages on one click with"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
 #: assets/js/atfp-elementor-translate-confirm-box.js:58
+#: includes/src/automatic-translate/index.js:229
 msgid "Get Pro for Bulk Translation"
 msgstr ""
 
 #: assets/automatic-translate/index.js:1
 #: assets/js/atfp-elementor-translate-confirm-box.js:65
+#: includes/src/automatic-translate/index.js:236
 msgid "Note: close this popup if you do not want AI translation."
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/components/translate-provider/yandex/index.js:64
 #, js-format
 msgid "Language %s(%s) is not supported by Yandex Translate"
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/components/translate-provider/yandex/index.js:150
+#: includes/src/bulk-translate/components/translate-provider/yandex/index.js:156
 msgid "Yandex translator script did not initialize. Please check network/CSP blocking yastatic.net."
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/components/translate-provider/yandex/index.js:170
 msgid "Yandex translation failed. Please retry or check network blocking."
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/components/translate-provider/google/index.js:231
+#: includes/src/bulk-translate/components/translate-provider/local-ai/index.js:164
+#: includes/src/bulk-translate/components/translate-provider/yandex/index.js:201
 msgid "No content to translate"
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/components/translate-provider/google/index.js:46
+#: includes/src/bulk-translate/components/translate-provider/google/index.js:137
 #, js-format
 msgid "Language %s(%s) is not supported by Google Translate"
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/components/translate-provider/local-ai/index.js:148
 msgid "No content found to translate"
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/bulk-translate.js:145
 msgid "N/A"
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/bulk-translate.js:160
+#: includes/src/bulk-translate/bulk-translate.js:162
+#: includes/src/bulk-translate/bulk-translate.js:164
+#: includes/src/bulk-translate/bulk-translate.js:166
+#: includes/src/bulk-translate/bulk-translate.js:168
+#: includes/src/bulk-translate/bulk-translate.js:198
 msgid "Post not created. Please try again."
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/bulk-translate.js:243
 msgid "No posts to translate data undefined"
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/bulk-translate.js:251
 msgid "No posts to translate untranslated data not found"
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/bulk-translate.js:255
 msgid "No posts to translate untranslated posts data not found"
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/bulk-translate.js:259
 msgid "No create translate post nonce"
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/bulk-translate.js:326
 #, js-format
 msgid "Set source language for this %s %s before translating."
 msgstr ""
@@ -1555,6 +1677,7 @@ msgid "Translations already exist for all selected %s in the chosen languages. T
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/bulk-translate.js:53
 msgid "This post editor type is not supported for translation"
 msgstr ""
 
@@ -1642,226 +1765,282 @@ msgid "Please wait until all translations for this %s are complete before review
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/setting-modal/header.js:21
 msgid "AI Translation Settings"
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/setting-modal/header.js:23
 msgid "Select your target languages and translation provider."
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/setting-modal/languages.js:42
 msgid "Select Languages"
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/setting-modal/languages.js:45
 msgid "Choose the languages you want to translate your content into."
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/setting-modal/languages.js:64
 msgid "Unselect All"
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/setting-modal/languages.js:65
 msgid "Select All"
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/setting-modal/engines.js:52
 msgid "Select Translation Provider"
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/setting-modal/engines.js:77
 msgid "No AI providers available"
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/setting-modal/engines.js:79
 msgid "All providers are currently disabled."
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/setting-modal/engines.js:82
 msgid "Go to"
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/setting-modal/engines.js:86
 msgid "to enable Yandex, Google, Chrome, or Edge built-in AI."
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/setting-modal/footer.js:29
 msgid "Please select at least one language."
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/setting-modal/footer.js:31
 msgid "Please select a translation provider."
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/components/pro-notice/index.js:25
 msgid "Translate 10× faster with Bulk Translation — save hours of manual work and effort."
 msgstr ""
 
 #: assets/bulk-translate/index.js:1
+#: includes/src/bulk-translate/components/pro-notice/index.js:29
 msgid "Translate In Bulk"
 msgstr ""
 
 #. translators: %s: post type label, for example Posts or Pages.
 #: assets/bulk-translate/index.js:3
+#: includes/src/bulk-translate/components/pro-notice/index.js:31
 #, js-format
 msgid "Send many %s through AI in a single run."
 msgstr ""
 
 #: assets/bulk-translate/index.js:3
+#: includes/src/bulk-translate/components/pro-notice/index.js:34
+#: includes/src/bulk-translate/components/pro-notice/index.js:55
 msgid "Better Accuracy"
 msgstr ""
 
 #: assets/bulk-translate/index.js:3
+#: includes/src/bulk-translate/components/pro-notice/index.js:35
+#: includes/src/bulk-translate/components/pro-notice/index.js:56
 msgid "Improved context-aware translations."
 msgstr ""
 
 #: assets/bulk-translate/index.js:3
+#: includes/src/bulk-translate/components/pro-notice/index.js:38
+#: includes/src/bulk-translate/components/pro-notice/index.js:59
 msgid "Save Time & Effort"
 msgstr ""
 
 #: assets/bulk-translate/index.js:3
+#: includes/src/bulk-translate/components/pro-notice/index.js:39
 msgid "No need to translate them one by one."
 msgstr ""
 
 #: assets/bulk-translate/index.js:3
+#: includes/src/bulk-translate/components/pro-notice/index.js:47
 msgid "Translating this editor is a <accent>Pro</accent> feature."
 msgstr ""
 
 #: assets/bulk-translate/index.js:3
+#: includes/src/bulk-translate/components/pro-notice/index.js:51
 msgid "More Editor Support"
 msgstr ""
 
 #: assets/bulk-translate/index.js:3
+#: includes/src/bulk-translate/components/pro-notice/index.js:52
 msgid "Translate content built without blocks, including the classic editor and page builders."
 msgstr ""
 
 #: assets/bulk-translate/index.js:3
+#: includes/src/bulk-translate/components/pro-notice/index.js:60
 msgid "No need to translate manually again."
 msgstr ""
 
 #: assets/bulk-translate/index.js:3
+#: includes/src/bulk-translate/components/pro-notice/index.js:65
 msgid "Unlock Re-Translation with AutoPoly Pro"
 msgstr ""
 
 #: assets/bulk-translate/index.js:3
+#: includes/src/bulk-translate/components/pro-notice/index.js:66
 msgid "Upgrade to Pro to re-translate existing content with AI."
 msgstr ""
 
 #: assets/bulk-translate/index.js:3
+#: includes/src/bulk-translate/components/pro-notice/index.js:67
 msgid "Already translated this content?"
 msgstr ""
 
 #: assets/bulk-translate/index.js:3
+#: includes/src/bulk-translate/components/pro-notice/index.js:68
 msgid "AutoPoly Pro lets you translate it again with AI whenever your original content changes."
 msgstr ""
 
 #: assets/bulk-translate/index.js:3
+#: includes/src/bulk-translate/components/pro-notice/index.js:72
 msgid "Re-translate Existing Content"
 msgstr ""
 
 #: assets/bulk-translate/index.js:3
+#: includes/src/bulk-translate/components/pro-notice/index.js:73
 msgid "Translate previously translated pages again with AI."
 msgstr ""
 
 #: assets/bulk-translate/index.js:3
+#: includes/src/bulk-translate/components/pro-notice/index.js:76
 msgid "Re-translate in One Click"
 msgstr ""
 
 #: assets/bulk-translate/index.js:3
+#: includes/src/bulk-translate/components/pro-notice/index.js:77
 msgid "Start AI re-translation quickly without recreating translations manually."
 msgstr ""
 
 #: assets/bulk-translate/index.js:3
+#: includes/src/bulk-translate/components/pro-notice/index.js:101
 msgid "AutoPoly Pro Feature"
 msgstr ""
 
 #: assets/bulk-translate/index.js:3
+#: includes/src/bulk-translate/components/pro-notice/index.js:103
 msgid "Upgrade to Pro to unlock advanced AI translation capabilities."
 msgstr ""
 
 #: assets/bulk-translate/index.js:3
+#: includes/src/bulk-translate/components/pro-notice/index.js:136
 msgid "Unlock <accent>AutoPoly Pro</accent>"
 msgstr ""
 
 #: assets/bulk-translate/index.js:3
+#: includes/src/bulk-translate/components/pro-notice/index.js:176
 msgid "Upgrade to Pro"
 msgstr ""
 
 #: assets/bulk-translate/index.js:3
+#: includes/src/bulk-translate/components/pro-notice/bulk-choice.js:238
 msgid "Bulk Translation is a Pro Feature"
 msgstr ""
 
 #. translators: 1: number of selected items, 2: post type label.
 #: assets/bulk-translate/index.js:4
+#: includes/src/bulk-translate/components/pro-notice/bulk-choice.js:243
 #, js-format
 msgid "You have selected <count>%1$d %2$s</count> for translation."
 msgstr ""
 
 #. translators: 1: position (always 1), 2: total selected, 3: singular post type label.
 #: assets/bulk-translate/index.js:5
+#: includes/src/bulk-translate/components/pro-notice/bulk-choice.js:270
 #, js-format
 msgid "Translate %1$d of %2$d %3$s"
 msgstr ""
 
 #. translators: %s: singular post type label.
 #: assets/bulk-translate/index.js:6
+#: includes/src/bulk-translate/components/pro-notice/bulk-choice.js:293
 #, js-format
 msgid "Translate This %s"
 msgstr ""
 
 #: assets/bulk-translate/index.js:6
+#: includes/src/bulk-translate/components/pro-notice/bulk-choice.js:305
 msgid "Choose Another Page"
 msgstr ""
 
 #: assets/bulk-translate/index.js:6
+#: includes/src/bulk-translate/components/pro-notice/bulk-choice.js:316
 msgid "AutoPoly Free allows you to translate <one>one page at a time.</one> Continue with a single untranslated page, or go back and choose another pages."
 msgstr ""
 
 #: assets/bulk-translate/index.js:6
+#: includes/src/bulk-translate/components/pro-notice/bulk-choice.js:325
 msgid "Bulk Translate All Pages (Pro)"
 msgstr ""
 
 #. translators: 1: number of additional selected items not shown, 2: post type label.
 #: assets/bulk-translate/index.js:7
+#: includes/src/bulk-translate/components/pro-notice/bulk-choice.js:348
 #, js-format
 msgid "+ %1$d more %2$s"
 msgstr ""
 
 #. translators: 1: total selected items, 2: post type label.
 #: assets/bulk-translate/index.js:8
+#: includes/src/bulk-translate/components/pro-notice/bulk-choice.js:367
 #, js-format
 msgid "Translate %1$d %2$s at Once"
 msgstr ""
 
 #: assets/bulk-translate/index.js:8
+#: includes/src/bulk-translate/components/pro-notice/bulk-choice.js:379
 msgid "Upgrade for Bulk Translation"
 msgstr ""
 
 #: assets/bulk-translate/index.js:8
+#: includes/src/bulk-translate/App.js:18
 msgid "You need to select one page for translation."
 msgstr ""
 
 #: assets/bulk-translate/index.js:8
+#: includes/src/bulk-translate/App.js:42
 msgid "Yandex Translate does not support the selected target language(s)."
 msgstr ""
 
 #: assets/bulk-translate/index.js:8
+#: includes/src/bulk-translate/App.js:49
 msgid "Google Translate does not support the selected target language(s)."
 msgstr ""
 
 #: assets/bulk-translate/index.js:8
+#: includes/src/bulk-translate/App.js:264
 msgid "Nothing is ready to translate yet."
 msgstr ""
 
 #: assets/bulk-translate/index.js:8
+#: includes/src/bulk-translate/App.js:290
 msgid "No Page Selected"
 msgstr ""
 
 #: assets/bulk-translate/index.js:8
+#: includes/src/bulk-translate/App.js:228
 msgid "For accurate custom field translations, please disable the Custom Fields synchronization in "
 msgstr ""
 
 #: assets/bulk-translate/index.js:8
+#: includes/src/bulk-translate/App.js:236
 #, js-format
 msgid ". This may affect linked %s."
 msgstr ""
