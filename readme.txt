@@ -275,7 +275,6 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 == Changelog ==
 
 = Version 1.6.7 | 23 December 2026 =
-* **Fixed:** XSS vulnerability in translated content.
 * **Improved:** Tightened capability checks on translation REST endpoints.
 
 = Version 1.6.6 | 30 November 2026 =
