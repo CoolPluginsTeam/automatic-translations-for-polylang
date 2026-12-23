@@ -883,6 +883,14 @@ if (! class_exists('ATFP_Helper')) {
 				return false;
 			}
 
+			// Bulk translation creates posts, so don't show the UI or print its nonces
+			// for users who cannot create posts of this type.
+			$atfp_post_type_object = get_post_type_object( $valid_post_type );
+
+			if ( ! $atfp_post_type_object || ! current_user_can( $atfp_post_type_object->cap->edit_posts ) || ! current_user_can( $atfp_post_type_object->cap->create_posts ) ) {
+				return false;
+			}
+
 			return true;
 		}
 

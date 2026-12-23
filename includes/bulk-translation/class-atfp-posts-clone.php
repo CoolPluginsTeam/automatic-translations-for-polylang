@@ -187,8 +187,18 @@ class ATFPP_Posts_Clone {
 				}
 			}
 
+			// Merge per tag so source attributes are added to the core rules instead of replacing them.
+			$merged_allowed_tags = $default_allowed_tags;
+			foreach ( $existing_allowed_tags as $existing_tag => $existing_attrs ) {
+				$core_attrs = isset( $merged_allowed_tags[ $existing_tag ] ) && is_array( $merged_allowed_tags[ $existing_tag ] ) ? $merged_allowed_tags[ $existing_tag ] : array();
+				$merged_allowed_tags[ $existing_tag ] = array_merge( $core_attrs, is_array( $existing_attrs ) ? $existing_attrs : array() );
+			}
+
 			// Apply the allowed tags
-			$allowed_tags = apply_filters( 'atfp/bulk_translation/allowed_tags', array_merge( $default_allowed_tags, $existing_allowed_tags ) );
+			$allowed_tags = apply_filters( 'atfp/bulk_translation/allowed_tags', $merged_allowed_tags );
+
+			// Filters may add entries too; event handlers and executable tags are never allowed.
+			$allowed_tags = $this->remove_unsafe_allowed_html( $allowed_tags );
 
 			// Add the filter to allow the flex styles
 			add_filter( 'safe_style_css', array( $this, 'atfp_allow_flex_styles' ), 10, 1 );
@@ -313,6 +323,20 @@ class ATFPP_Posts_Clone {
 		}
 
 		$tr_post = array_intersect_key( (array) $tr_post, $columns );
+
+		// $wpdb->update() skips wp_insert_post_data()/content_save_pre, so run the same
+		// kses core applies on save for users without unfiltered_html. Content that came
+		// from the request was already filtered above with the source based allow-list.
+		if ( ! current_user_can( 'unfiltered_html' ) ) {
+			foreach ( array( 'post_content', 'post_excerpt', 'post_title' ) as $kses_column ) {
+				if ( isset( $tr_post[ $kses_column ] ) && is_string( $tr_post[ $kses_column ] ) ) {
+					if ( 'post_content' === $kses_column && isset( $post_data['post_content'] ) ) {
+						continue;
+					}
+					$tr_post[ $kses_column ] = wp_kses_post( $tr_post[ $kses_column ] );
+				}
+			}
+		}
 
 		if(!empty($tr_post)){
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Don't use wp_update_post to avoid conflict (reverse sync) and dynamic data sanitized according to the column type.
@@ -547,15 +571,51 @@ class ATFPP_Posts_Clone {
 		return true;
 	}
 
+	/**
+	 * Remove event handlers and executable tags from a wp_kses allow-list.
+	 *
+	 * @param mixed $allowed_tags Allow-list, as returned by the allowed_tags filter.
+	 * @return array
+	 */
+	private function remove_unsafe_allowed_html( $allowed_tags ) {
+		if ( ! is_array( $allowed_tags ) ) {
+			return wp_kses_allowed_html( 'post' );
+		}
+
+		foreach ( $allowed_tags as $tag => $attrs ) {
+			if ( in_array( strtolower( (string) $tag ), ATFP_Sanitized_Content::get_disallowed_source_tags(), true ) ) {
+				unset( $allowed_tags[ $tag ] );
+				continue;
+			}
+
+			if ( ! is_array( $attrs ) ) {
+				continue;
+			}
+
+			foreach ( array_keys( $attrs ) as $attr ) {
+				if ( ATFP_Sanitized_Content::is_unsafe_source_attribute( strtolower( (string) $attr ) ) ) {
+					unset( $allowed_tags[ $tag ][ $attr ] );
+				}
+			}
+		}
+
+		return $allowed_tags;
+	}
+
 	private function allowed_tags_in_string( $string ) {
 		$tags = array();
 
 		// Match all opening tags with attributes (skip closing tags)
-		preg_match_all( '/<([a-zA-Z0-9]+)([^>]*)>/i', $string, $matches, PREG_SET_ORDER );
+		preg_match_all( '/<([a-zA-Z0-9\-]+)([^>]*)>/i', $string, $matches, PREG_SET_ORDER );
 
 		foreach ( $matches as $match ) {
 			$tagName    = strtolower( $match[1] );
 			$attrString = trim( $match[2] );
+
+			// Never let the source introduce executable/embedding tags.
+			if ( in_array( $tagName, ATFP_Sanitized_Content::get_disallowed_source_tags(), true ) ) {
+				continue;
+			}
 
 			// Ensure tag key exists
 			if ( ! isset( $tags[ $tagName ] ) ) {
@@ -563,9 +623,15 @@ class ATFPP_Posts_Clone {
 			}
 
 			// Extract attributes inside this tag
-			if ( preg_match_all( '/([a-zA-Z0-9\-:]+)(\s*=\s*(".*?"|\'.*?\'|[^\s>]+))?/', $attrString, $attrMatches, PREG_SET_ORDER ) ) {
+			// "_" is part of an attribute name, so "data-x_ontoggle" is not read as "ontoggle".
+			if ( preg_match_all( '/(?:^|\s|\/)([_a-zA-Z][-_a-zA-Z0-9:.]*)(\s*=\s*("[^"]*"|\'[^\']*\'|[^\s"\'>]+))?/', $attrString, $attrMatches, PREG_SET_ORDER ) ) {
 				foreach ( $attrMatches as $attr ) {
 					$attrName = strtolower( $attr[1] );
+
+					// Block every event handler and other attributes that can execute code.
+					if ( ATFP_Sanitized_Content::is_unsafe_source_attribute( $attrName ) ) {
+						continue;
+					}
 
 					// Only add if attribute does not already exist
 					if ( ! array_key_exists( $attrName, $tags[ $tagName ] ) ) {

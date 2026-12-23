@@ -4,7 +4,7 @@ Tags: Polylang, AI Translation, Content Translation, Translate
 Requires at least: 5.3.1
 Tested up to: 7.2
 Requires PHP: 5.6
-Stable tag: 1.6.6
+Stable tag: 1.6.7
 Author URI: https://coolplugins.net/?utm_source=atfp_plugin&utm_medium=readme&utm_campaign=author_page&utm_content=plugins_list
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -273,6 +273,10 @@ Yes, this plugin supports automatic translations for content created with the Cl
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team help validate, triage and handle any security vulnerabilities.[Report a security vulnerability](https://patchstack.com/database/wordpress/plugin/automatic-translations-for-polylang/vdp)
 
 == Changelog ==
+
+= Version 1.6.7 | 23 December 2026 =
+* **Fixed:** XSS vulnerability in translated content.
+* **Improved:** Tightened capability checks on translation REST endpoints.
 
 = Version 1.6.6 | 30 November 2026 =
 * **Added:** German, French, Spanish, and Italian language translations.
