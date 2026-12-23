@@ -150,6 +150,17 @@ if ( ! class_exists( 'ATFP_Register_Route' ) ) :
 			if ( ! current_user_can( 'edit_posts' ) ) {
 				return new \WP_Error( 'rest_forbidden', __( 'You are not authorized to perform this action.', 'automatic-translations-for-polylang' ), array( 'status' => 403 ) );
 			}
+
+			// Creating a translation needs the same capability as creating that post type.
+			$route_post_id = absint( $request->get_param( 'post_id' ) );
+			if ( $route_post_id ) {
+				$route_post_type = get_post_type_object( get_post_type( $route_post_id ) );
+
+				if ( ! current_user_can( 'edit_post', $route_post_id ) || ! $route_post_type || ! current_user_can( $route_post_type->cap->create_posts ) ) {
+					return new \WP_Error( 'rest_forbidden', __( 'You are not authorized to perform this action.', 'automatic-translations-for-polylang' ), array( 'status' => 403 ) );
+				}
+			}
+
 			return true;
 		}
 

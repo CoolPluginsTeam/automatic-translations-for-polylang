@@ -62,7 +62,9 @@ if ( ! class_exists( 'ATFP_Sanitized_Content' ) ) :
 	 */
 	private function extract_allowed_html_from_string( string $html ): array {
 
-		$allowed_html = array();
+		// Start from the core post allow-list. Tags/attributes found in the source
+		// are only added on top of it, and never replace core attribute rules.
+		$allowed_html = wp_kses_allowed_html( 'post' );
 
 		if ( empty( $html ) ) {
 			return $allowed_html;
@@ -79,7 +81,12 @@ if ( ! class_exists( 'ATFP_Sanitized_Content' ) ) :
 
 			$tag = strtolower( $tag_match[1] );
 
-			if ( ! isset( $allowed_html[ $tag ] ) ) {
+			// Never let the source introduce executable/embedding tags.
+			if ( in_array( $tag, self::get_disallowed_source_tags(), true ) ) {
+				continue;
+			}
+
+			if ( ! isset( $allowed_html[ $tag ] ) || ! is_array( $allowed_html[ $tag ] ) ) {
 				$allowed_html[ $tag ] = array();
 			}
 
@@ -89,8 +96,10 @@ if ( ! class_exists( 'ATFP_Sanitized_Content' ) ) :
 
 			$attr_string = trim( $tag_match[2] );
 
+			// Attribute names follow the HTML/core rules: "_" is part of the name,
+			// so "data-x_ontoggle" is one data attribute, not "data-x" + "ontoggle".
 			preg_match_all(
-				'/([a-z0-9\-:]+)(\s*=\s*("[^"]*"|\'[^\']*\'|[^\s"\'>]+))?/i',
+				'/(?:^|\s|\/)([_a-z][-_a-z0-9:.]*)(\s*=\s*("[^"]*"|\'[^\']*\'|[^\s"\'>]+))?/i',
 				$attr_string,
 				$attr_matches,
 				PREG_SET_ORDER
@@ -104,12 +113,8 @@ if ( ! class_exists( 'ATFP_Sanitized_Content' ) ) :
 					continue;
 				}
 
-				// Block unsafe attributes.
-				if ( in_array(
-					$attr,
-					array( 'onclick', 'onload', 'onerror', 'onmouseover' ),
-					true
-				) ) {
+				// Block every event handler and other attributes that can execute code.
+				if ( self::is_unsafe_source_attribute( $attr ) ) {
 					continue;
 				}
 
@@ -117,9 +122,91 @@ if ( ! class_exists( 'ATFP_Sanitized_Content' ) ) :
 			}
 		}
 
-		// Safety fallback.
-		if ( empty( $allowed_html ) ) {
-			$allowed_html = wp_kses_allowed_html( 'post' );
+		return $allowed_html;
+	}
+
+	/**
+	 * Tags that must never be allowed because they appear in the source HTML.
+	 *
+	 * @return string[]
+	 */
+	public static function get_disallowed_source_tags(): array {
+		return array(
+			'script',
+			'iframe',
+			'frame',
+			'frameset',
+			'object',
+			'embed',
+			'applet',
+			'link',
+			'meta',
+			'base',
+			'noscript',
+			'noembed',
+			'noframes',
+			'xmp',
+			'plaintext',
+			'template',
+			'portal',
+		);
+	}
+
+	/**
+	 * Whether an attribute found in the source HTML must not be allow-listed.
+	 *
+	 * Blocks all event handlers (on*), attributes that load or embed active
+	 * content, and non data-* namespaced attributes (e.g. xlink:href).
+	 *
+	 * @param string $attr Lower-cased attribute name.
+	 * @return bool
+	 */
+	public static function is_unsafe_source_attribute( string $attr ): bool {
+		$attr = strtolower( trim( $attr ) );
+
+		if ( '' === $attr || 0 === strpos( $attr, 'on' ) ) {
+			return true;
+		}
+
+		if ( false !== strpos( $attr, ':' ) && 0 !== strpos( $attr, 'data-' ) && 0 !== strpos( $attr, 'aria-' ) ) {
+			return true;
+		}
+
+		return in_array(
+			$attr,
+			array( 'srcdoc', 'formaction', 'http-equiv', 'background', 'dynsrc', 'lowsrc', 'fscommand', 'seeksegmenttime' ),
+			true
+		);
+	}
+
+	/**
+	 * Allow-list for translated block markup.
+	 *
+	 * Same as the HTML allow-list, but keeps the attributes WordPress core puts on
+	 * block <svg> icons (details, social links, file, ...). Inline SVG from the
+	 * source is otherwise left out.
+	 *
+	 * @param array $allowed_html Allow-list used for HTML content.
+	 * @return array
+	 */
+	private function get_block_allowed_html( array $allowed_html ): array {
+		$svg_attrs = array(
+			'xmlns'       => true,
+			'width'       => true,
+			'height'      => true,
+			'viewbox'     => true,
+			'viewBox'     => true,
+			'aria-hidden' => true,
+			'focusable'   => true,
+			'role'        => true,
+			'class'       => true,
+			'style'       => true,
+			'fill'        => true,
+		);
+
+		foreach ( array( 'svg', 'path', 'g', 'polygon', 'rect', 'circle' ) as $svg_tag ) {
+			$existing                 = isset( $allowed_html[ $svg_tag ] ) && is_array( $allowed_html[ $svg_tag ] ) ? $allowed_html[ $svg_tag ] : array();
+			$allowed_html[ $svg_tag ] = array_merge( $existing, $svg_attrs );
 		}
 
 		return $allowed_html;
@@ -280,7 +367,7 @@ if ( ! class_exists( 'ATFP_Sanitized_Content' ) ) :
 			$allowed_html_tags    = $this->extract_allowed_html_from_string( $this->source_html );
 			$boolean_attrs_to_fix = $this->get_boolean_attrs_without_value( $this->source_html );
 
-			$sanitized = $this->sanitize_block_list( $blocks, $allowed_html_tags, $boolean_attrs_to_fix );
+			$sanitized = $this->sanitize_block_list( $blocks, $this->get_block_allowed_html( $allowed_html_tags ), $boolean_attrs_to_fix );
 
 			remove_filter( 'safe_style_css', array( $this, 'autopoly_allow_flex_styles' ), 10 );
 
