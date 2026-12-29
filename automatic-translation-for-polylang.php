@@ -633,6 +633,9 @@ if (! class_exists('AutoPoly')) {
 
 
 			new ATFP_Register_Route('atfp-translate');
+
+			require_once ATFP_DIR_PATH . 'includes/background/class-atfpp-bg-loader.php';
+			ATFPP_BG_Loader::boot();
 		}
 
 		public function atfp_admin_notice()
@@ -1159,6 +1162,7 @@ if (! class_exists('AutoPoly')) {
 		public static function atfp_activate()
 		{
 			self::atfp_translation_string_migration();
+			ATFPP_BG_Schema::install();
 			update_option('atfp-v', ATFP_V);
 			update_option('atfp-type', 'FREE');
 
