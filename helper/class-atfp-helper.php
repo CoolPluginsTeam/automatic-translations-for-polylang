@@ -233,6 +233,11 @@ if (! class_exists('ATFP_Helper')) {
 						continue;
 					}
 
+					// An attribute read from the saved HTML (`source`) is not in the comment at all: its text is in the HTML, which is translated there.
+					if ( ! empty( $block_type->attributes[ $attr_key ]['source'] ) ) {
+						continue;
+					}
+
 					$default_value = $block_type->attributes[ $attr_key ]['default'];
 					if ( ! is_string( $default_value ) || '' === $default_value ) {
 						continue;

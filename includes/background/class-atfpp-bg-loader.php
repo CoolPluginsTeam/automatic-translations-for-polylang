@@ -16,13 +16,19 @@ if ( ! class_exists( 'ATFPP_BG_Loader' ) ) {
 	final class ATFPP_BG_Loader {
 
 		/**
-		 * Load the schema class and make sure the tables are up to date on every request,
+		 * Load the components and make sure the tables are up to date on every request,
 		 * so a plugin update creates the tables without re-activation.
 		 *
 		 * @return void
 		 */
 		public static function boot() {
-			require_once __DIR__ . '/class-atfpp-bg-schema.php';
+			require_once ATFP_DIR_PATH . 'includes/background/class-atfpp-bg-schema.php';
+
+			// The engine: the text units of an HTML string, then the editor of a post and the segmenter of each editor.
+			require_once ATFP_DIR_PATH . 'includes/background/engine/class-atfpp-html-units.php';
+			require_once ATFP_DIR_PATH . 'includes/background/engine/class-atfpp-editor-detector.php';
+			require_once ATFP_DIR_PATH . 'includes/background/engine/segmenters/class-atfpp-segmenter-gutenberg.php';
+			require_once ATFP_DIR_PATH . 'includes/background/engine/class-atfpp-segment-engine.php';
 
 			add_action( 'init', array( 'ATFPP_BG_Schema', 'maybe_upgrade' ), 5 );
 		}
