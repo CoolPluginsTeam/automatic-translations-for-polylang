@@ -23,7 +23,8 @@ if ( ! class_exists( 'ATFPP_Segment_Engine' ) ) {
 		 * The segmenter class of each editor that can be read.
 		 */
 		const SEGMENTERS = array(
-			ATFPP_Editor_Detector::BLOCK => 'ATFPP_Segmenter_Gutenberg',
+			ATFPP_Editor_Detector::BLOCK     => 'ATFPP_Segmenter_Gutenberg',
+			ATFPP_Editor_Detector::ELEMENTOR => 'ATFPP_Segmenter_Elementor',
 		);
 
 		/**
