@@ -30,6 +30,8 @@ if ( ! class_exists( 'ATFPP_BG_Loader' ) ) {
 			require_once ATFP_DIR_PATH . 'includes/background/engine/segmenters/class-atfpp-segmenter-gutenberg.php';
 			require_once ATFP_DIR_PATH . 'includes/background/engine/segmenters/class-atfpp-segmenter-classic.php';
 			require_once ATFP_DIR_PATH . 'includes/background/engine/segmenters/class-atfpp-segmenter-elementor.php';
+			require_once ATFP_DIR_PATH . 'includes/background/engine/class-atfpp-meta-rules.php';
+			require_once ATFP_DIR_PATH . 'includes/background/engine/segmenters/class-atfpp-segmenter-fields.php';
 			require_once ATFP_DIR_PATH . 'includes/background/engine/class-atfpp-segment-engine.php';
 
 			add_action( 'init', array( 'ATFPP_BG_Schema', 'maybe_upgrade' ), 5 );

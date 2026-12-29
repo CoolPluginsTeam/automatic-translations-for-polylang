@@ -1495,5 +1495,51 @@ if ( ! class_exists( 'ATFPP_Segmenter_Classic' ) ) {
 
 			return $raw;
 		}
+
+		/**
+		 * Compute a SHA-256 fingerprint for a list of segmenter items.
+		 *
+		 * @param array[] $items Items with prefix and string keys.
+		 * @return string
+		 */
+		public static function hash_items( array $items ) {
+			$parts = array();
+
+			foreach ( $items as $item ) {
+				$parts[] = array( $item['prefix'], $item['string'] );
+			}
+
+			return hash( 'sha256', (string) wp_json_encode( $parts ) );
+		}
+
+		/**
+		 * Extract a segment set from a list of collected field items.
+		 *
+		 * @param string  $builder Segmenter builder key (fields).
+		 * @param array[] $items   Collected items.
+		 * @return array
+		 */
+		public static function extract_items( $builder, array $items ) {
+			$set = array(
+				'builder'      => $builder,
+				'content_hash' => self::hash_items( $items ),
+				'segments'     => array(),
+				'skipped'      => array(),
+			);
+
+			foreach ( $items as $item ) {
+				$read = self::extract_text( $item['string'], $item['prefix'], $item['label'] );
+
+				foreach ( $read['segments'] as $segment ) {
+					$set['segments'][] = $segment;
+				}
+
+				foreach ( $read['skipped'] as $skipped ) {
+					$set['skipped'][] = $skipped;
+				}
+			}
+
+			return $set;
+		}
 	}
 }

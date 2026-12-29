@@ -1071,6 +1071,31 @@ if (! class_exists('ATFP_Helper')) {
 		}
 
 		/**
+		 * Reads a custom field value of a post for translation.
+		 *
+		 * WordPress allows more than one postmeta row under the same key. This returns a single unserialized value when
+		 * the key has exactly one row, or an indexed array of unserialized values, one per row, when it has more, so the
+		 * caller can translate every row and not only the first one.
+		 *
+		 * @param int    $post_id Post ID the custom field belongs to.
+		 * @param string $key     Meta key to read.
+		 * @return mixed|array|null Null when the key has no rows.
+		 */
+		public static function get_post_meta_value_for_translation( $post_id, $key ) {
+			$raw_values = get_post_meta( absint( $post_id ), (string) $key, false );
+
+			if ( empty( $raw_values ) || ! is_array( $raw_values ) ) {
+				return null;
+			}
+
+			if ( 1 === count( $raw_values ) ) {
+				return maybe_unserialize( $raw_values[0] );
+			}
+
+			return array_map( 'maybe_unserialize', $raw_values );
+		}
+
+		/**
 		 * Collects ACF text/textarea/wysiwyg meta keys for a post, including nested repeater and flexible-content rows.
 		 *
 		 * Nested keys (e.g. repeater_0_title) are stored as public post meta with a matching _key field reference.
