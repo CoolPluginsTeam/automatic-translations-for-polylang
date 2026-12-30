@@ -70,7 +70,7 @@ if (! class_exists('AutoPoly')) {
 		private function __construct()
 		{
 			$this->atfp_load_files();
-			add_action( 'plugins_loaded', array( __CLASS__, 'atfp_load_background' ), 1 );
+			add_action( 'plugins_loaded', array( __CLASS__, 'atfp_load_background' ), 0 );
 			register_activation_hook(ATFP_FILE, array($this, 'atfp_activate'));
 			register_deactivation_hook(ATFP_FILE, array($this, 'atfp_deactivate'));
 			add_action('admin_menu', array($this, 'atfp_add_submenu_page'), 11);
@@ -639,7 +639,8 @@ if (! class_exists('AutoPoly')) {
 		/**
 		 * Load the background translation layer (tables, engine, queue).
 		 *
-		 * It runs on `plugins_loaded`, after every plugin file was included. When AutoPoly Pro is loaded it has the same
+		 * It runs on `plugins_loaded` priority 0, after every plugin file was included and before Polylang reads the
+		 * `pll_context` filter (priority 1). When AutoPoly Pro is loaded it has the same
 		 * classes (a full version of them), so the free plugin leaves them to Pro: two sets of classes with one name would
 		 * give Pro the smaller copy of the free plugin for as long as both are active, for example while Pro is being activated.
 		 *

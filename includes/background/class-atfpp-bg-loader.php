@@ -47,11 +47,15 @@ if ( ! class_exists( 'ATFPP_BG_Loader' ) ) {
 			require_once ATFP_DIR_PATH . 'includes/background/queue/class-atfpp-queue-runs.php';
 			require_once ATFP_DIR_PATH . 'includes/background/queue/class-atfpp-scheduler.php';
 			require_once ATFP_DIR_PATH . 'includes/background/queue/class-atfpp-browser-resume.php';
+			require_once ATFP_DIR_PATH . 'includes/background/queue/class-atfpp-browser-jobs.php';
+			require_once ATFP_DIR_PATH . 'includes/background/queue/class-atfpp-queue-rest.php';
 
 			add_action( 'init', array( 'ATFPP_BG_Schema', 'maybe_upgrade' ), 5 );
 
 			ATFPP_Scheduler::boot();
 			ATFPP_Browser_Resume::boot();
+			ATFPP_Browser_Jobs::boot();
+			ATFPP_Queue_REST::boot();
 
 			// A deleted page takes its rows of the ledger and the pairs table with it.
 			add_action( 'deleted_post', array( 'ATFPP_Ledger', 'on_deleted_post' ), 10, 1 );
