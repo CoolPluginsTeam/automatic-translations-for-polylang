@@ -438,14 +438,23 @@ class ATFPP_Posts_Clone {
 		// Check if the current post has Elementor data
 		if ( '' !== $current_post_elementor_data ) {
 			if ( class_exists( 'Elementor\Plugin' ) ) {
-				$plugin   = \Elementor\Plugin::$instance;
-				$document = $plugin->documents->get( $tr_id );
+				$plugin = \Elementor\Plugin::$instance;
+				// Bypass the document cache: wp_insert_post runs before _elementor_template_type is copied, so a cached instance would have the wrong type.
+				$document = $plugin->documents->get( $tr_id, false );
+				$elements = json_decode( $elementor_data, true );
 
-				$document->save(
+				$saved = is_object( $document ) ? $document->save(
 					array(
-						'elements' => json_decode( $elementor_data, true ),
+						'elements' => $elements,
 					)
-				);
+				) : false;
+
+				// Elementor refuses to save through its API a page of a post type that it does not manage (Settings, Post Types), and says so
+				// only by returning false. The page then kept the text of the source. It is written to the meta, in the form that Elementor
+				// itself stores it, so the page is translated whatever the post type is.
+				if ( false === $saved && ! empty( $elements ) ) {
+					update_post_meta( $tr_id, '_elementor_data', wp_slash( wp_json_encode( $elements ) ) );
+				}
 
 				$plugin->files_manager->clear_cache();
 			} elseif ( ! $re_translate ) {
