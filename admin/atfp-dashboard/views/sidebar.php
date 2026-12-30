@@ -46,7 +46,8 @@ if(!defined('ABSPATH')){
         <div class="atfp-dashboard-sts-top">
             <?php
 
-            $atfp_all_translation_data = get_option('cpt_dashboard_data', array());
+			$atfp_summary = class_exists( 'Atfp_Dashboard' ) ? Atfp_Dashboard::get_summary() : array();
+
             $atfp_utm_parameters='utm_source=atfp_plugin';
             if(class_exists('ATFP_Helper')){
                 $atfp_utm_parameters=ATFP_Helper::utm_source_text();
@@ -54,61 +55,43 @@ if(!defined('ABSPATH')){
 
             $atfp_buy_pro_url=esc_url('https://coolplugins.net/product/autopoly-ai-translation-for-polylang/?'.sanitize_text_field($atfp_utm_parameters).'&utm_medium=inside&utm_campaign=get_pro&utm_content=dashboard_translation_limit');
 
-            if (!is_array($atfp_all_translation_data) || !isset($atfp_all_translation_data['atfp'])) {
-
-                $atfp_all_translation_data['atfp'] = []; // Ensure $atfp_all_translation_data['atfp'] is an array
-
-            }
-
-            $atfp_provider_character_count = array();
-
-            $totals = array(
-                'string_count'      => 0,
-                'character_count'   => 0,
-                'time_taken'        => 0,
-                'translation_count' => 0
-            );
-
-            if ( ! empty( $atfp_all_translation_data['atfp'] ) && is_array( $atfp_all_translation_data['atfp'] ) ) {
-                foreach ( $atfp_all_translation_data['atfp'] as $atfp_translation ) {
-                    $totals['string_count']    += intval( isset( $atfp_translation['string_count'] ) ? $atfp_translation['string_count'] : 0 );
-                    $totals['character_count'] += intval( isset( $atfp_translation['character_count'] ) ? $atfp_translation['character_count'] : 0 );
-                    $totals['time_taken']      += intval( isset( $atfp_translation['time_taken'] ) ? $atfp_translation['time_taken'] : 0 );
-
-                    // Count total translations instead of unique post IDs.
-                    if ( ! empty( $atfp_translation['post_id'] ) ) {
-                        $totals['translation_count']++;
-                    }
-                }
-            }
+			// The totals come from the shared statistics (cpt_translation_stats), also the ones of the translations that were made before.
+			$atfp_totals = array(
+				'string_count'      => isset( $atfp_summary['strings'] ) ? (int) $atfp_summary['strings'] : 0,
+				'character_count'   => isset( $atfp_summary['characters'] ) ? (int) $atfp_summary['characters'] : 0,
+				'time_taken'        => isset( $atfp_summary['duration_seconds'] ) ? (int) $atfp_summary['duration_seconds'] : 0,
+				// The total of translations, not the number of different pages.
+				'translation_count' => isset( $atfp_summary['translations'] ) ? (int) $atfp_summary['translations'] : 0,
+			);
             // Update the time taken string using the new function
-            $atfp_time_taken_str = atfp_format_time_taken($totals['time_taken']);
-            ?>
-              <span><?php echo esc_html(atfp_format_number($totals['character_count'])); ?></span>
-            <span><?php esc_html_e('Characters Translated!', 'automatic-translations-for-polylang'); ?></span>
-        </div>
-        <ul class="atfp-dashboard-sts-btm">
-            <li><span><?php esc_html_e('Total Strings', 'automatic-translations-for-polylang'); ?></span> <span><?php echo esc_html(atfp_format_number($totals['string_count'])); ?></span></li>
-            <li><span><?php esc_html_e('Pages / Posts Translated', 'automatic-translations-for-polylang'); ?></span> <span><?php echo esc_html($totals['translation_count']); ?></span></li>
-            <li><span><?php esc_html_e('Time Taken', 'automatic-translations-for-polylang'); ?></span> <span><?php echo esc_html($atfp_time_taken_str); ?></span></li>
-        </ul>
-        <?php
-            if($totals['character_count'] > 100000){ ?>
-                <div class="atfp-bulk-translation-suggestion">
-                    <p>
-                        <?php printf(
-                            // translators: 1: number of characters translated, 2: plugin name
-                            esc_html__(
-                                'Translated %1$s characters page by page. Save time — install %2$s and use Bulk Translation to translate multiple pages in one click.',
-                                'automatic-translations-for-polylang'
-                            ),
-                            '<strong>' . esc_html(atfp_format_number( $totals['character_count'] )) . '</strong>',
-                            '<strong>AutoPoly (Pro)</strong>'
-                        ); ?>
-                    </p>
-                    <a href="<?php echo esc_url($atfp_buy_pro_url); ?>" class="atfp-dashboard-btn primary" target="_blank"><?php esc_html_e('Get Pro for Bulk translation', 'automatic-translations-for-polylang'); ?></a>
-                </div>
-            <?php } ?>
+			$atfp_time_taken_str = atfp_format_time_taken( $atfp_totals['time_taken'] );
+			?>
+			<span><?php echo esc_html( atfp_format_number( $atfp_totals['character_count'] ) ); ?></span>
+			<span><?php esc_html_e( 'Characters Translated!', 'automatic-translations-for-polylang' ); ?></span>
+		</div>
+		<ul class="atfp-dashboard-sts-btm">
+			<li><span><?php esc_html_e( 'Total Strings', 'automatic-translations-for-polylang' ); ?></span> <span><?php echo esc_html( atfp_format_number( $atfp_totals['string_count'] ) ); ?></span></li>
+			<li><span><?php esc_html_e( 'Pages / Posts Translated', 'automatic-translations-for-polylang' ); ?></span> <span><?php echo esc_html( $atfp_totals['translation_count'] ); ?></span></li>
+			<li><span><?php esc_html_e( 'Time Taken', 'automatic-translations-for-polylang' ); ?></span> <span><?php echo esc_html( $atfp_time_taken_str ); ?></span></li>
+		</ul>
+		<?php if ( $atfp_totals['character_count'] > 100000 ) { ?>
+			<div class="atfp-bulk-translation-suggestion">
+				<p>
+					<?php
+					printf(
+						// translators: 1: number of characters translated, 2: plugin name.
+						esc_html__(
+							'Translated %1$s characters page by page. Save time — install %2$s and use Bulk Translation to translate multiple pages in one click.',
+							'automatic-translations-for-polylang'
+						),
+						'<strong>' . esc_html( atfp_format_number( $atfp_totals['character_count'] ) ) . '</strong>',
+						'<strong>AutoPoly (Pro)</strong>'
+					);
+					?>
+				</p>
+				<a href="<?php echo esc_url( $atfp_buy_pro_url ); ?>" class="atfp-dashboard-btn primary" target="_blank"><?php esc_html_e( 'Get Pro for Bulk translation', 'automatic-translations-for-polylang' ); ?></a>
+			</div>
+		<?php } ?>
     </div>
     <div class="atfp-dashboard-translate-full atfp-dashboard-card">
         <h3><?php esc_html_e('Translate Plugins & Themes Automatically', 'automatic-translations-for-polylang'); ?></h3>

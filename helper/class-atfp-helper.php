@@ -748,21 +748,29 @@ if (! class_exists('ATFP_Helper')) {
 			return $results;
 		}
 
-		public static function get_translation_data($key_exists=array()){
-			if(class_exists('Atfp_Dashboard') && method_exists('Atfp_Dashboard', 'get_translation_data')){
-				return Atfp_Dashboard::get_translation_data('atfp', $key_exists);
-			}else{
+		/**
+		 * The totals of the translations that AutoPoly made, for the screens and the scripts of the editor.
+		 *
+		 * @return array|false `prefix`, `total_string_count` and `total_character_count`, or false when the statistics are not loaded.
+		 */
+		public static function get_translation_data() {
+			if ( ! class_exists( 'Atfp_Dashboard' ) || ! method_exists( 'Atfp_Dashboard', 'get_summary' ) ) {
 				return false;
-
 			}
+
+			$summary = Atfp_Dashboard::get_summary();
+
+			return array(
+				'prefix'                => 'atfp',
+				'total_string_count'    => isset( $summary['strings'] ) ? absint( $summary['strings'] ) : 0,
+				'total_character_count' => isset( $summary['characters'] ) ? absint( $summary['characters'] ) : 0,
+			);
 		}
 
 		public static function translation_data_migration(){
 			$already_migrated = get_option('atfp_translation_string_migration', false);
 
 			if(!$already_migrated){
-				$translation_data = self::get_translation_data();
-				
 				$old_data=get_option('cpt_dashboard_data', array());
 
 				$updated=array();

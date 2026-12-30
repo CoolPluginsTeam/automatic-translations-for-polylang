@@ -1,340 +1,220 @@
 <?php
-
-if(!defined('ABSPATH')){
-    exit;
-}
-
 /**
- * Dashboard
- * 
- * example:
- * 
- * Dashbord initialize
- * if(!class_exists('Atfp_Dashboard')){
- * $dashboard=Atfp_Dashboard::instance();
- * }
- * 
- * Store options
- * if(class_exists('Atfp_Dashboard')){
- *  Atfp_Dashboard::store_options(
- *      'prefix', // Required plugin prefix
- *      'unique_key',// Optional unique key is used to update the data based on post/page id or plugin/themes name
- *      'update', // Optional preview string count or character count update or replace
- *      array(
- *           'post/page or theme/plugin name' => 'name or id',
- *          'post_title (optional)' => 'Post Title',
- *          'service_provider' => 'google', // don't change this key
- *          'source_language' => 'en', // don't change this key
- *          'target_language' => 'fr', // don't change this key
- *          'time_taken' => '10', // don't change this key
- *          'string_count'=>10, 
- *          'character_count'=>100, 
- *          'date_time' => date('Y-m-d H:i:s'),
- *      ) // Required data array
- *  );
- * }
- * 
- * Add Tabs
- * add_filter('cpt_dashboard_tabs', function($tabs){
- *  $tabs[]=array(
- *      'prefix'=>'tab_name', // Required
- *      'tab_name'=>'Tab Name', // Required
- *      'columns'=>array(
- *          'post_id or plugin_name'=>'Post Id or Plugin Name',
- *          'post_title (optional)'=>'Post Title',
- *          'string_count'=>'String Count',
- *           'character_count'=>'Character Count',
- *           'service_provider'=>'Service Provider',
- *           'time_taken'=>'Time Taken',
- *           'date_time'=>'Date Time',
- *      ) // columns Required
- *  );
- *  return $tabs;
- * });
- * 
- * Display review notice
- * if(class_exists('Atfp_Dashboard')){
- *  Atfp_Dashboard::review_notice(
- *      'prefix', // Required
- *      'plugin_name', // Required
- *      'url', // Required
- *      'icon' // Optional
- *  );
- * }
- * 
- * Get translation data
- * if(class_exists('Atfp_Dashboard')){
- *  Atfp_Dashboard::get_translation_data(
- *      'prefix', // Required
- *      array(
- *          'editor_type' => 'gutenberg', // optional return data based on editor type
- *          'post_id' => '123', // optional return data based on post id
- *      ) // Optional
- *  );
- * }
+ * Translation statistics facade for AutoPoly.
+ *
+ * Delegates all storage and migration to the shared CPT_Translation_Stats class. The class and the option it writes
+ * (`cpt_translation_stats`) are the same as in AutoPoly Pro, so a site that upgrades to Pro continues with the same data.
+ *
+ * @package ATFP
  */
 
-if(!class_exists('Atfp_Dashboard')){
-    class Atfp_Dashboard{
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
-        /**
-         * Init
-         * @var object
-         */
-        private static $init;
+require_once __DIR__ . '/class-cpt-translation-stats.php';
 
-        /**
-         * Tabs data
-         * @var array
-         */
-        private $tabs_data=array();
+if ( ! class_exists( 'Atfp_Dashboard' ) ) {
+	/**
+	 * AutoPoly translation statistics facade.
+	 */
+	class Atfp_Dashboard {
 
-        /**
-         * Instance
-         * @return object
-         */
-        public static function instance(){
-            if(!isset(self::$init)){
-                self::$init = new self();
-            }
-            return self::$init;
-        }
+		/**
+		 * Post meta key that marks a page translated by AutoPoly (the unique count and the translated-by-AutoPoly check).
+		 * The key is the same in AutoPoly Pro.
+		 */
+		const OBJECT_META = '_atfpp_translated_by_autopoly';
 
-        public function __construct(){
-            add_action('wp_ajax_atfp_hide_review_notice', array($this, 'atfp_hide_review_notice'));
-        }
+		/**
+		 * Singleton instance.
+		 *
+		 * @var self|null
+		 */
+		private static $init;
 
-        /**
-         * Sort column data
-         * @param array $columns
-         * @param array $value
-         * @return array
-         */
-        public function sort_column_data($columns, $value){
-            $result = array();
-            foreach($columns as $key => $label) {
-                $result[$key] = isset($value[$key]) ? sanitize_text_field($value[$key]) : '';
-            }
-            return $result;
-        }
+		/**
+		 * Return the singleton instance.
+		 *
+		 * @return self
+		 */
+		public static function instance() {
+			if ( ! isset( self::$init ) ) {
+				self::$init = new self();
+			}
 
-        /**
-         * Store options
-         * @param string $plugin_name
-         * @param string $prefix
-         * @param array $data
-         * @return void
-         */
-        public static function store_options($prefix='', $unique_key='', $old_data='update', array $data = array()){
-            if(!empty($prefix) && isset($data['string_count']) && isset($data['character_count'])){
-                $prefix = sanitize_key($prefix);
-                $all_data = get_option('cpt_dashboard_data', array());
-                
-                $data_update = false;
-                $cache_key  = sanitize_text_field($prefix) .'_translation_data_post_ids';
-                $cache_group = sanitize_text_field($prefix) .'_translation_info';
-                if(isset($all_data[$prefix])){
-            
-                    foreach($all_data[$prefix] as $key => $translate_data){
-                        if(!empty($unique_key) && isset($translate_data[$unique_key]) && 
-                        sanitize_text_field($translate_data[$unique_key]) === sanitize_text_field($data[$unique_key]) && 
-                        sanitize_text_field($translate_data['service_provider']) === sanitize_text_field($data['service_provider']) &&
-                        sanitize_text_field($translate_data['target_language']) === sanitize_text_field($data['target_language']) &&
-                        sanitize_text_field($translate_data['source_language']) === sanitize_text_field($data['source_language'])
-                        ){
-                            
-                            if($old_data=='update'){
-                                $data['string_count'] = absint($data['string_count']) + absint($translate_data['string_count']);
-                                $data['character_count'] = absint($data['character_count']) + absint($translate_data['character_count']);
-                                $data['time_taken'] = absint($data['time_taken']) + absint($translate_data['time_taken']);
-                            }
-                            
-                            foreach($data as $id => $value){
-                                $all_data[$prefix][$key][sanitize_key($id)] = sanitize_text_field($value);
-                            }
-                            $data_update = true;
-                        }
-                    }
-                }else{
-                    $sanitized_data = array();
-                    foreach($data as $raw_key => $raw_value){
-                        $sanitized_key = sanitize_key($raw_key);
-                        $sanitized_value = sanitize_text_field($raw_value);
-                        $sanitized_data[$sanitized_key] = $sanitized_value;
-                    }
-                    $all_data[$prefix][] = $sanitized_data;
-                }
+			return self::$init;
+		}
 
-                if(!$data_update){
-                    wp_cache_delete($cache_key, $cache_group);
-                    delete_transient($cache_key);
-                    
-                    $sanitized_data = array();
-                    foreach($data as $raw_key => $raw_value){
-                        $sanitized_key = sanitize_key($raw_key);
-                        $sanitized_value = sanitize_text_field($raw_value);
-                        $sanitized_data[$sanitized_key] = $sanitized_value;
-                    }
-                    $all_data[$prefix][] = $sanitized_data;
-                    
-                    $post_ids = array_column( $all_data[$prefix], 'post_id' );
+		/**
+		 * Constructor.
+		 */
+		public function __construct() {
+			add_action( 'admin_init', array( __CLASS__, 'run_migration' ), 20 );
 
-                    $unique_post_ids = array_keys( array_flip( $post_ids ) );
+			if ( defined( 'WP_CLI' ) && WP_CLI ) {
+				add_action( 'init', array( __CLASS__, 'run_migration' ), 20 );
+			}
+		}
 
-                    wp_cache_set( $cache_key, array_values($unique_post_ids), $cache_group, DAY_IN_SECONDS );
-                    set_transient($cache_key, array_values($unique_post_ids), DAY_IN_SECONDS);
-                }
+		/**
+		 * Hook callback of the move of the old statistics (an action callback returns nothing).
+		 *
+		 * @return void
+		 */
+		public static function run_migration() {
+			self::maybe_migrate();
+		}
 
-                update_option('cpt_dashboard_data', $all_data);
-            }
-        }
+		/**
+		 * Move the old statistics (`cpt_dashboard_data`) into `cpt_translation_stats`, when that is not done yet.
+		 *
+		 * The shared class keeps the progress of the move, so a move that was stopped goes on where it stopped, also when AutoPoly
+		 * Pro is installed later.
+		 *
+		 * @return bool
+		 */
+		public static function maybe_migrate() {
+			// The string counts of a site that comes from a version before 1.4.0 are changed to word counts first, as before.
+			$previous_version = get_option( 'atfp-v', false );
+			$string_migration = get_option( 'atfp_translation_string_migration', false );
 
-        /**
-         * Get translation data
-         * @param string $prefix
-         * @return array
-         */
-        public static function get_translation_data($prefix, $key_exists=array()){
-            $prefix = sanitize_key($prefix);
-            $all_data = get_option('cpt_dashboard_data', array());
-            $data = array();
+			if ( $previous_version && version_compare( (string) $previous_version, '1.4.0', '<' ) && ! $string_migration && class_exists( 'ATFP_Helper' ) ) {
+				ATFP_Helper::translation_data_migration();
+			}
 
-            if(isset($all_data[$prefix])){
-                $total_string_count = 0;
-                $total_character_count = 0;
+			return CPT_Translation_Stats::maybe_migrate( 'atfp', defined( 'ATFP_V' ) ? (string) ATFP_V : '' );
+		}
 
-                foreach($all_data[$prefix] as $key => $value){
+		/**
+		 * Return the summary stats array for AutoPoly.
+		 *
+		 * @return array
+		 */
+		public static function get_summary() {
+			self::maybe_migrate();
 
-                    $continue=false;
-                    foreach($key_exists as $key_exists_key => $key_exists_value){
-                        if(!isset($value[$key_exists_key]) || (isset($value[$key_exists_key]) && $value[$key_exists_key] !== $key_exists_value)){
-                            $continue=true;
-                            break;
-                        }
-                    }
+			return CPT_Translation_Stats::get_summary( 'atfp' );
+		}
 
-                    if($continue){
-                        continue;
-                    }
+		/**
+		 * Record a structured AutoPoly translation event into cpt_translation_stats.
+		 *
+		 * @param array $event Event payload accepted by CPT_Translation_Stats::record().
+		 * @return bool
+		 */
+		public static function record_event( array $event ) {
+			if ( ! isset( $event['plugin_version'] ) ) {
+				$event['plugin_version'] = defined( 'ATFP_V' ) ? (string) ATFP_V : '';
+			}
 
-                    $total_string_count += isset($value['string_count']) ? absint($value['string_count']) : 0;
-                    $total_character_count += isset($value['character_count']) ? absint($value['character_count']) : 0;
-                }
+			return CPT_Translation_Stats::record( 'atfp', $event );
+		}
 
-                $data = array(
-                    'prefix' => $prefix,
-                    'data' => array_map(function($item) {
-                        return array_map('sanitize_text_field', $item);
-                    }, $all_data[$prefix]),
-                    'total_string_count' => $total_string_count,
-                    'total_character_count' => $total_character_count,
-                );
-            }else{
-                $data = array(
-                    'prefix' => $prefix,
-                    'total_string_count' => 0,
-                    'total_character_count' => 0,
-                );
-            }
+		/**
+		 * Record a standalone AutoPoly error or quality warning into cpt_translation_stats.
+		 *
+		 * @param array $error Error payload accepted by CPT_Translation_Stats::record_error().
+		 * @return bool
+		 */
+		public static function record_error( array $error ) {
+			if ( ! isset( $error['plugin_version'] ) ) {
+				$error['plugin_version'] = defined( 'ATFP_V' ) ? (string) ATFP_V : '';
+			}
 
-            return $data;
-        }
+			return CPT_Translation_Stats::record_error( 'atfp', $error );
+		}
 
-        public static function ctp_enqueue_assets(){
-            if(function_exists('wp_style_is') && !wp_style_is('atfp-review-style', 'enqueued')){
-                $plugin_url = plugin_dir_url(__FILE__);
-                wp_enqueue_style('atfp-review-style', esc_url($plugin_url.'assets/css/cpt-dashboard.min.css'), array(), '1.0.0', 'all');
-                wp_enqueue_script('atfp-review-script', esc_url($plugin_url.'assets/js/cpt-dashboard.min.js'), array('jquery'), '1.0.0', true);
-            }
-        }
+		/**
+		 * Record a background queue job outcome (failed, cancelled, skipped, retried) from a job row.
+		 *
+		 * @param array  $job        Queue job row (from ATFPP_Queue_Table).
+		 * @param string $result     Outcome: failed|cancelled|retried|skipped.
+		 * @param string $error_code Optional canonical or raw WP_Error code.
+		 * @param string $location   Optional Class::method location.
+		 * @param string $message    Optional error message.
+		 * @return bool
+		 */
+		public static function record_job_event( array $job, $result, $error_code = '', $location = '', $message = '' ) {
+			$source_id   = isset( $job['source_id'] ) ? absint( $job['source_id'] ) : 0;
+			$provider    = isset( $job['provider'] ) ? (string) $job['provider'] : '';
+			$editor      = 'unknown';
+			$object_type = 'unknown';
 
-        public static function format_number_count($number){
-            if ($number >= 1000000) {
-                return round($number / 1000000, 1) . 'M';
-            } elseif ($number >= 1000) {
-                return round($number / 1000, 1) . 'K';
-            }
-            return $number;
-        }
+			if ( $source_id > 0 ) {
+				$post_type = get_post_type( $source_id );
 
-        public static function review_notice($prefix, $plugin_name, $url){
-            if(self::atfp_hide_review_notice_status($prefix)){
-                return;
-            }
-            
-            $translation_data = self::get_translation_data($prefix);
-            
-            $total_character_count = is_array($translation_data) && isset($translation_data['total_character_count']) ? $translation_data['total_character_count'] : 0;
-            
-            if($total_character_count < 5000){ 
-                return;
-            }
+				if ( is_string( $post_type ) && '' !== $post_type ) {
+					$object_type = $post_type;
+				}
 
-            $total_character_count = self::format_number_count($total_character_count);
+				if ( class_exists( 'ATFPP_Editor_Detector' ) ) {
+					$editor = ATFPP_Editor_Detector::detect( $source_id );
+				}
+			}
 
-            add_action('admin_enqueue_scripts', array(self::class, 'ctp_enqueue_assets'));
+			$canonical_code = '';
 
-            
-            $message = sprintf(
-                // translators: 1: Plugin name, 2: Total character count, 3: Cool Plugins URL
-                __('Thanks for using <b>%1$s</b>! You have translated <b>%2$s</b> characters so far using our plugin!<br>Please give us a quick rating, it works as a boost for us to keep working on more <a style="text-decoration: none;" href="%3$s" target="_blank" rel="noopener noreferrer"><b>Cool Plugins</b></a>!', 'automatic-translations-for-polylang'),
-                $plugin_name,
-                $total_character_count,
-                esc_url('https://coolplugins.net/')
-            );     
-            
+			if ( '' !== $error_code || ( '' !== $message && in_array( $result, array( 'failed', 'retried', 'skipped' ), true ) ) ) {
+				$canonical_code = CPT_Translation_Stats::classify_error_code( $error_code, $message, 'browser' );
+			} elseif ( 'cancelled' === $result ) {
+				$canonical_code = 'queue_cancelled';
+			}
 
-            $prefix = sanitize_key($prefix);
-            $url = esc_url($url);
-            $plugin_name = sanitize_text_field($plugin_name);
+			return self::record_event(
+				array(
+					'provider'        => $provider,
+					'model'           => isset( $job['model'] ) ? (string) $job['model'] : '',
+					'mode'            => 'bulk',
+					'editor'          => $editor,
+					'object_type'     => $object_type,
+					'object_kind'     => 'post',
+					'source_language' => isset( $job['source_lang'] ) ? (string) $job['source_lang'] : '',
+					'target_language' => isset( $job['target_lang'] ) ? (string) $job['target_lang'] : '',
+					'result'          => $result,
+					'error_code'      => $canonical_code,
+					'error_location'  => $location,
+					'error_message'   => $message,
+				)
+			);
+		}
 
-            $allowed = [
-                'div' => [ 'class' => true, 'data-prefix' => true, 'data-nonce' => true ],
-                'p' => [],
-                'a' => [ 'href' => true, 'target' => true, 'class' => true, 'style' => true, 'rel' => true ],
-                'button' => [ 'class' => true ],
-                'b' => [],
-                'br' => [],
-                'strong' => [],
-            ];
+		/**
+		 * Entry point for the editor translation (the popup of a page) that sends the old store_options() array.
+		 *
+		 * Writes exclusively to cpt_translation_stats (no write to cpt_dashboard_data).
+		 *
+		 * @param string $prefix     Plugin prefix.
+		 * @param string $unique_key Unused (kept for the signature of the old method).
+		 * @param string $old_data   Unused (kept for the signature of the old method).
+		 * @param array  $data       Translation data to store.
+		 * @return void
+		 */
+		public static function store_options( $prefix = '', $unique_key = '', $old_data = 'update', array $data = array() ) {
+			if ( empty( $prefix ) || ! isset( $data['string_count'] ) || ! isset( $data['character_count'] ) ) {
+				return;
+			}
 
-            $message = wp_kses($message, $allowed);
+			CPT_Translation_Stats::record(
+				sanitize_key( (string) $prefix ),
+				array(
+					'provider'         => isset( $data['service_provider'] ) ? (string) $data['service_provider'] : '',
+					'mode'             => isset( $data['mode'] ) ? (string) $data['mode'] : 'single-page',
+					'editor'           => isset( $data['editor_type'] ) ? (string) $data['editor_type'] : 'unknown',
+					'object_id'        => isset( $data['post_id'] ) ? absint( $data['post_id'] ) : 0,
+					'object_kind'      => 'post',
+					'source_language'  => isset( $data['source_language'] ) ? (string) $data['source_language'] : '',
+					'target_language'  => isset( $data['target_language'] ) ? (string) $data['target_language'] : '',
+					'result'           => 'succeeded',
+					'characters'       => absint( $data['character_count'] ),
+					'words'            => isset( $data['word_count'] ) ? absint( $data['word_count'] ) : 0,
+					'strings'          => absint( $data['string_count'] ),
+					'duration_seconds' => isset( $data['time_taken'] ) ? absint( $data['time_taken'] ) : 0,
+					'plugin_version'   => defined( 'ATFP_V' ) ? (string) ATFP_V : '',
+				)
+			);
+		}
+	}
 
-            add_action('admin_notices', function() use ($message, $prefix, $url, $allowed){
-                $html= '<div class="notice notice-info is-dismissible cpt-review-notice">';
-                
-                $html .= '<div class="cpt-review-notice-content"><p>'.$message.'</p><div class="atfp-review-notice-dismiss" data-prefix="'.esc_attr($prefix).'" data-nonce="'.esc_attr(wp_create_nonce('atfp_hide_review_notice')).'"><a href="'.esc_url($url).'" target="_blank" class="button button-primary">Rate Now! ★★★★★</a><button class="button cpt-already-reviewed">'.esc_html__('Already Reviewed', 'automatic-translations-for-polylang').'</button><button class="button cpt-not-interested">'.esc_html__('Not Interested', 'automatic-translations-for-polylang').'</button></div></div></div>';
-                
-                echo wp_kses($html, $allowed);
-            });
-
-            add_action('atfp_display_admin_notices', function() use ($message, $prefix, $url, $allowed){
-                $html= '<div class="notice notice-info is-dismissible cpt-review-notice">';
-                $html .= '<div class="cpt-review-notice-content"><p>'.$message.'</p><div class="atfp-review-notice-dismiss" data-prefix="'.esc_attr($prefix).'" data-nonce="'.esc_attr(wp_create_nonce('atfp_hide_review_notice')).'"><a href="'.esc_url($url).'" target="_blank" class="button button-primary">Rate Now! ★★★★★</a><button class="button cpt-not-interested">'.esc_html__('Not Interested', 'automatic-translations-for-polylang').'</button><button class="button cpt-already-reviewed">'.esc_html__('Already Reviewed', 'automatic-translations-for-polylang').'</button></div></div></div>';
-                
-                echo wp_kses($html, $allowed);
-            });
-        }
-
-        public static function atfp_hide_review_notice_status($prefix){
-            $review_notice_dismissed = get_option('cpt_review_notice_dismissed', array());
-            return isset($review_notice_dismissed[$prefix]) ? $review_notice_dismissed[$prefix] : false;
-        }
-
-        public function atfp_hide_review_notice(){
-            if(!current_user_can('manage_options')){
-                return wp_send_json_error( __( 'Unauthorized', 'automatic-translations-for-polylang' ), 403 );
-            }
-
-            if ( isset( $_POST['nonce'], $_POST['prefix'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'atfp_hide_review_notice' ) ) {
-                $prefix = sanitize_key(wp_unslash($_POST['prefix']));
-                $review_notice_dismissed = get_option('cpt_review_notice_dismissed', array());
-                $review_notice_dismissed[$prefix] = true;
-                update_option('cpt_review_notice_dismissed', $review_notice_dismissed);
-                wp_send_json_success();
-            }else{
-                wp_send_json_error('Invalid nonce');
-            }
-        }
-    }
+	CPT_Translation_Stats::set_object_meta( 'atfp', Atfp_Dashboard::OBJECT_META );
 }

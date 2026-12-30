@@ -1183,6 +1183,12 @@ if (! class_exists('AutoPoly')) {
 			self::atfp_load_background();
 			ATFPP_BG_Schema::install();
 			ATFPP_Scheduler::maybe_schedule_prune();
+
+			// Move the old statistics to the shared statistics now, so the first screen already shows them.
+			if ( class_exists( 'Atfp_Dashboard' ) ) {
+				Atfp_Dashboard::maybe_migrate();
+			}
+
 			update_option('atfp-v', ATFP_V);
 			update_option('atfp-type', 'FREE');
 

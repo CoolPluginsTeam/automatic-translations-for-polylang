@@ -71,20 +71,26 @@ if ( ! class_exists( 'ATFPP_Re_Translation' ) ) {
 				return $data;
 			}
 
-			/* 3️⃣ Build fresh data */
-			$translation_data = get_option( 'cpt_dashboard_data', array() );
-			$atfp_data        = $translation_data['atfp'] ?? array();
+			/* 3️⃣ Build fresh data from the marker of each translated post (and the old statistics only while they are not moved yet) */
+			global $wpdb;
 
-			if ( empty( $atfp_data ) ) {
+			$meta_key = class_exists( 'Atfp_Dashboard' ) ? Atfp_Dashboard::OBJECT_META : '_atfpp_translated_by_autopoly';
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Cached directly below in object cache and transient.
+			$meta_ids = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s", $meta_key ) );
+			$post_ids = is_array( $meta_ids ) ? array_map( 'intval', $meta_ids ) : array();
+
+			$legacy = get_option( 'cpt_dashboard_data', false );
+			if ( is_array( $legacy ) && ! empty( $legacy['atfp'] ) && is_array( $legacy['atfp'] ) ) {
+				$post_ids = array_merge( $post_ids, array_map( 'intval', array_column( $legacy['atfp'], 'post_id' ) ) );
+			}
+
+			$post_ids = array_filter( $post_ids );
+
+			if ( empty( $post_ids ) ) {
 				return array();
 			}
 
-			$post_ids = array_map(
-				'intval',
-				array_column( $atfp_data, 'post_id' )
-			);
-
-			$data = array_keys( array_flip( $post_ids ) );
+			$data = array_values( array_keys( array_flip( $post_ids ) ) );
 
 			/* 4️⃣ Store in both caches */
 			wp_cache_set( $cache_key, array_values( $data ), $cache_group, DAY_IN_SECONDS );
