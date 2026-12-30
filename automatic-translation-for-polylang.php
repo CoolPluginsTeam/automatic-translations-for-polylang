@@ -812,6 +812,7 @@ if (! class_exists('AutoPoly')) {
 						'site_key'               => 'atfp',
 						'install_date_option'    => 'atfp-installDate',
 						'initial_version_option' => 'atfp_initial_save_version',
+						'onboarding_data'        => 'atfp_cpfm_onboarding_data',
 						'reasons'                => array(
 							'not_working'  => array(
 								'title'       => __( "The plugin isn't working", 'automatic-translations-for-polylang' ),
@@ -940,6 +941,7 @@ if (! class_exists('AutoPoly')) {
 						'install_date_option'     => 'atfp-installDate',
 						'initial_version_option'  => 'atfp_initial_save_version',
 						'site_key'                => 'atfp',
+						'onboarding_data'         => 'atfp_cpfm_onboarding_data',
 					)
 				);
 
@@ -955,6 +957,47 @@ if (! class_exists('AutoPoly')) {
 			// every-page-load re-schedule that caused the cron to
 			// reappear immediately after manual deletion.
 			}
+
+			// Supply the statistics and settings through the CPFM onboarding_data option (usage cron and deactivation feedback).
+			add_filter( 'pre_option_atfp_cpfm_onboarding_data', array( $this, 'supply_cpfm_onboarding_data' ) );
+		}
+
+		/**
+		 * Supply the AutoPoly translation statistics and settings as CPFM onboarding data.
+		 *
+		 * CPFM reads the registered onboarding option only while it sends the usage payload of the cron, or the answer
+		 * of the deactivation form. The value is built here, at send time, and nothing is stored in the database.
+		 *
+		 * @param mixed $pre Short-circuit value from earlier pre_option filters.
+		 * @return mixed The payload while the usage cron or the deactivation form sends, otherwise $pre.
+		 */
+		public function supply_cpfm_onboarding_data( $pre ) {
+			if ( ! doing_action( 'atfp_extra_data_update' ) && ! doing_action( 'wp_ajax_cpfm_deactivation_feedback' ) ) {
+				return $pre;
+			}
+
+			$data = array();
+
+			// The stats of the old flow stay in the database but are not sent.
+			if ( class_exists( 'CPT_Translation_Stats' ) ) {
+				$stats = CPT_Translation_Stats::get_shareable_stats( 'atfp' );
+
+				if ( ! empty( $stats ) ) {
+					$data['translation_stats'] = $stats;
+				}
+			}
+
+			$bulk_post_status = get_option( 'atfp_bulk_post_status', 'draft' );
+
+			if ( ! in_array( $bulk_post_status, array( 'publish', 'draft' ), true ) ) {
+				$bulk_post_status = 'draft';
+			}
+
+			$data['plugin_settings'] = array(
+				'bulk_post_status' => $bulk_post_status,
+			);
+
+			return $data;
 		}
 
 		/**
