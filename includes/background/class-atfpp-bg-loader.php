@@ -34,6 +34,10 @@ if ( ! class_exists( 'ATFPP_BG_Loader' ) ) {
 			require_once ATFP_DIR_PATH . 'includes/background/engine/segmenters/class-atfpp-segmenter-fields.php';
 			require_once ATFP_DIR_PATH . 'includes/background/engine/class-atfpp-segment-engine.php';
 
+			// The queue: the jobs and the runs of the translations that a tab of the browser makes.
+			require_once ATFP_DIR_PATH . 'includes/background/queue/class-atfpp-queue-table.php';
+			require_once ATFP_DIR_PATH . 'includes/background/queue/class-atfpp-queue-runs.php';
+
 			add_action( 'init', array( 'ATFPP_BG_Schema', 'maybe_upgrade' ), 5 );
 		}
 	}
