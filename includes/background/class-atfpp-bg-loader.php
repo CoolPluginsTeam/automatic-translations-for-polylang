@@ -37,6 +37,7 @@ if ( ! class_exists( 'ATFPP_BG_Loader' ) ) {
 			// The writer helpers: the flags of a translation that is being written, and the place of a translation in the page tree.
 			require_once ATFP_DIR_PATH . 'includes/background/writer/class-atfpp-translation-context.php';
 			require_once ATFP_DIR_PATH . 'includes/background/writer/class-atfpp-translation-tree.php';
+			require_once ATFP_DIR_PATH . 'includes/background/writer/class-atfpp-ledger.php';
 			require_once ATFP_DIR_PATH . 'includes/background/engine/class-atfpp-segment-engine.php';
 
 			// The queue: the jobs and the runs of the translations that a tab of the browser makes.
@@ -49,6 +50,9 @@ if ( ! class_exists( 'ATFPP_BG_Loader' ) ) {
 
 			ATFPP_Scheduler::boot();
 			ATFPP_Browser_Resume::boot();
+
+			// A deleted page takes its rows of the ledger and the pairs table with it.
+			add_action( 'deleted_post', array( 'ATFPP_Ledger', 'on_deleted_post' ), 10, 1 );
 		}
 	}
 }

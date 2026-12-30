@@ -70,6 +70,7 @@ if (! class_exists('AutoPoly')) {
 		private function __construct()
 		{
 			$this->atfp_load_files();
+			add_action( 'plugins_loaded', array( __CLASS__, 'atfp_load_background' ), 1 );
 			register_activation_hook(ATFP_FILE, array($this, 'atfp_activate'));
 			register_deactivation_hook(ATFP_FILE, array($this, 'atfp_deactivate'));
 			add_action('admin_menu', array($this, 'atfp_add_submenu_page'), 11);
@@ -633,6 +634,21 @@ if (! class_exists('AutoPoly')) {
 
 
 			new ATFP_Register_Route('atfp-translate');
+		}
+
+		/**
+		 * Load the background translation layer (tables, engine, queue).
+		 *
+		 * It runs on `plugins_loaded`, after every plugin file was included. When AutoPoly Pro is loaded it has the same
+		 * classes (a full version of them), so the free plugin leaves them to Pro: two sets of classes with one name would
+		 * give Pro the smaller copy of the free plugin for as long as both are active, for example while Pro is being activated.
+		 *
+		 * @return void
+		 */
+		public static function atfp_load_background() {
+			if ( defined( 'ATFPP_V' ) ) {
+				return;
+			}
 
 			require_once ATFP_DIR_PATH . 'includes/background/class-atfpp-bg-loader.php';
 			ATFPP_BG_Loader::boot();
@@ -1162,6 +1178,8 @@ if (! class_exists('AutoPoly')) {
 		public static function atfp_activate()
 		{
 			self::atfp_translation_string_migration();
+			// The activation runs after plugins_loaded, so the background layer is loaded here. With Pro loaded these are the classes of Pro.
+			self::atfp_load_background();
 			ATFPP_BG_Schema::install();
 			ATFPP_Scheduler::maybe_schedule_prune();
 			update_option('atfp-v', ATFP_V);
@@ -1208,7 +1226,11 @@ if (! class_exists('AutoPoly')) {
 		public static function atfp_deactivate()
 		{
 			wp_clear_scheduled_hook('atfp_extra_data_update');
-			ATFPP_Scheduler::unschedule_all();
+
+			// With Pro loaded the scheduler is the one of Pro, and its events are not ours to remove.
+			if ( ! defined( 'ATFPP_V' ) && class_exists( 'ATFPP_Scheduler' ) ) {
+				ATFPP_Scheduler::unschedule_all();
+			}
 		}
 	}
 }
