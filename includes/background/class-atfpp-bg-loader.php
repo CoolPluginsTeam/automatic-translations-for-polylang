@@ -39,6 +39,7 @@ if ( ! class_exists( 'ATFPP_BG_Loader' ) ) {
 			require_once ATFP_DIR_PATH . 'includes/background/writer/class-atfpp-translation-tree.php';
 			require_once ATFP_DIR_PATH . 'includes/background/writer/class-atfpp-ledger.php';
 			require_once ATFP_DIR_PATH . 'includes/background/writer/class-atfpp-translation-writer.php';
+			require_once ATFP_DIR_PATH . 'includes/background/queue/class-atfpp-dispatcher.php';
 			require_once ATFP_DIR_PATH . 'includes/background/engine/class-atfpp-segment-engine.php';
 
 			// The queue: the jobs and the runs of the translations that a tab of the browser makes.
