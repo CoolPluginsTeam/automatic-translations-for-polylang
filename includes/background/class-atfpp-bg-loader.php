@@ -32,6 +32,11 @@ if ( ! class_exists( 'ATFPP_BG_Loader' ) ) {
 			require_once ATFP_DIR_PATH . 'includes/background/engine/segmenters/class-atfpp-segmenter-elementor.php';
 			require_once ATFP_DIR_PATH . 'includes/background/engine/class-atfpp-meta-rules.php';
 			require_once ATFP_DIR_PATH . 'includes/background/engine/segmenters/class-atfpp-segmenter-fields.php';
+			require_once ATFP_DIR_PATH . 'includes/background/engine/class-atfpp-page-source.php';
+
+			// The writer helpers: the flags of a translation that is being written, and the place of a translation in the page tree.
+			require_once ATFP_DIR_PATH . 'includes/background/writer/class-atfpp-translation-context.php';
+			require_once ATFP_DIR_PATH . 'includes/background/writer/class-atfpp-translation-tree.php';
 			require_once ATFP_DIR_PATH . 'includes/background/engine/class-atfpp-segment-engine.php';
 
 			// The queue: the jobs and the runs of the translations that a tab of the browser makes.

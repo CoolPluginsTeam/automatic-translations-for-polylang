@@ -28,6 +28,25 @@ if ( ! class_exists( 'ATFPP_Segment_Engine' ) ) {
 		);
 
 		/**
+		 * The editor whose segmenter reads a post.
+		 *
+		 * A post with an empty body that WordPress opens in the block editor is a block post: it has no blocks to read, but its
+		 * title, excerpt and fields are translated. The detector alone would call it classic.
+		 *
+		 * @param WP_Post $post The post.
+		 * @return string The editor, one of the constants of ATFPP_Editor_Detector.
+		 */
+		public static function builder_of( WP_Post $post ) {
+			$builder = ATFPP_Editor_Detector::detect( $post );
+
+			if ( ATFPP_Editor_Detector::CLASSIC === $builder && '' === trim( (string) $post->post_content ) && ATFPP_Editor_Detector::BLOCK === ATFP_Helper::get_post_editor_type( $post->ID ) ) {
+				return ATFPP_Editor_Detector::BLOCK;
+			}
+
+			return $builder;
+		}
+
+		/**
 		 * Find the segments of a post.
 		 *
 		 * @param WP_Post|int $post The post.
@@ -40,7 +59,7 @@ if ( ! class_exists( 'ATFPP_Segment_Engine' ) ) {
 				return new WP_Error( 'atfpp_post_missing', __( 'The post could not be found.', 'automatic-translations-for-polylang' ) );
 			}
 
-			$builder = ATFPP_Editor_Detector::detect( $post );
+			$builder = self::builder_of( $post );
 
 			if ( ! isset( self::SEGMENTERS[ $builder ] ) ) {
 				return new WP_Error(
