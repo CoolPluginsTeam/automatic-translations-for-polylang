@@ -1,9 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
-import StatusModal from './status-modal';
-import { useDispatch, useSelector } from 'react-redux';
-import { resetStore, updateServiceProvider, updateCountInfo } from './redux-store/features/actions';
-import { selectCountInfo } from './redux-store/features/selectors';
+import QueueStatus from './status-modal/queue-status';
 import ChromeAiTranslator from './components/translate-provider/local-ai/local-ai-translate';
 import yandexLanguage from './components/translate-provider/yandex/yandex-language';
 import googleLanguage from './components/translate-provider/google/google-language';
@@ -12,8 +9,41 @@ import ProNotice from './components/pro-notice';
 import BulkPageChoice from './components/pro-notice/bulk-choice';
 import Notice from './components/Notice';
 
+/**
+ * The id of the queue for the provider that the user picked, or '' when this browser can not translate with it (the card of the
+ * provider then shows its own help for the browser).
+ *
+ * @param {string} services The id of the picker.
+ * @return {string}
+ */
+const browserQueueProvider = (services) => {
+    const worker = window.ATFPP_BrowserWorker;
+
+    if (!worker) {
+        return '';
+    }
+
+    // The page widgets of Google and Yandex (they need no Translator API).
+    if ('google' === services) {
+        return worker.canTranslate('google-translate') ? 'google-translate' : '';
+    }
+
+    if ('yandex' === services) {
+        return worker.canTranslate('yandex-translate') ? 'yandex-translate' : '';
+    }
+
+    if (!worker.canTranslate()) {
+        return '';
+    }
+
+    if ('localAiTranslator' === services) {
+        return 'Edge' === worker.browserKind() ? 'edge-built-in-ai' : 'chrome-built-in-ai';
+    }
+
+    return 'edgeAiTranslator' === services ? 'edge-built-in-ai' : '';
+};
+
 const App = ({ onDestory, prefix, postIds }) => {
-    const dispatch = useDispatch();
     const { languageObject = {} } = atfp_bulk_translate_object || {};
     const emptyPostIdsErrorMessage = __('You need to select one page for translation.', 'automatic-translations-for-polylang');
     const targetLanguages = JSON.parse(JSON.stringify(languageObject));
@@ -28,9 +58,8 @@ const App = ({ onDestory, prefix, postIds }) => {
     const errorMessage = hasPosts ? '' : emptyPostIdsErrorMessage;
 
     const [selectedLanguages, setSelectedLanguages] = useState(Object.keys(targetLanguages));
-    const [statusModalVisibility, setStatusModalVisibility] = useState(false);
-    const translatePostsCount = useSelector(selectCountInfo).totalPosts;
-    const [isLoading, setIsLoading] = useState(true);
+    // The provider id of the queue while a run goes through the queue, else ''.
+    const [queueProvider, setQueueProvider] = useState('');
     const [proRequiredReason, setProRequiredReason] = useState(postIds.length > 1 ? 'multiple' : false);
     const [localAiModalError, setLocalAiModalError] = useState(false);
     const [edgeAiModalError, setEdgeAiModalError] = useState(false);
@@ -39,41 +68,42 @@ const App = ({ onDestory, prefix, postIds }) => {
     // every engine as unsupported before the user has picked anything.
     const hasSelectedLanguages = selectedLanguages.length > 0;
     const yandexSupport = !hasSelectedLanguages || selectedLanguages.some((language) => yandexLanguage().includes(language) || yandexLanguage().includes(language.replace('_', '-')));
-    const yandexDisabled = !yandexSupport ? sprintf(__("Yandex Translate does not support the selected target language(s).", 'automatic-translations-for-polylang')) : false;
+    let yandexDisabled = false;
+
+    if (!window.ATFPP_BrowserWorker) {
+        yandexDisabled = __('Yandex Translate could not start in this browser. Please reload the page.', 'automatic-translations-for-polylang');
+    } else if (!yandexSupport) {
+        yandexDisabled = __('Yandex Translate does not support the selected target language(s).', 'automatic-translations-for-polylang');
+    }
+
     const googleSupport = !hasSelectedLanguages || selectedLanguages.some((language) => {
         const googleLang = language === 'zh'
             ? (languageObject['zh']?.locale || '').replace('_', '-')
             : language;
         return googleLanguage().includes(googleLang) || googleLanguage().includes(language.replace('_', '-'));
     });
-    const googleDisabled = !googleSupport ? sprintf(__("Google Translate does not support the selected target language(s).", 'automatic-translations-for-polylang')) : false;
+    const googleDisabled = !googleSupport ? __('Google Translate does not support the selected target language(s).', 'automatic-translations-for-polylang') : false;
 
     const destroyApp = (e) => {
-        setStatusModalVisibility(false);
         onDestory(e);
     }
 
-
     useEffect(() => {
-        // Whatever the support check decides, the loader has to come down. It is
-        // the only thing standing between the user and a screen they can act on.
         const checkStatus = async () => {
             try {
                 await runSupportCheck();
             } catch (error) {
                 console.warn('Built-in AI support check failed:', error);
-            } finally {
-                setIsLoading(false);
             }
         }
 
         const runSupportCheck = async () => {
             // Probe only: this asks whether the browser has the API at all, so it
             // must not try to prepare a model. Doing so blocked the modal on a
-            // create() call that never settles, leaving the loader on screen.
+            // create() call that never settles.
             const status = await ChromeAiTranslator.languageSupportedStatus('en', 'hi', 'English', 'Hindi', () => {}, false);
             const browserType = ChromeAiTranslator.getBrowserType();
-            if (status.type === 'browser-not-supported' || status.type === 'translation-api-not-available' || status.type === 'browser-not-supported') {
+            if (status.type === 'browser-not-supported' || status.type === 'translation-api-not-available') {
                 if(browserType === 'Other'){
                     const chromeMesage= status.html && status.html.chrome ? status.html.chrome[0] : status.html[0];
                     setLocalAiModalError(chromeMesage.outerHTML);
@@ -87,13 +117,7 @@ const App = ({ onDestory, prefix, postIds }) => {
         }
 
         checkStatus();
-    }, [statusModalVisibility]);
-
-    useEffect(() => {
-        if (!statusModalVisibility) {
-            dispatch(resetStore());
-        }
-    }, [statusModalVisibility, dispatch]);
+    }, []);
 
     /**
      * Adds or removes a single target language from the selection.
@@ -133,7 +157,7 @@ const App = ({ onDestory, prefix, postIds }) => {
     }
 
     /**
-     * Starts the translation with the selected languages and provider.
+     * Starts the translation with the selected languages and provider: the run goes through the queue and this tab translates it.
      *
      * @since 1.1.0
      *
@@ -146,10 +170,20 @@ const App = ({ onDestory, prefix, postIds }) => {
             return;
         }
 
-        dispatch(updateCountInfo({ startTime: new Date().getTime() }));
-        dispatch(updateServiceProvider(services));
-        setStatusModalVisibility(true);
-        setIsLoading(true);
+        const queueId = browserQueueProvider(services);
+
+        // This browser can not translate with this provider (its card says why), so nothing starts.
+        if (!queueId) {
+            console.warn('AutoPoly: this provider can not translate in this browser.', services);
+            return;
+        }
+
+        // A built-in AI provider: the language packs are got ready now, inside the click (the browser may ask for the click).
+        if (['localAiTranslator', 'edgeAiTranslator'].includes(services)) {
+            window.ATFPP_BrowserWorker.warmUp(atfp_bulk_translate_object.default_language_slug || 'en', selectedLanguages);
+        }
+
+        setQueueProvider(queueId);
     }
 
     /**
@@ -157,15 +191,15 @@ const App = ({ onDestory, prefix, postIds }) => {
      *
      * @since 1.1.0
      *
-     * @return {string} One of pro, status, error or setup.
+     * @return {string} One of pro, queue, error or setup.
      */
     const activeScreen = () => {
         if (proRequiredReason) {
             return 'pro';
         }
 
-        if (statusModalVisibility) {
-            return 'status';
+        if (queueProvider) {
+            return 'queue';
         }
 
         if (errorMessage) {
@@ -187,12 +221,9 @@ const App = ({ onDestory, prefix, postIds }) => {
     const containerCls = (screen) => {
         const cls = [];
 
-        if ('status' === screen) {
+        if ('queue' === screen) {
             cls.push(`${prefix}-status-modal-active`);
-
-            if (!translatePostsCount) {
-                cls.push(`${prefix}-empty-posts`);
-            }
+            cls.push(`${prefix}-queue-modal-active`);
         } else if ('setup' === screen) {
             cls.push(`${prefix}-setting-modal-active`);
             cls.push(`${prefix}-setup-modal-active`);
@@ -315,19 +346,19 @@ const App = ({ onDestory, prefix, postIds }) => {
 
         {'error' === screen && <ErrorMessageScreen />}
 
-        {'status' === screen && (isLoading ?
-            <div
-                className={`${prefix}-skeleton-loader`}></div> :
-            <StatusModal
-                postIds={activePostIds}
-                selectedLanguages={selectedLanguages}
+        {'queue' === screen && (
+            <QueueStatus
                 prefix={prefix}
                 onDestory={destroyApp}
+                postIds={activePostIds}
+                selectedLanguages={selectedLanguages}
+                provider={queueProvider}
                 onProRequired={(reason) => {
-                    setStatusModalVisibility(false);
+                    setQueueProvider('');
                     setProRequiredReason(reason || 'retranslate');
                 }}
-            />)}
+            />
+        )}
 
         {'setup' === screen &&
             <SettingModal

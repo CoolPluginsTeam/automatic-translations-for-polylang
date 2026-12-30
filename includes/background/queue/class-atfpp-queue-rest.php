@@ -40,21 +40,6 @@ if ( ! class_exists( 'ATFPP_Queue_REST' ) ) {
 		const BROWSER_PROVIDERS = array( 'google-translate', 'chrome-built-in-ai', 'edge-built-in-ai', 'yandex-translate' );
 
 		/**
-		 * Names of the page builders that the background translation can not read, for the message of a skipped page.
-		 */
-		const BUILDER_NAMES = array(
-			'wpbakery'        => 'WPBakery',
-			'bricks'          => 'Bricks',
-			'oxygen'          => 'Oxygen',
-			'beaver'          => 'Beaver Builder',
-			'avada'           => 'Avada',
-			'brizy'           => 'Brizy',
-			'thrive'          => 'Thrive',
-			'siteorigin'      => 'SiteOrigin',
-			'visual_composer' => 'Visual Composer',
-		);
-
-		/**
 		 * Register the hooks. Called when the background layer is loaded, before Polylang reads `pll_context`.
 		 *
 		 * @return void
@@ -233,7 +218,7 @@ if ( ! class_exists( 'ATFPP_Queue_REST' ) ) {
 		 * `POST queue/start`: make the jobs of the pairs page x language.
 		 *
 		 * Answer: `run_id`, `counts`, `jobs` (the new ones, the open ones of the same pair and the skipped ones),
-		 * `already_translated` (pairs that are not queued), `forbidden` (post ids the user may not translate) and `invalid`.
+		 * `already_translated` (pairs that are not queued), `unsupported_editor` (post ids of an editor that free can not read), `forbidden` (post ids the user may not translate) and `invalid`.
 		 *
 		 * @param WP_REST_Request $request The request.
 		 * @return WP_REST_Response|WP_Error
@@ -277,7 +262,7 @@ if ( ! class_exists( 'ATFPP_Queue_REST' ) ) {
 
 			$plan = self::plan( $post_ids, $languages, $provider );
 
-			if ( empty( $plan['rows'] ) && empty( $plan['already_translated'] ) ) {
+			if ( empty( $plan['rows'] ) && empty( $plan['already_translated'] ) && empty( $plan['unsupported_editor'] ) ) {
 				if ( ! empty( $plan['forbidden'] ) && empty( $plan['invalid'] ) ) {
 					return new WP_Error( 'rest_forbidden', __( 'You are not allowed to translate these pages.', 'automatic-translations-for-polylang' ), array( 'status' => 403 ) );
 				}
@@ -290,6 +275,7 @@ if ( ! class_exists( 'ATFPP_Queue_REST' ) ) {
 				'skipped'            => 0,
 				'existing'           => 0,
 				'already_translated' => count( $plan['already_translated'] ),
+				'unsupported_editor' => count( $plan['unsupported_editor'] ),
 				'forbidden'          => count( $plan['forbidden'] ),
 				'invalid'            => count( $plan['invalid'] ),
 			);
@@ -348,6 +334,7 @@ if ( ! class_exists( 'ATFPP_Queue_REST' ) ) {
 					'counts'             => $counts,
 					'jobs'               => self::public_jobs( ATFPP_Queue_Table::get_many( $job_ids ) ),
 					'already_translated' => $plan['already_translated'],
+					'unsupported_editor' => $plan['unsupported_editor'],
 					'forbidden'          => $plan['forbidden'],
 					'invalid'            => $plan['invalid'],
 				)
@@ -461,12 +448,13 @@ if ( ! class_exists( 'ATFPP_Queue_REST' ) ) {
 		 * @param int[]  $post_ids  The selected pages.
 		 * @param array  $languages The target languages.
 		 * @param string $provider  The provider id.
-		 * @return array `rows` (arguments for ATFPP_Queue_Table), `already_translated`, `forbidden` and `invalid`.
+		 * @return array `rows` (arguments for ATFPP_Queue_Table), `already_translated`, `unsupported_editor`, `forbidden` and `invalid`.
 		 */
 		private static function plan( array $post_ids, array $languages, $provider ) {
 			$plan = array(
 				'rows'               => array(),
 				'already_translated' => array(),
+				'unsupported_editor' => array(),
 				'forbidden'          => array(),
 				'invalid'            => array(),
 			);
@@ -551,14 +539,12 @@ if ( ! class_exists( 'ATFPP_Queue_REST' ) ) {
 						continue;
 					}
 
+					// An editor that the free plugin can not read (the Classic editor, Divi and other builders): no job is made, the screen shows what Pro does.
 					if ( ! isset( ATFPP_Segment_Engine::SEGMENTERS[ $builder ] ) ) {
-						$plan['rows'][] = array_merge(
-							$base,
-							array(
-								'state'      => ATFPP_Queue_Table::STATE_SKIPPED,
-								'last_error' => self::builder_message( $builder ),
-							)
-						);
+						if ( ! in_array( $post_id, $plan['unsupported_editor'], true ) ) {
+							$plan['unsupported_editor'][] = $post_id;
+						}
+
 						continue;
 					}
 
@@ -567,28 +553,6 @@ if ( ! class_exists( 'ATFPP_Queue_REST' ) ) {
 			}
 
 			return $plan;
-		}
-
-		/**
-		 * The message of a page that the background translation can not read.
-		 *
-		 * @param string $builder The editor, from ATFPP_Editor_Detector.
-		 * @return string
-		 */
-		private static function builder_message( $builder ) {
-			$pro_editors = array( ATFPP_Editor_Detector::CLASSIC, ATFPP_Editor_Detector::DIVI, ATFPP_Editor_Detector::DIVI4, ATFPP_Editor_Detector::DIVI5 );
-
-			if ( in_array( $builder, $pro_editors, true ) ) {
-				return __( 'Skipped: this page uses the Classic editor or Divi. Translating it is available in AutoPoly Pro.', 'automatic-translations-for-polylang' );
-			}
-
-			$name = isset( self::BUILDER_NAMES[ $builder ] ) ? self::BUILDER_NAMES[ $builder ] : ucwords( str_replace( '_', ' ', (string) $builder ) );
-
-			return sprintf(
-				/* translators: %s: name of a page builder, for example Bricks. */
-				__( 'Skipped: this page uses %1$s. AutoPoly does not support %1$s yet. Translate this page by hand.', 'automatic-translations-for-polylang' ),
-				$name
-			);
 		}
 
 		/**

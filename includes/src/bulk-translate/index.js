@@ -2,8 +2,6 @@ import App from './App';
 import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom';
 import './index.scss';
-import { store } from './redux-store/store';
-import { Provider } from 'react-redux';
 import LocalAITranslate from './components/translate-provider/local-ai/local-ai-translate';
 
 /**
@@ -218,9 +216,7 @@ const normalizeEnabledProviders = (providers = [], browserType) => {
         await new Promise(resolve => setTimeout(resolve, 500));
 
         ReactDOM.createRoot(document.getElementById(`${prefix}-wrapper`)).render(
-            <Provider store={store}>
-                <BulkTranslate prefix={prefix} />
-            </Provider>
+            <BulkTranslate prefix={prefix} />
         );
     });
 })();

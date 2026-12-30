@@ -2239,3 +2239,533 @@ body.#{$prefix}-google-translate {
 }
 
 /* Google Translate CSS End */
+
+/* Background queue CSS Start */
+
+// The queue screen reuses the markup and the styles of the status modal above; only its own notes are styled here.
+##{$prefix}-wrapper ##{$prefix}-container.#{$prefix}-queue-modal-active {
+    .#{$prefix}-queue-message {
+        color: #50575e;
+        font-size: 12px;
+        margin: 0;
+        padding: 6px 1rem 10px;
+    }
+
+    .#{$prefix}-queue-message ul {
+        list-style: disc;
+        margin: 6px 0 0 18px;
+    }
+
+    // Cancel, Retry and Review sit side by side in the actions column.
+    .#{$prefix}-status-target-post-actions {
+        gap: 6px;
+    }
+
+    // A long chip such as "Translating (12 of 40 lines)" wraps instead of running into the circle.
+    .#{$prefix}-status-target-post-status {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+}
+
+// Step 2 of the bulk modal: progress card, result cards and the grouped table.
+// The green is sampled from the plugin icon (admin/toolkit-hub/images/autopoly-logo.png); buttons keep the WordPress blue.
+$step2-green: #32b332;
+$step2-green-text: #1f7a1f;
+$step2-border: #dcdcde;
+$step2-columns: minmax(150px, 1.5fr) minmax(170px, 1.3fr) minmax(40px, .45fr) minmax(40px, .45fr) minmax(130px, 1fr);
+
+##{$prefix}-wrapper ##{$prefix}-container.#{$prefix}-queue-modal-active ##{$prefix}-status-modal-container {
+    max-height: inherit;
+
+    .#{$prefix}-progress-card {
+        align-items: center;
+        background: #fff;
+        border: 1px solid $step2-border;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
+        display: flex;
+        flex-shrink: 0;
+        flex-wrap: wrap;
+        gap: 12px 20px;
+        margin: 16px 24px 0;
+        padding: 16px 20px;
+    }
+
+    .#{$prefix}-progress-card-main {
+        flex: 1 1 320px;
+        min-width: 0;
+    }
+
+    .#{$prefix}-progress-card-activity {
+        color: #1d2327;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.4;
+        margin: 0 0 10px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .#{$prefix}-progress-card-bar {
+        background: #e9eef5;
+        border-radius: 999px;
+        height: 18px;
+        overflow: hidden;
+    }
+
+    .#{$prefix}-progress-card-fill {
+        align-items: center;
+        background: $step2-green;
+        border-radius: 999px;
+        box-sizing: border-box;
+        color: #fff;
+        display: flex;
+        font-size: 11px;
+        font-weight: 700;
+        height: 100%;
+        justify-content: center;
+        max-width: 100%;
+        min-width: 44px;
+        transition: width .4s ease;
+    }
+
+    .#{$prefix}-progress-card-meta {
+        display: flex;
+        flex: 0 0 auto;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .#{$prefix}-progress-card-pages,
+    .#{$prefix}-progress-card-time {
+        align-items: center;
+        background: #f0f0f1;
+        border-radius: 8px;
+        color: #1d2327;
+        display: inline-flex;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        gap: 6px;
+        padding: 5px 12px;
+        white-space: nowrap;
+
+        .dashicons {
+            font-size: 16px;
+            height: 16px;
+            width: 16px;
+        }
+    }
+
+    .#{$prefix}-progress-card-time {
+        background: #fcf3e3;
+    }
+
+    .#{$prefix}-result-cards {
+        border: 1px solid $step2-border;
+        border-radius: 12px;
+        display: grid;
+        flex-shrink: 0;
+        gap: 12px;
+        // Every card has the same width, whether there are four or five.
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+        margin: 16px 24px 0;
+        padding: 12px;
+
+        @media (max-width: 782px) {
+            grid-auto-flow: row;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @media (max-width: 420px) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .#{$prefix}-result-card {
+        align-items: center;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        display: flex;
+        gap: 12px;
+        // The "error" and "success" classes of a card are also WordPress notice classes: no notice margin or shadow, so all cards are the same.
+        box-shadow: none;
+        margin: 0;
+        min-width: 0;
+        padding: 12px 14px;
+
+        > .dashicons {
+            border-radius: 50%;
+            flex: 0 0 32px;
+            font-size: 20px;
+            height: 32px;
+            line-height: 32px;
+            text-align: center;
+            width: 32px;
+        }
+
+        > div {
+            min-width: 0;
+        }
+
+        // The icon of every card is the colour of the card on a see-through disc, the same for all of them.
+        &.success {
+            background: #eaf7ea;
+            border-color: #c6e9c6;
+
+            > .dashicons {
+                background: rgba(30, 142, 62, 0.14);
+                color: #1e8e3e;
+            }
+        }
+
+        &.error {
+            background: #fdecea;
+            border-color: #f6c9c4;
+
+            > .dashicons {
+                background: rgba(214, 54, 56, 0.14);
+                color: #d63638;
+            }
+        }
+
+        &.info {
+            background: #eef4fb;
+            border-color: #d3e2f3;
+
+            > .dashicons {
+                background: rgba(34, 113, 177, 0.14);
+                color: #2271b1;
+            }
+        }
+
+        &.time {
+            background: #fdf6e7;
+            border-color: #f3e2b8;
+
+            > .dashicons {
+                background: rgba(178, 106, 0, 0.14);
+                color: #b26a00;
+            }
+        }
+    }
+
+    .#{$prefix}-result-card-label {
+        color: #50575e;
+        display: block;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .#{$prefix}-result-card-value {
+        color: #1d2327;
+        display: block;
+        font-size: 18px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+    }
+
+    .#{$prefix}-status-table-container {
+        border: 1px solid $step2-border;
+        border-radius: 12px;
+        flex: 1 1 auto;
+        height: auto;
+        margin: 16px 24px 0;
+        min-height: 0;
+        overflow: auto;
+
+        > div {
+            height: auto;
+            min-width: 640px;
+            overflow: visible;
+        }
+
+        .#{$prefix}-status-header-container {
+            background: #f6f7f7;
+            border: 0;
+            border-bottom: 1px solid $step2-border;
+            border-radius: 0;
+            color: #1d2327;
+            font-size: 13px;
+            grid-template-columns: $step2-columns;
+            padding: 12px 16px;
+            position: sticky;
+            text-transform: none;
+            top: 0;
+            z-index: 2;
+
+            .#{$prefix}-status-actions-th {
+                justify-content: center;
+                padding-right: 0;
+            }
+        }
+
+        .#{$prefix}-status-inner-item {
+            border: 0;
+            border-bottom: 1px solid #f0f0f1;
+
+            &:last-child {
+                border-bottom: 0;
+                border-radius: 0;
+            }
+        }
+
+        .#{$prefix}-status-parent-post-title {
+            align-items: center;
+            background: #f0f6fc;
+            border-bottom: 1px solid #e2ebf5;
+            display: flex;
+            gap: 8px;
+            padding: 10px 16px;
+        }
+
+        .#{$prefix}-group-icon {
+            color: #50575e;
+            flex-shrink: 0;
+        }
+
+        .#{$prefix}-group-name {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .#{$prefix}-group-id {
+            background: #fff;
+            border: 1px solid $step2-border;
+            border-radius: 999px;
+            color: #50575e;
+            flex-shrink: 0;
+            font-size: 12px;
+            font-weight: 500;
+            padding: 1px 8px;
+        }
+
+        .#{$prefix}-status-target-post {
+            grid-template-columns: $step2-columns;
+            min-height: 48px;
+            padding: 0 16px;
+
+            &-flag {
+                flex-wrap: wrap;
+                gap: 6px 8px;
+                min-width: 0;
+                padding: 6px 8px 6px 0;
+                white-space: normal;
+
+                img {
+                    margin-right: 0;
+                }
+
+            }
+
+            > div:nth-child(2) {
+                height: auto;
+                min-height: 48px;
+                padding: 6px 0;
+            }
+
+            &-title {
+                display: flex;
+                justify-content: center;
+            }
+
+            &-actions {
+                flex-wrap: wrap;
+                gap: 6px;
+                justify-content: center;
+                padding: 6px 0;
+            }
+        }
+
+        .#{$prefix}-row-progress {
+            max-width: 240px;
+            text-align: left;
+            width: 100%;
+        }
+
+        // The word on the left, the lines done on the right, the bar under both.
+        .#{$prefix}-row-progress-top {
+            align-items: baseline;
+            display: flex;
+            font-size: 13px;
+            gap: 12px;
+            justify-content: space-between;
+            margin-bottom: 6px;
+
+            strong {
+                color: #1d2327;
+                font-weight: 600;
+            }
+        }
+
+        .#{$prefix}-row-progress-track {
+            background: #e3e8ee;
+            border-radius: 999px;
+            height: 6px;
+            overflow: hidden;
+        }
+
+        .#{$prefix}-row-progress-fill {
+            background: $step2-green;
+            border-radius: 999px;
+            height: 100%;
+            max-width: 100%;
+            transition: width .4s ease;
+        }
+
+        .#{$prefix}-row-progress-lines {
+            color: #646970;
+            font-size: 12px;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .#{$prefix}-status-target-post-title a.#{$prefix}-open-btn {
+            overflow: visible;
+            width: auto;
+        }
+
+        .#{$prefix}-open-btn,
+        .#{$prefix}-review-btn {
+            align-items: center;
+            border-radius: 6px;
+            display: inline-flex;
+            gap: 4px;
+            line-height: 28px;
+            min-height: 30px;
+            padding: 0 12px;
+            white-space: nowrap;
+
+            // WordPress paints button icons in the theme blue, which hides them on the blue Open button. It also gives the icon a line
+            // height of 1.9, which is 30px for a 16px icon: the glyph sits low in its box. The line height of the box keeps it in the middle.
+            .dashicons {
+                color: inherit;
+                font-size: 16px;
+                height: 16px;
+                line-height: 16px;
+                width: 16px;
+            }
+        }
+
+        // A button that is only an icon (Retry).
+        .#{$prefix}-icon-btn {
+            justify-content: center;
+            min-width: 32px;
+            padding: 0 8px;
+        }
+
+        .#{$prefix}-queue-message {
+            padding: 6px 16px 10px;
+        }
+    }
+
+    // Shown instead of the table when every translation was skipped.
+    .#{$prefix}-done-state {
+        align-items: center;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        padding: 50px 24px 50px;
+        text-align: center;
+
+        .#{$prefix}-done-state-icon {
+            align-items: center;
+            background: $step2-green;
+            border: 2px solid #9be09b;
+            border-radius: 50%;
+            box-sizing: border-box;
+            color: #fff;
+            display: flex;
+            height: 50px;
+            justify-content: center;
+            width: 50px;
+        }
+
+        p {
+            color: #1d2327;
+            font-size: 16px;
+            font-weight: 500;
+            line-height: 1.5;
+            margin: 0;
+        }
+    }
+
+    .#{$prefix}-done-state + .#{$prefix}-status-footer {
+        background: #f9fafb;
+        margin-top: 0;
+    }
+
+    .#{$prefix}-status-footer {
+        border-top: 1px solid #f0f0f1;
+        display: flex;
+        flex-shrink: 0;
+        gap: 8px;
+        justify-content: flex-end;
+        margin-top: 16px;
+        padding: 12px 24px 16px;
+    }
+
+    .#{$prefix}-done-btn {
+        border-radius: 6px;
+        font-size: 14px;
+        justify-content: center;
+        min-height: 36px;
+        min-width: 96px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .#{$prefix}-progress-card-fill,
+        .#{$prefix}-row-progress-fill {
+            transition: none;
+        }
+    }
+}
+
+// The queue screen gets more height so the table shows more than a few rows.
+##{$prefix}-wrapper ##{$prefix}-container.#{$prefix}-queue-modal-active {
+    max-height: 85vh;
+}
+
+// Small screens: the modal grows taller, cards stack and the table scrolls sideways so no button is cut off.
+@media (max-width: 600px) {
+    ##{$prefix}-wrapper ##{$prefix}-container.#{$prefix}-queue-modal-active {
+        max-height: 88vh;
+
+        ##{$prefix}-status-modal-container {
+            .#{$prefix}-progress-card,
+            .#{$prefix}-result-cards,
+            .#{$prefix}-status-table-container {
+                margin-inline: 12px;
+            }
+
+            .#{$prefix}-progress-card {
+                padding: 12px 14px;
+            }
+
+            .#{$prefix}-progress-card-meta {
+                flex: 1 1 100%;
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .#{$prefix}-result-cards {
+                grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+                padding: 8px;
+                gap: 8px;
+            }
+
+            .#{$prefix}-status-footer {
+                padding-inline: 12px;
+            }
+        }
+    }
+}
+
+/* Background queue CSS End */
