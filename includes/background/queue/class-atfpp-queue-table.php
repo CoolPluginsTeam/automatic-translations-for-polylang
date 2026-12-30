@@ -429,7 +429,7 @@ if ( ! class_exists( 'ATFPP_Queue_Table' ) ) {
 
 			$table = ATFPP_BG_Schema::table( 'jobs' );
 
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- See claim_next().
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- See get().
 			return self::query_retry(
 				$wpdb->prepare(
 					"UPDATE {$table} SET state = %s, claim_token = NULL, lease_until = NULL WHERE runner = %s AND lease_until IS NOT NULL AND ( ( state = %s AND lease_until < %s ) OR ( state = %s AND lease_until < %s ) )",
@@ -456,7 +456,7 @@ if ( ! class_exists( 'ATFPP_Queue_Table' ) ) {
 			$table = ATFPP_BG_Schema::table( 'jobs' );
 			$cols  = self::LIGHT_COLUMNS;
 
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- See claim_next().
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- See get().
 			$rows = $wpdb->get_results(
 				$wpdb->prepare(
 					"SELECT {$cols} FROM {$table} WHERE runner = %s AND state IN ( %s, %s ) ORDER BY job_id ASC LIMIT %d",
@@ -524,7 +524,7 @@ if ( ! class_exists( 'ATFPP_Queue_Table' ) ) {
 			$states = array_merge( self::IN_FLIGHT_STATES, array( self::STATE_BROWSER_RUN ) );
 			$in     = implode( ', ', array_fill( 0, count( $states ), '%s' ) );
 
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- See claim_next().
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- See get().
 			$wpdb->query(
 				$wpdb->prepare(
 					"UPDATE {$table} SET lease_until = %s, touched_at = %s WHERE job_id = %d AND claim_token = %s AND state IN ( {$in} )",
@@ -718,8 +718,8 @@ if ( ! class_exists( 'ATFPP_Queue_Table' ) ) {
 		}
 
 		/**
-		 * Whether any job is not finished (waiting, in flight or in the browser). The scheduler keeps its recurring action only
-		 * while this is true.
+		 * Whether any browser job is not finished (waiting for a tab, or held by one). The scheduler keeps its every-minute event
+		 * only while this is true.
 		 *
 		 * @return bool
 		 */
@@ -730,8 +730,8 @@ if ( ! class_exists( 'ATFPP_Queue_Table' ) ) {
 			$finals = self::FINAL_STATES;
 			$in     = implode( ', ', array_fill( 0, count( $finals ), '%s' ) );
 
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- See claim_next().
-			$found = $wpdb->get_var( $wpdb->prepare( "SELECT job_id FROM {$table} WHERE state NOT IN ( {$in} ) LIMIT 1", $finals ) );
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- See get().
+			$found = $wpdb->get_var( $wpdb->prepare( "SELECT job_id FROM {$table} WHERE runner = %s AND state NOT IN ( {$in} ) LIMIT 1", array_merge( array( self::RUNNER_BROWSER ), $finals ) ) );
 			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 
 			return null !== $found;
@@ -922,7 +922,7 @@ if ( ! class_exists( 'ATFPP_Queue_Table' ) ) {
 			$slim  = gmdate( 'Y-m-d H:i:s', time() - ( absint( $slim_after_days ) * DAY_IN_SECONDS ) );
 			$purge = gmdate( 'Y-m-d H:i:s', time() - ( absint( $purge_after_days ) * DAY_IN_SECONDS ) );
 
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- See claim_next().
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- See get().
 			$wpdb->query(
 				$wpdb->prepare(
 					"UPDATE {$table} SET payload = NULL, partial = NULL WHERE state IN ( {$in} ) AND closed_at IS NOT NULL AND closed_at < %s AND ( payload IS NOT NULL OR partial IS NOT NULL )",
@@ -1139,7 +1139,7 @@ if ( ! class_exists( 'ATFPP_Queue_Table' ) ) {
 			$set_sql   = implode( ', ', $sets );
 			$where_sql = implode( ' AND ', $conditions );
 
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- See claim_next(). The column names come from the constants of this class, never from a request.
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- See get(). The column names come from the constants of this class, never from a request.
 			$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET {$set_sql} WHERE {$where_sql}", array_merge( $values, $where_values ) ) );
 			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 

@@ -37,8 +37,13 @@ if ( ! class_exists( 'ATFPP_BG_Loader' ) ) {
 			// The queue: the jobs and the runs of the translations that a tab of the browser makes.
 			require_once ATFP_DIR_PATH . 'includes/background/queue/class-atfpp-queue-table.php';
 			require_once ATFP_DIR_PATH . 'includes/background/queue/class-atfpp-queue-runs.php';
+			require_once ATFP_DIR_PATH . 'includes/background/queue/class-atfpp-scheduler.php';
+			require_once ATFP_DIR_PATH . 'includes/background/queue/class-atfpp-browser-resume.php';
 
 			add_action( 'init', array( 'ATFPP_BG_Schema', 'maybe_upgrade' ), 5 );
+
+			ATFPP_Scheduler::boot();
+			ATFPP_Browser_Resume::boot();
 		}
 	}
 }

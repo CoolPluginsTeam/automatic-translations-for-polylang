@@ -1163,6 +1163,7 @@ if (! class_exists('AutoPoly')) {
 		{
 			self::atfp_translation_string_migration();
 			ATFPP_BG_Schema::install();
+			ATFPP_Scheduler::maybe_schedule_prune();
 			update_option('atfp-v', ATFP_V);
 			update_option('atfp-type', 'FREE');
 
@@ -1207,6 +1208,7 @@ if (! class_exists('AutoPoly')) {
 		public static function atfp_deactivate()
 		{
 			wp_clear_scheduled_hook('atfp_extra_data_update');
+			ATFPP_Scheduler::unschedule_all();
 		}
 	}
 }
