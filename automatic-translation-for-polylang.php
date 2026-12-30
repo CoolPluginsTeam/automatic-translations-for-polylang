@@ -628,12 +628,7 @@ if (! class_exists('AutoPoly')) {
 			if ( class_exists( 'ATFP_Menu_Sync_Promo' ) ) {
 				ATFP_Menu_Sync_Promo::get_instance();
 			}
-			require_once ATFP_DIR_PATH . 'helper/class-atfp-register-route.php';
 			require_once ATFP_DIR_PATH . 'helper/class-atfp-sanitized-content.php';
-
-
-
-			new ATFP_Register_Route('atfp-translate');
 		}
 
 		/**

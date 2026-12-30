@@ -158,17 +158,12 @@ class ATFP_Register_Backend_Assets
             'atfp-bulk-translate',
             'atfp_bulk_translate_object',
             array_merge(array(
-                'ajax_url' => admin_url('admin-ajax.php'),
                 'languageObject' => $lang_object,
                 'nonce' => wp_create_nonce('wp_rest'),
-                'bulkTranslateRouteUrl' => get_rest_url(null, 'atfp-translate'),
-                'bulkTranslatePrivateKey' => wp_create_nonce('atfp_bulk_translate_entries_nonce'),
                 'atfp_url'           => esc_url(ATFP_URL),
                 'admin_url' => admin_url(),
                 'post_label' => $post_label,
                 'post_label_singular' => $post_label_singular,
-                'update_translate_data' => 'atfp_update_translate_data',
-                'pendingPostsIdsKey' => wp_create_nonce('atfp_pending_posts_ids_nonce'),
                 'default_language_slug' => $default_language_slug,
                 'active_providers' => $active_providers,
                 // Engine pre-selected in the bulk translation modal.
