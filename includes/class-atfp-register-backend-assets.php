@@ -112,6 +112,15 @@ class ATFP_Register_Backend_Assets
             $script_dependencies[] = 'atfp-google-api';
         }
 
+		// The app script holds the browser worker that translates the jobs of the queue in this tab; the bulk script waits for it.
+		if ( is_readable( ATFP_DIR_PATH . 'assets/app/index.asset.php' ) ) {
+			$app_asset = include ATFP_DIR_PATH . 'assets/app/index.asset.php';
+
+			wp_enqueue_script( 'atfp-app', ATFP_URL . 'assets/app/index.js', $app_asset['dependencies'], $app_asset['version'], true );
+			wp_set_script_translations( 'atfp-app', 'automatic-translations-for-polylang', ATFP_DIR_PATH . 'languages' );
+			$script_dependencies[] = 'atfp-app';
+		}
+
         wp_enqueue_script('atfp-bulk-translate', ATFP_URL . 'assets/bulk-translate/index.js', $script_dependencies, $editor_script_asset['version'], true);
         wp_set_script_translations('atfp-bulk-translate', 'automatic-translations-for-polylang', ATFP_DIR_PATH . 'languages');
 
@@ -142,6 +151,8 @@ class ATFP_Register_Backend_Assets
         } else {
             $extra_data['postMetaSync'] = 'true';
         }
+
+		$extra_data['queueRouteUrl'] = get_rest_url( null, 'atfp-translate/v1/queue' );
 
         wp_localize_script(
             'atfp-bulk-translate',

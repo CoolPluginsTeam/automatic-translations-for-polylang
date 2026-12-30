@@ -6,6 +6,8 @@
   "scripts": {
     "build:at": "wp-scripts build src/automatic-translate/index.js --output-path=../assets/automatic-translate/",
     "start:at": "wp-scripts start src/automatic-translate/index.js --output-path=../assets/automatic-translate/",
+    "build:app": "wp-scripts build src/app/index.js --output-path=../assets/app/",
+    "start:app": "wp-scripts start src/app/index.js --output-path=../assets/app/",
     "build:inline-translate": "webpack --mode production --env inlineTranslate=true",
     "start:inline-translate": "webpack --mode development --env inlineTranslate=true --watch",
     "build:bulk-translate": "wp-scripts build src/bulk-translate/index.js --output-path=../assets/bulk-translate/",
