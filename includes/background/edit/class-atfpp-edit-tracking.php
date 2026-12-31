@@ -1,6 +1,7 @@
 <?php
 /**
- * What the editor popup writes when the user saves the page: the ledger of the pair and the dashboard totals.
+ * What the editor popup writes when the user saves the page: the ledger of the pair, the custom fields that the editor did not take
+ * and the dashboard totals.
  *
  * @package ATFPP
  */
@@ -73,6 +74,9 @@ if ( ! class_exists( 'ATFPP_Edit_Tracking' ) ) {
 				$texts[] = (string) $translations[ $ref ];
 			}
 
+			// The translated custom fields (SEO and ACF text): the editor takes what it has a field for, and the save writes the rest.
+			$meta = isset( $data['post_meta_fields'] ) && is_array( $data['post_meta_fields'] ) ? $data['post_meta_fields'] : array();
+
 			$source = get_post( (int) $session['source_id'] );
 
 			if ( $source instanceof WP_Post ) {
@@ -100,6 +104,8 @@ if ( ! class_exists( 'ATFPP_Edit_Tracking' ) ) {
 				'warnings'    => ! empty( $missing ),
 				'rows'        => $rows,
 				'pairs'       => array(),
+				'meta'        => $meta,
+				'meta_before' => self::meta_hashes( (int) $session['target_id'], array_keys( $meta ) ),
 				'stats'       => ATFPP_Translation_Writer::statistics_data(
 					array(
 						'segments'    => $segments,
@@ -172,6 +178,8 @@ if ( ! class_exists( 'ATFPP_Edit_Tracking' ) ) {
 
 			ATFPP_Ledger::record( 'post', $source_id, $to, $post_id, (array) $record['rows'], ! empty( $record['warnings'] ) );
 
+			self::write_staged_meta( $record, $source_id, $post_id );
+
 			// The Elementor editor decides on a marker of its own (`enqueue_elementor_translate_assets()`) whether to offer the first translation.
 			if ( ATFPP_Editor_Detector::ELEMENTOR === ATFPP_Editor_Detector::detect( $source_id ) ) {
 				update_post_meta( $post_id, '_atfp_elementor_translated', 'true' );
@@ -198,6 +206,64 @@ if ( ! class_exists( 'ATFPP_Edit_Tracking' ) ) {
 					)
 				);
 			}
+		}
+
+		/**
+		 * Write the translated custom fields that the editor did not take (a field that it has no box for, such as the SEOPress fields).
+		 * Only the keys that the plugin may translate are written, and a field only while it still has the value that it had when Update
+		 * Content ran: a field that the editor saved (or that the user changed) is left as it is.
+		 *
+		 * @param array $record    The record of Update Content (`meta` and `meta_before`).
+		 * @param int   $source_id The source page.
+		 * @param int   $post_id   The translation that is being saved.
+		 * @return void
+		 */
+		private static function write_staged_meta( array $record, $source_id, $post_id ) {
+			if ( empty( $record['meta'] ) || ! is_array( $record['meta'] ) || ATFPP_Segmenter_Fields::meta_is_synced() ) {
+				return;
+			}
+
+			$meta    = $record['meta'];
+			$before  = isset( $record['meta_before'] ) && is_array( $record['meta_before'] ) ? $record['meta_before'] : array();
+			$allowed = ATFP_Helper::get_automatic_translate_meta_fields( $source_id );
+
+			foreach ( $meta as $key => $value ) {
+				$key = (string) $key;
+
+				if ( empty( $allowed[ $key ]['status'] ) ) {
+					continue;
+				}
+
+				// No hash means the key was not read when Update Content ran; it is not written then.
+				if ( ! isset( $before[ $key ] ) || self::meta_hashes( $post_id, array( $key ) )[ $key ] !== (string) $before[ $key ] ) {
+					continue;
+				}
+
+				$rows = is_array( $value ) && array_keys( $value ) === range( 0, count( $value ) - 1 ) && count( get_post_meta( $source_id, $key, false ) ) > 1 ? array_values( $value ) : array( $value );
+
+				delete_post_meta( $post_id, $key );
+
+				foreach ( $rows as $row ) {
+					add_post_meta( $post_id, $key, wp_slash( map_deep( $row, 'wp_kses_post' ) ) );
+				}
+			}
+		}
+
+		/**
+		 * A hash of the values of custom fields on a page, by meta key (every row of the key; a key without a row has a hash too).
+		 *
+		 * @param int      $post_id The page.
+		 * @param string[] $keys    Meta keys.
+		 * @return string[] Hash by meta key.
+		 */
+		private static function meta_hashes( $post_id, array $keys ) {
+			$hashes = array();
+
+			foreach ( $keys as $key ) {
+				$hashes[ (string) $key ] = hash( 'sha256', maybe_serialize( get_post_meta( (int) $post_id, (string) $key, false ) ) );
+			}
+
+			return $hashes;
 		}
 
 		/**

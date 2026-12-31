@@ -1549,3 +1549,162 @@ body.rtl #atfp_strings_model .save_btn_cont {
     width: 100% !important;
   }
 }
+
+/* The translation popup of the editor (step 1, the table of step 2 and the message of the lines that were not translated). */
+#atfp_strings_model table td:not(.atfp-editing-cell) {
+  padding-right: 23px;
+}
+
+.atfp-content-editable {
+  width: 292px;
+  min-height: 40px;
+  resize: vertical;
+  height: 40px;
+  border: 1px solid rgb(118, 118, 118);
+  overflow: auto;
+}
+
+.atfp-content-editable:focus {
+  outline: 1px solid rgb(16, 16, 16);
+}
+
+#atfp_strings_model table td.atfp-empty-translation-cell {
+  text-align: center;
+  vertical-align: middle;
+}
+
+#atfp_strings_model table td.atfp-empty-translation-cell:hover {
+  background-color: #f0f0f0;
+}
+
+#atfp_strings_model table td.atfp-empty-translation-cell .atfp-add-translation-icon {
+  max-width: 16px;
+  /* Adjust as needed */
+  max-height: 16px;
+  /* Adjust as needed */
+  opacity: 0.5;
+  /* Optional: make it less prominent */
+}
+
+.atfp-pending-request-message-container {
+  position: absolute;
+  top: 0;
+  left: 10px;
+  width: calc(100% - 22px);
+  height: calc(100vh - 40px - 70px);
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  padding: 20px;
+  font-size: 16px;
+  line-height: 1.6;
+  font-weight: 400;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(4px);
+}
+
+.atfp-pending-request-message {
+  max-width: 600px;
+  margin-bottom: 20px;
+}
+
+.atfp-pending-request-message p.atfp-pending-request-message-heading {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: #ffce3d;
+  color: #6ce568;
+}
+
+.atfp-pending-request-message p {
+  margin: 10px 0;
+  font-size: 1rem;
+}
+
+.atfp-pending-request-message-buttons {
+  display: flex;
+  gap: 12px;
+}
+
+.atfp-pending-request-message-buttons button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-size: 13px;
+  line-height: 1.3;
+  min-height: 30px;
+  margin: 0;
+  padding: 0 10px;
+  cursor: pointer;
+  border-width: 1px;
+  border-style: solid;
+  -webkit-appearance: none;
+  border-radius: 3px;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.atfp-pending-request-message-buttons button:nth-child(1) {
+  background: #30b230 !important;
+  color: #fff !important;
+  border-color: #239d23 !important;
+  transition: all .3s ease-in-out;
+}
+
+.atfp-pending-request-message-buttons button:nth-child(1):hover {
+  background: #2da52d !important;
+  border-color: #209120 !important;
+}
+
+.atfp-pending-request-message-buttons button:nth-child(2) {
+  background: #0073aa !important;
+  color: #fff !important;
+  border-color: #2271b1 !important;
+  transition: all .3s ease-in-out;
+}
+
+.atfp-pending-request-message-buttons button:nth-child(2):hover {
+  background: #006594 !important;
+  border-color: #1e649e !important;
+}
+
+.atfp-error-message {
+  color: #ff6b6b;
+  margin-bottom: 16px;
+  font-size: 14px;
+  padding: 8px;
+  background: rgb(255 255 255 / 51%);
+  border-radius: 4px;
+}
+
+#atfp-setting-modal .atfp-setting-modal-body .atfpp-provider-card-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+#atfp-setting-modal .atfp-setting-modal-body .atfpp-provider-card-status {
+  color: #64748b;
+  display: block;
+  font-size: 12px;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#atfp-setting-modal .atfp-setting-modal-body .atfpp-provider-card-checking {
+  align-items: center;
+  display: inline-flex;
+  gap: 6px;
+}

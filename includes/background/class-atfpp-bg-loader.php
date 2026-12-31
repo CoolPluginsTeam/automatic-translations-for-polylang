@@ -56,6 +56,7 @@ if ( ! class_exists( 'ATFPP_BG_Loader' ) ) {
 			require_once ATFP_DIR_PATH . 'includes/background/edit/class-atfpp-edit-result.php';
 			require_once ATFP_DIR_PATH . 'includes/background/edit/class-atfpp-edit-tracking.php';
 			require_once ATFP_DIR_PATH . 'includes/background/edit/class-atfpp-edit-rest.php';
+			require_once ATFP_DIR_PATH . 'includes/background/class-atfpp-app-assets.php';
 
 			add_action( 'init', array( 'ATFPP_BG_Schema', 'maybe_upgrade' ), 5 );
 

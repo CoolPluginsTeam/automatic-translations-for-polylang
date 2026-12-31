@@ -272,25 +272,15 @@ class ATFP_Register_Backend_Assets
                     return;
                 }
 
-                $languages = PLL()->model->get_languages_list();
-
-                $lang_object = array();
-                foreach ($languages as $lang_obj) {
-                    $lang_object[$lang_obj->slug] = $lang_obj->name;
-                }
-
                 $post_translate = PLL()->model->is_translated_post_type($post->post_type);
                 
                 $post_type      = isset($_GET['post_type']) ? sanitize_key($_GET['post_type']) : '';
 
                 if ($post_translate && $lang && $post_type) {
-                    $data = array(
-                        'action_fetch'       => 'atfp_fetch_post_content',
-                        'action_block_rules' => 'atfp_block_parsing_rules',
-                        'parent_post_id'     => $from_post_id,
-                    );
-
-                    $this->enqueue_automatic_translate_assets(pll_get_post_language($from_post_id, 'slug'), $lang, 'gutenberg', $data);
+                    // The popup is loaded when the source page is one that it can translate; any other builder gets a notice.
+                    if (!ATFPP_App_Assets::enqueue_block_editor($post->ID, $from_post_id, $lang, true)) {
+                        ATFPP_App_Assets::unsupported_notice($from_post_id);
+                    }
                 }
             }
         }else{
@@ -302,13 +292,8 @@ class ATFP_Register_Backend_Assets
 
             $old_untranslated_post=ATFPP_Re_Translation::is_old_untranslated_post($post->ID);
             if($old_untranslated_post){
-                $data = array(
-                    'action_fetch'       => 'atfp_fetch_post_content',
-                    'action_block_rules' => 'atfp_block_parsing_rules',
-                    'parent_post_id'     => $old_untranslated_post,
-                    'old_post' => true,
-                );
-                $this->enqueue_automatic_translate_assets(pll_get_post_language($old_untranslated_post, 'slug'), pll_get_post_language($post->ID, 'slug'), 'gutenberg', $data);
+                // A page that was translated before this plugin kept a record of it: it is translated from its source like a new one, without the question.
+                ATFPP_App_Assets::enqueue_block_editor($post->ID, $old_untranslated_post, (string) pll_get_post_language($post->ID, 'slug'), false);
             }else{
                 $this->enqueue_re_translation_assets('gutenberg', $post->ID);
             }
@@ -357,24 +342,8 @@ class ATFP_Register_Backend_Assets
             if(function_exists('get_the_ID')){
                 $old_untranslated_post=ATFPP_Re_Translation::is_old_untranslated_post(get_the_ID());
                 if($old_untranslated_post){
-                    $current_post_id=get_the_ID();
-                    $elementor_data = \Elementor\Plugin::$instance->documents->get( $old_untranslated_post )->get_elements_data();
-                    $post_language_slug = pll_get_post_language($old_untranslated_post, 'slug');
-
-                    $elementor_data=self::atfp_shield_json_from_entity_decode(ATFP_Helper::replace_links_with_translations(json_encode($elementor_data), $post_language_slug, $parent_post_language_slug));
-
-                    $meta_fields=get_post_meta($old_untranslated_post);
-
-                    $data = array(
-                        'update_elementor_data' => 'atfp_update_elementor_data',
-                        'elementorData' => $elementor_data,
-                        'metaFields' => $meta_fields,
-                        'parent_post_id' => $old_untranslated_post,
-                        'old_post' => true,
-                    );
-                    
                     wp_enqueue_style('atfp-elementor-translate', ATFP_URL . 'assets/css/atfp-elementor-translate.min.css', array(), ATFP_V);
-                    $this->enqueue_automatic_translate_assets($post_language_slug, pll_get_post_language(get_the_ID(), 'slug'), 'elementor', $data);
+                    ATFPP_App_Assets::enqueue_elementor_editor(get_the_ID(), $old_untranslated_post, (string) pll_get_post_language(get_the_ID(), 'slug'));
                 }else{
                     $this->enqueue_re_translation_assets('elementor', get_the_ID());
                 }
@@ -389,13 +358,9 @@ class ATFP_Register_Backend_Assets
             return;
         }
 
-        $elementor_data = \Elementor\Plugin::$instance->documents->get( $current_post_id )->get_elements_data();
-
         if ($parent_post_language_slug === $post_language_slug) {
             return;
         }
-            
-        $elementor_data=self::atfp_shield_json_from_entity_decode(ATFP_Helper::replace_links_with_translations(json_encode($elementor_data), $post_language_slug, $parent_post_language_slug));
         
         $parent_post_id = get_post_meta(get_the_ID(), '_atfp_parent_post_id', true);
 
@@ -403,18 +368,8 @@ class ATFP_Register_Backend_Assets
             $parent_post_id=PLL()->model->post->get_translation($current_post_id, $parent_post_language_slug);
         }
 
-        $meta_fields=get_post_meta($current_post_id);
-
-        $data = array(
-            'update_elementor_data' => 'atfp_update_elementor_data',
-            'elementorData' => $elementor_data,
-            'metaFields' => $meta_fields,
-            'parent_post_id' => $parent_post_id,
-            'parent_post_title' => get_the_title($parent_post_id),
-        );
-
         wp_enqueue_style('atfp-elementor-translate', ATFP_URL . 'assets/css/atfp-elementor-translate.min.css', array(), ATFP_V);
-        $this->enqueue_automatic_translate_assets($parent_post_language_slug, $post_language_slug, 'elementor', $data);
+        ATFPP_App_Assets::enqueue_elementor_editor($current_post_id, (int) $parent_post_id, (string) $post_language_slug);
     }
 
     public function enqueue_classic_translate_assets()
