@@ -24,11 +24,6 @@ if ( ! class_exists( 'ATFPP_Edit_Batch' ) ) {
 		const MAX_TOTAL_CHARS = 5000000;
 
 		/**
-		 * Most refs that one call looks at.
-		 */
-		const MAX_REFS = 500;
-
-		/**
 		 * Read the source page, make the session and give the rows.
 		 *
 		 * @param array $args `user`, `source_id`, `target_id`, `source_lang`, `target_lang` and `provider` (a browser provider of the queue).

@@ -543,44 +543,6 @@ class ATFPP_Posts_Clone {
 	}
 
 	/**
-	 * Check if the current user can synchronize a post in other language
-	 *
-	 * @param int    $post_id Post to synchronize.
-	 * @param string $lang    Language code.
-	 * @return bool
-	 */
-	public function current_user_can_synchronize( $post_id, $lang ) {
-		if ( ! current_user_can( 'edit_post', $post_id ) ) {
-			return false;
-		}
-
-		$tr_id = $this->model->post->get( $post_id, $this->model->get_language( $lang ) );
-
-		// If we don't have a translation yet, check if we have the right to create a new one?
-		if ( empty( $tr_id ) ) {
-			$post_type        = get_post_type( $post_id );
-			$post_type_object = get_post_type_object( $post_type );
-			return current_user_can( $post_type_object->cap->create_posts );
-		}
-
-		// Do we have the right to edit this translation?
-		if ( ! current_user_can( 'edit_post', $tr_id ) ) {
-			return false;
-		}
-
-		// Is this translation synchronized with a post that we can't edit?
-		$ids = $this->get( $tr_id );
-
-		foreach ( $ids as $id ) {
-			if ( ! current_user_can( 'edit_post', $id ) ) {
-				return false;
-			}
-		}
-
-		return true;
-	}
-
-	/**
 	 * Remove event handlers and executable tags from a wp_kses allow-list.
 	 *
 	 * @param mixed $allowed_tags Allow-list, as returned by the allowed_tags filter.

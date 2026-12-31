@@ -152,19 +152,6 @@ const choosePair = async (translator, from, to) => {
     return null;
 };
 
-/**
- * Whether this browser has a translator and it can do a language pair. Nothing is downloaded or created.
- *
- * @param {string} from Source language slug.
- * @param {string} to   Target language slug.
- * @return {Promise<boolean>}
- */
-export const pairAvailable = async (from, to) => {
-    const translator = api();
-
-    return null !== translator && null !== (await choosePair(translator, from, to));
-};
-
 const translators = new Map();
 
 /**

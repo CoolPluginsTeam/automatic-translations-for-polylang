@@ -14,8 +14,8 @@ if ( ! class_exists( 'ATFPP_Editor_Detector' ) ) {
 	 * Finds out which editor or page builder a post was built with.
 	 *
 	 * Two layers:
-	 * - builder_slug(), is_elementor() and has_divi_flag() keep the exact answers the
-	 *   plugin has always given (Elementor first, Divi second, plugin-active checks kept).
+	 * - is_elementor() and has_divi_flag() keep the exact answers the
+	 *   plugin has always given (plugin-active checks kept).
 	 * - detect() gives the full answer for the background engine.
 	 *
 	 * Elementor and Divi are only reported while their plugin or theme is active. The
@@ -29,7 +29,6 @@ if ( ! class_exists( 'ATFPP_Editor_Detector' ) ) {
 		const BLOCK           = 'block';
 		const CLASSIC         = 'classic';
 		const ELEMENTOR       = 'elementor';
-		const DIVI            = 'divi';
 		const DIVI5           = 'divi5';
 		const DIVI4           = 'divi4';
 		const WPBAKERY        = 'wpbakery';
@@ -70,26 +69,6 @@ if ( ! class_exists( 'ATFPP_Editor_Detector' ) ) {
 		 */
 		public static function has_divi_flag( $post_id ) {
 			return 'on' === get_post_meta( (int) $post_id, '_et_pb_use_builder', true ) && defined( 'ET_CORE' );
-		}
-
-		/**
-		 * The builder the plugin has always reported for a post.
-		 *
-		 * Elementor wins when both Elementor and Divi flags are set.
-		 *
-		 * @param int $post_id Post ID.
-		 * @return string ATFPP_Editor_Detector::ELEMENTOR, ATFPP_Editor_Detector::DIVI or ''.
-		 */
-		public static function builder_slug( $post_id ) {
-			if ( self::is_elementor( $post_id ) ) {
-				return self::ELEMENTOR;
-			}
-
-			if ( self::has_divi_flag( $post_id ) ) {
-				return self::DIVI;
-			}
-
-			return '';
 		}
 
 		/**

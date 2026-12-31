@@ -375,58 +375,6 @@ if (! class_exists('AutoPoly')) {
 		}
 
 
-		/*
-		|------------------------------------------------------------------------
-		|  Get user info
-		|------------------------------------------------------------------------
-		*/
-
-		public static function atfp_get_user_info()
-		{
-			global $wpdb;
-			$server_info = [
-				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-				'server_software'        => sanitize_text_field(wp_unslash($_SERVER['SERVER_SOFTWARE'] ?? 'N/A')),
-				// no cache needed for this query it will run only once in 30 days and it is a valid query for getting mysql version.
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching 
-				'mysql_version'          => sanitize_text_field($wpdb->get_var("SELECT VERSION()")),
-				'php_version'            => sanitize_text_field(phpversion()),
-				'wp_version'             => sanitize_text_field(get_bloginfo('version')),
-				'wp_debug'               => sanitize_text_field(defined('WP_DEBUG') && WP_DEBUG ? 'Enabled' : 'Disabled'),
-				'wp_memory_limit'        => sanitize_text_field(ini_get('memory_limit')),
-				'wp_max_upload_size'     => sanitize_text_field(ini_get('upload_max_filesize')),
-				'wp_permalink_structure' => sanitize_text_field(get_option('permalink_structure', 'Default')),
-				'wp_multisite'           => sanitize_text_field(is_multisite() ? 'Enabled' : 'Disabled'),
-				'wp_language'            => sanitize_text_field(get_option('WPLANG', get_locale()) ?: get_locale()),
-				'wp_prefix'              => sanitize_key($wpdb->prefix), // Sanitizing database prefix
-			];
-			$theme_data = [
-				'name'      => sanitize_text_field(wp_get_theme()->get('Name')),
-				'version'   => sanitize_text_field(wp_get_theme()->get('Version')),
-				'theme_uri' => esc_url(wp_get_theme()->get('ThemeURI')),
-			];
-			if (!function_exists('get_plugins')) {
-				require_once ABSPATH . 'wp-admin/includes/plugin.php';
-			}
-			$plugin_data = array_map(function ($plugin) {
-				$plugin_info = get_plugin_data(WP_PLUGIN_DIR . '/' . sanitize_text_field($plugin));
-				$author_url = (isset($plugin_info['AuthorURI']) && !empty($plugin_info['AuthorURI'])) ? esc_url($plugin_info['AuthorURI']) : 'N/A';
-				$plugin_url = (isset($plugin_info['PluginURI']) && !empty($plugin_info['PluginURI'])) ? esc_url($plugin_info['PluginURI']) : '';
-				return [
-					'name'       => sanitize_text_field($plugin_info['Name']),
-					'version'    => sanitize_text_field($plugin_info['Version']),
-					'plugin_uri' => !empty($plugin_url) ? $plugin_url : $author_url,
-				];
-			}, get_option('active_plugins', []));
-			return [
-				'server_info' => $server_info,
-				'extra_details' => [
-					'wp_theme' => $theme_data,
-					'active_plugins' => $plugin_data,
-				]
-			];
-		}
-
 		/**
 		 * Add submenu page under the Polylang menu.
 		 */

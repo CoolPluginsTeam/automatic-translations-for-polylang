@@ -29,11 +29,6 @@ if ( ! class_exists( 'ATFPP_Edit_Session' ) ) {
 		const TTL = 7200;
 
 		/**
-		 * Most calls of one user that run at the same time.
-		 */
-		const MAX_CALLS = 3;
-
-		/**
 		 * A lock that is older than this many seconds is the left over of a request that died, and is taken over.
 		 */
 		const LOCK_STALE = 150;
@@ -44,7 +39,6 @@ if ( ! class_exists( 'ATFPP_Edit_Session' ) ) {
 		const PREFIX      = 'atfpp_edit_';
 		const INDEX_START = 'atfpp_edit_idx_';
 		const LOCK_START  = 'atfpp_elock_';
-		const CALL_START  = 'atfpp_ecall_';
 
 		/**
 		 * Make a session and delete the older one of the same user and pair.
@@ -160,36 +154,6 @@ if ( ! class_exists( 'ATFPP_Edit_Session' ) ) {
 			}
 
 			return true;
-		}
-
-		/**
-		 * Take one of the call places of a user (at most MAX_CALLS at the same time).
-		 *
-		 * @param int $user_id The user.
-		 * @return string|false The name of the place, to give to release_call(), or false when all places are used.
-		 */
-		public static function acquire_call( $user_id ) {
-			for ( $place = 1; $place <= self::MAX_CALLS; $place++ ) {
-				$name = self::CALL_START . (int) $user_id . '_' . $place;
-
-				if ( self::take( $name ) ) {
-					return $name;
-				}
-			}
-
-			return false;
-		}
-
-		/**
-		 * Give a call place back.
-		 *
-		 * @param string|false $name The name from acquire_call().
-		 * @return void
-		 */
-		public static function release_call( $name ) {
-			if ( is_string( $name ) && 0 === strpos( $name, self::CALL_START ) ) {
-				self::drop( $name );
-			}
 		}
 
 		/**

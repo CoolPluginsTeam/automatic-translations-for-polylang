@@ -21,13 +21,6 @@ export class QueueError extends Error {
     }
 }
 
-/**
- * Whether this page was given the queue route root.
- *
- * @return {boolean}
- */
-export const queueAvailable = () => Boolean(window.atfp_bulk_translate_object?.queueRouteUrl);
-
 const buildUrl = (path, query) => {
     const root = String(window.atfp_bulk_translate_object?.queueRouteUrl || '').replace(/\/+$/, '');
     const url = new URL(`${root}/${path}`, window.location.href);

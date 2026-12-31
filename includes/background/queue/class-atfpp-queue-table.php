@@ -323,44 +323,6 @@ if ( ! class_exists( 'ATFPP_Queue_Table' ) ) {
 		}
 
 		/**
-		 * Check whether any browser jobs are waiting for the user (and run/providers, when given).
-		 *
-		 * @param int      $user_id   The user.
-		 * @param int      $run_id    Only this run (0 for any run of the user).
-		 * @param string[] $providers Only these providers (empty for any).
-		 * @param array[]  $skip_pairs Provider, source and target language of the pairs whose language pack is missing.
-		 * @return bool
-		 */
-		public static function has_waiting_browser_jobs( $user_id, $run_id = 0, array $providers = array(), array $skip_pairs = array() ) {
-			global $wpdb;
-
-			$table  = ATFPP_BG_Schema::table( 'jobs' );
-			$where  = 'runner = %s AND created_by = %d AND ( state = %s OR ( state = %s AND lease_until IS NOT NULL AND lease_until < %s ) )';
-			$values = array( self::RUNNER_BROWSER, absint( $user_id ), self::STATE_BROWSER_WAIT, self::STATE_BROWSER_RUN, current_time( 'mysql', true ) );
-
-			if ( absint( $run_id ) > 0 ) {
-				$where   .= ' AND run_id = %d';
-				$values[] = absint( $run_id );
-			}
-
-			if ( ! empty( $providers ) ) {
-				$where .= ' AND provider IN ( ' . implode( ', ', array_fill( 0, count( $providers ), '%s' ) ) . ' )';
-				$values = array_merge( $values, array_values( $providers ) );
-			}
-
-			foreach ( $skip_pairs as $pair ) {
-				$where .= ' AND NOT ( provider = %s AND source_lang = %s AND target_lang = %s )';
-				$values = array_merge( $values, array_values( $pair ) );
-			}
-
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- See claim_first(). The placeholders match $values dynamically.
-			$job_id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT job_id FROM {$table} WHERE {$where} LIMIT 1", $values ) );
-			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
-
-			return $job_id > 0;
-		}
-
-		/**
 		 * Count and inspect the browser jobs that tabs of the user hold right now (lease not expired).
 		 *
 		 * @param int $user_id The user.

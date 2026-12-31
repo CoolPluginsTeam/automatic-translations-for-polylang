@@ -233,12 +233,6 @@ if ( ! class_exists( 'ATFPP_Segmenter_Elementor' ) ) {
 		const OPTION_LIST_KEYS = array( 'field_options' );
 
 		/**
-		 * Atomic (v4) prop types that always hold text for the reader, whatever the name of the setting is: `html` and `escaped-html` carry
-		 * the string as the value, `html-v2` carries `content`, `html-v3` carries `content` as a typed string.
-		 */
-		const ATOMIC_TEXT_TYPES = array( 'html', 'escaped-html', 'html-v2', 'html-v3' );
-
-		/**
 		 * Names of the HTML attributes (the atomic `attributes` setting) whose value is read by the reader or a screen reader.
 		 */
 		const ATTRIBUTE_TEXT_KEYS = array( 'aria-label', 'aria-description', 'aria-roledescription', 'title', 'alt', 'placeholder' );
@@ -568,7 +562,7 @@ if ( ! class_exists( 'ATFPP_Segmenter_Elementor' ) ) {
 		/**
 		 * Collect the strings carried by an atomic (v4) widget control, going down into the props that wrap other props.
 		 *
-		 * The types `html`, `escaped-html`, `html-v2` and `html-v3` always hold text (ATOMIC_TEXT_TYPES), so they are read under any
+		 * The types `html`, `escaped-html`, `html-v2` and `html-v3` always hold text (`html` carries the string as the value, `html-v2` and `html-v3` carry `content`), so they are read under any
 		 * name; a plain `string` is read only under a key that names copy. A prop that wraps another (`overridable` of a component, a list,
 		 * an object, the overrides of a component instance) is walked into. The refs of the shapes that were read before stay the same.
 		 *
