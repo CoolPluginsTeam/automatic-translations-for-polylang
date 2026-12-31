@@ -50,12 +50,21 @@ if ( ! class_exists( 'ATFPP_BG_Loader' ) ) {
 			require_once ATFP_DIR_PATH . 'includes/background/queue/class-atfpp-browser-jobs.php';
 			require_once ATFP_DIR_PATH . 'includes/background/queue/class-atfpp-queue-rest.php';
 
+			// The translation popup of the editor: its session, its rows, its result and what the save of the page writes.
+			require_once ATFP_DIR_PATH . 'includes/background/edit/class-atfpp-edit-session.php';
+			require_once ATFP_DIR_PATH . 'includes/background/edit/class-atfpp-edit-batch.php';
+			require_once ATFP_DIR_PATH . 'includes/background/edit/class-atfpp-edit-result.php';
+			require_once ATFP_DIR_PATH . 'includes/background/edit/class-atfpp-edit-tracking.php';
+			require_once ATFP_DIR_PATH . 'includes/background/edit/class-atfpp-edit-rest.php';
+
 			add_action( 'init', array( 'ATFPP_BG_Schema', 'maybe_upgrade' ), 5 );
 
 			ATFPP_Scheduler::boot();
 			ATFPP_Browser_Resume::boot();
 			ATFPP_Browser_Jobs::boot();
 			ATFPP_Queue_REST::boot();
+			ATFPP_Edit_REST::boot();
+			ATFPP_Edit_Tracking::boot();
 
 			// A deleted page takes its rows of the ledger and the pairs table with it.
 			add_action( 'deleted_post', array( 'ATFPP_Ledger', 'on_deleted_post' ), 10, 1 );

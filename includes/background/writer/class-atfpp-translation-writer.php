@@ -425,7 +425,7 @@ if ( ! class_exists( 'ATFPP_Translation_Writer' ) ) {
 		 * @param string  $builder  The editor of the source.
 		 * @return string A sha256.
 		 */
-		private static function layout_hash( WP_Post $post, array $segments, $builder ) {
+		public static function layout_hash( WP_Post $post, array $segments, $builder ) {
 			$elementor = ATFPP_Editor_Detector::ELEMENTOR === $builder;
 			$content   = (string) $post->post_content;
 

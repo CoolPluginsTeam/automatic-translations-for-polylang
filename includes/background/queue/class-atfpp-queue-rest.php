@@ -426,7 +426,7 @@ if ( ! class_exists( 'ATFPP_Queue_REST' ) ) {
 		 * @param string $id The id of the provider.
 		 * @return string|WP_Error The provider id.
 		 */
-		private static function provider( $id ) {
+		public static function provider( $id ) {
 			if ( ! in_array( $id, self::BROWSER_PROVIDERS, true ) ) {
 				return new WP_Error( 'atfpp_provider_invalid', __( 'You have not selected a valid provider.', 'automatic-translations-for-polylang' ), array( 'status' => 400 ) );
 			}
