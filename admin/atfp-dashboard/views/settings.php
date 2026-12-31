@@ -3,6 +3,13 @@
 if(!defined('ABSPATH')){
     exit;
 }
+
+/**
+ * Variables of the method that includes this template (AutoPoly::atfp_render_dashboard_page()).
+ *
+ * @var string $file_prefix         Folder of the views, relative to the plugin folder.
+ * @var string $atfp_utm_parameters The utm_source query part of the links to the Pro page.
+ */
 if(!current_user_can('manage_options')){
     wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'automatic-translations-for-polylang'));
 }

@@ -9,6 +9,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Variable of the method that includes this template (AutoPoly::atfp_render_dashboard_page()).
+ *
+ * @var string $file_prefix Folder of the views, relative to the plugin folder.
+ */
+
 $atfp_active_providers  = ATFP_Helper::get_active_providers();
 $atfp_default_provider  = ATFP_Helper::get_default_provider();
 $atfp_default_nonce     = wp_create_nonce( 'atfp_update_enabled_providers' );
