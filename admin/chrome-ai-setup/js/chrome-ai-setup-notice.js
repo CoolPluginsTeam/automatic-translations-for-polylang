@@ -103,13 +103,18 @@ class ChromeAINoticeFramework {
 
                     const toggle = $(this.options.toggleSelectorPattern.replace('{type}', type));
 
-                    // Always run the readiness check so the Ready / Not Configured
-                    // badge stays accurate. The Configure button is gated separately
-                    // inside showConfigurationNotice based on the enable toggle.
-                    this.showConfigurationNotice(type);
+                    if (toggle.is(':checked')) {
+                        this.showConfigurationNotice(type);
+                    } else {
+                        this.hideConfigurationNotice(type);
+                    }
 
                     toggle.on("change", () => {
-                        this.showConfigurationNotice(type);
+                        if (toggle.is(':checked')) {
+                            this.showConfigurationNotice(type);
+                        } else {
+                            this.hideConfigurationNotice(type);
+                        }
                     });
                 }
             });
@@ -186,6 +191,22 @@ class ChromeAINoticeFramework {
     }
 
     /**
+     * Hide setup affordances for a disabled dashboard provider.
+     * @param {string} type - 'chrome' | 'edge'
+     */
+    hideConfigurationNotice(type) {
+        const $ = jQuery;
+        const cardSelector = this.options.cardSelectorPattern.replace('{type}', type);
+        const $card = $(cardSelector);
+        const noticeClass = this.options.noticeClassPattern.replace('{type}', type);
+        const configureBtnSelector = this.options.configureBtnSelectorPattern.replace('{type}', type);
+
+        $card.find(`.${noticeClass}`).hide();
+        $(configureBtnSelector).hide();
+        this.clearUnsupportedState($card);
+    }
+
+    /**
      * Check system capabilities and render notification banner under provider card
      * @param {string} type - 'chrome' | 'edge'
      */
@@ -202,18 +223,9 @@ class ChromeAINoticeFramework {
         const configureBtnSelector = this.options.configureBtnSelectorPattern.replace('{type}', type);
         const toggleSelector = this.options.toggleSelectorPattern.replace('{type}', type);
         const isUnsupportedBrowser = this.isUnsupportedBrowser(type);
-        // Badge status keys off the notice's inline display. Keep that in sync with
-        // real readiness. Only the Configure button follows the enable toggle.
-        const isEnabled = !$(toggleSelector).length || $(toggleSelector).is(':checked');
 
-        if ($notice.length) {
-            $notice.show();
-            if (isUnsupportedBrowser) {
-                this.applyUnsupportedState($card, type);
-            } else {
-                this.clearUnsupportedState($card);
-                $(configureBtnSelector).toggle(isEnabled);
-            }
+        if ($(toggleSelector).length && !$(toggleSelector).is(':checked')) {
+            this.hideConfigurationNotice(type);
             return;
         }
 
@@ -239,12 +251,14 @@ class ChromeAINoticeFramework {
             bypassDesktopCheck: true
         });
 
-        // A missing or still downloading language pack is not something the user
-        // has to set up: the browser fetches the pack on demand when the
-        // translation runs. Only real blockers -- wrong browser, insecure
-        // context, missing API -- mark the provider as needing configuration.
-        const packErrorTypes = ['language-pack', 'language-pack-downloading'];
-        const needsSetup = checkResult.hasError && !packErrorTypes.includes(checkResult.errorType);
+        // A missing language pack used to be excluded here on the assumption
+        // that the browser fetches it on demand when a translation actually
+        // runs. Confirmed false for this screen: checkSystemAvailability()
+        // only calls availability(), never create() - nothing on this page
+        // ever triggers the download, so a "downloadable" pair stays
+        // undownloaded forever and the badge showing "Ready" was a false
+        // positive. Any hasError result now means not ready.
+        const needsSetup = checkResult.hasError;
 
         if (needsSetup) {
             const browserName = this.requiredBrowserName(type);
@@ -256,16 +270,24 @@ class ChromeAINoticeFramework {
                 noticeMessage = `Secure connection (HTTPS) is required. Please configure ${browserName} settings.`;
             } else if (checkResult.errorType === 'api') {
                 noticeMessage = `${browserName} Translation API is not available. Please configure ${browserName} settings.`;
+            } else if (checkResult.errorType === 'language-pack') {
+                noticeMessage = `${browserName} needs to download the on-device language model before this provider is usable. Visit ${type === 'edge' ? 'edge' : 'chrome'}://on-device-translation-internals to install it.`;
+            } else if (checkResult.errorType === 'language-pack-downloading') {
+                noticeMessage = `${browserName} is currently downloading the language model. This provider will be ready once the download finishes.`;
             }
 
-            $notice = $(`<div class="${noticeClass}" style="margin-top: 10px; font-size: 12px; color: #dc2626;" data-error-type="${checkResult.errorType}">${noticeMessage}</div>`);
-            $card.append($notice);
+            if ($notice.length) {
+                $notice.text(noticeMessage).attr('data-error-type', checkResult.errorType).show();
+            } else {
+                $notice = $(`<div class="${noticeClass}" style="margin-top: 10px; font-size: 12px; color: #dc2626;" data-error-type="${checkResult.errorType}">${noticeMessage}</div>`);
+                $card.append($notice);
+            }
 
             if (isUnsupportedBrowser) {
                 this.applyUnsupportedState($card, type);
             } else {
                 this.clearUnsupportedState($card);
-                $(configureBtnSelector).toggle(isEnabled);
+                $(configureBtnSelector).show();
             }
         } else {
             $card.find(`.${noticeClass}`).hide();

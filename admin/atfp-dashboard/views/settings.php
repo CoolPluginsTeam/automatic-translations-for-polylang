@@ -49,63 +49,6 @@ if(!current_user_can('manage_options')){
         <h1><?php echo esc_html__('Settings', 'automatic-translations-for-polylang'); ?></h1>
     </div>
 
-    <?php
-        $atfp_enabled_providers = ATFP_Helper::get_active_providers();
-        $atfp_polylang_supported_languages=ATFP_Helper::get_polylang_supported_languages();
-        // Some requests arrive without a user agent, and the checks below simply
-        // fall through to the enabled provider when the string is empty.
-        $user_agent_info=isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '';
-        $chrome_enabled = is_array($atfp_enabled_providers) && in_array('chrome-built-in-ai', $atfp_enabled_providers);
-        $edge_enabled   = is_array($atfp_enabled_providers) && in_array('edge-built-in-ai', $atfp_enabled_providers);
-
-        $is_edge   = strpos($user_agent_info, 'Edg') !== false;
-        $is_chrome = strpos($user_agent_info, 'Chrome') !== false && !$is_edge;
-
-        if ($is_edge) {
-            $browserType   = 'edge';
-            $browser_title = 'Edge';
-        } elseif ($is_chrome) {
-            $browserType   = 'chrome';
-            $browser_title = 'Chrome';
-        } else {
-            // Other browsers or fallback
-            if ($chrome_enabled) {
-                $browserType   = 'chrome';
-                $browser_title = 'Chrome';
-            } elseif ($edge_enabled) {
-                $browserType   = 'edge';
-                $browser_title = 'Edge';
-            } else {
-                $browserType   = 'chrome';
-                $browser_title = 'Chrome';
-            }
-        }
-
-        if ( is_array( $atfp_enabled_providers ) && (($browserType === 'chrome' && in_array( 'chrome-built-in-ai', $atfp_enabled_providers )) || ($browserType === 'edge' && in_array('edge-built-in-ai', $atfp_enabled_providers))) ) {
-			$logo_base_url=ATFP_URL . 'assets/images/';
-        ?>
-            <div class="atfp-dashboard-chrome-ai-settings">
-                <?php if(empty($atfp_polylang_supported_languages)){ ?>
-                    <div class="atfp-dashboard-settings-card">
-                        <span class="atfp-chrome-no-languages-content"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" id="error"><g><rect fill="none"/></g><g><path d="M12 7c.55 0 1 .45 1 1v4c0 .55-.45 1-1 1s-1-.45-1-1V8c0-.55.45-1 1-1zm-.01-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm1-3h-2v-2h2v2z"></path></g></svg><?php
-                            printf(
-                                        wp_kses_post(
-                                            // translators: %s is a link to the Polylang languages page.
-                                            __( 'Add at least %1$s to use the %2$s AI translation test', 'automatic-translations-for-polylang' ) // translators: %1$s is the link to the Polylang languages page, %2$s is the browser title
-                                        ),
-                                        '<a href="' . esc_url( admin_url( 'admin.php?page=mlang' ) ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'one language in Polylang', 'automatic-translations-for-polylang' ) . '</a>',
-                                        esc_html( $browser_title )
-                                    );
-                            ?></span>
-                    </div>
-                <?php }else{ ?>
-                    <!-- Chrome AI Setup Framework Container -->
-                    <div id="cais-chrome-setup-container"></div>
-                <?php } ?>
-            </div>
-        <?php }
-    ?>
-
     <form method="post">
             <h2 class="atfp-section-title atfp-section-title-with-icon">
                 <span class="atfp-section-icon atfp-icon-translate" aria-hidden="true">

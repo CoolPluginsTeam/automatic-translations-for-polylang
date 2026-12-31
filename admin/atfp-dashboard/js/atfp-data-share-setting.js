@@ -99,6 +99,15 @@ jQuery(function($) {
     });
 
     $('.atfp-provider-switch-container .atfp-provider-toggle[data-provider]').on('change', function() {
+        // The inline setup of Chrome AI or Edge AI is open only while the provider is switched on.
+        const $changedRow = $(this).closest('.atfp-engine-row');
+        const $inlineBody = $changedRow.find('.atfp-chrome-ai-inline-body');
+
+        if ($inlineBody.length) {
+            $changedRow.toggleClass('is-expanded', $(this).prop('checked'));
+            $inlineBody.stop(true, true)[$(this).prop('checked') ? 'slideDown' : 'slideUp'](180);
+        }
+
         const checkedProviders = $('.atfp-provider-toggle[data-provider]:checked');
         const enabledProviders={};
 
@@ -277,6 +286,13 @@ jQuery(function($) {
             $label.toggleClass('atfp-engine-default-disabled', unconfigured);
             $label.find('.atfp-engine-default-input').prop('disabled', unconfigured);
             $row.toggleClass('atfp-engine-unconfigured', unconfigured);
+
+            const $body = $row.find('.atfp-chrome-ai-inline-body');
+
+            if ($body.length) {
+                $row.toggleClass('is-expanded', $toggle.prop('checked'));
+                $body.toggle($toggle.prop('checked'));
+            }
 
             if (isDefault) {
                 $toggle.prop('disabled', true);

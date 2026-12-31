@@ -36,8 +36,6 @@ class ChromeAISetupFramework {
 
         // Merge default strings with options.texts
         this.texts = Object.assign({
-            cardTitle: 'Chrome AI Translation Setup',
-            cardDescription: 'Free on-device translation. We detect what your browser needs — usually just one click.',
             statusChecking: 'Checking your browser…',
             statusCheckingDesc: 'Give us a second while we detect Chrome AI support.',
             statusReady: 'Chrome AI is Ready',
@@ -53,18 +51,9 @@ class ChromeAISetupFramework {
             btnEnable: 'Enable Chrome AI',
             btnRetry: 'Retry',
             btnAlternative: 'Use Another Provider',
-            previewTitle: 'Try a real translation',
-            previewDesc: 'Type anything and see the exact on-device result — no page needed.',
-            previewSourceLabel: 'Source language',
-            previewTargetLabel: 'Target language',
-            previewInputLabel: 'Your text',
-            previewOutputLabel: 'Translation',
-            previewPlaceholder: 'Type or paste text to translate…',
-            previewOutPlaceholder: 'Translation will appear here.',
-            btnTranslate: 'Translate preview',
-            translatingText: 'Translating…',
             translationDone: 'Done in {ms} ms · on-device · no data left your browser',
             translationFailed: '✗ Translation failed. This pair may need its own model, or see advanced steps below.',
+            btnTest: 'Test Connection',
             advancedTitle: 'Still not working? Advanced steps',
             advancedBrowserRequirements: 'Chrome AI translation needs <b>Chrome or Edge on desktop</b> (version 138+). It doesn’t run on mobile phones or tablets.',
             openSetupGuide: 'Open Official Setup Guide →',
@@ -402,44 +391,8 @@ class ChromeAISetupFramework {
         const internalsUrl = this.isEdge ? 'edge://on-device-translation-internals' : 'chrome://on-device-translation-internals';
         const docUrl = this.isEdge ? (this.options.edgeDocUrl || 'https://learn.microsoft.com/en-us/microsoft-edge/web-platform/translator-api') : (this.options.chromeDocUrl || 'https://developer.chrome.com/docs/ai/translator-api');
 
-        const browserType = ChromeAISetupFramework.getBrowserType();
-        let iconHtml = '';
-        if (browserType === 'Edge') {
-            if (this.options.edgeIconUrl) {
-                iconHtml = `<img src="${this.options.edgeIconUrl}" width="20" height="20" alt="Edge" style="vertical-align: middle; display: inline-block;" />`;
-            }
-        } else if (browserType === 'Chrome') {
-            if (this.options.chromeIconUrl) {
-                iconHtml = `<img src="${this.options.chromeIconUrl}" width="20" height="20" alt="Chrome" style="vertical-align: middle; display: inline-block;" />`;
-            }
-        }
-
-        let langOptions = '';
-        let hasSupportedLang = false;
-        this.options.availableLanguages.forEach(lang => {
-            const code = lang.code.toLowerCase();
-            if (code === this.options.sourceLanguage.toLowerCase()) return;
-            if (ChromeAISetupFramework.getSupportedLanguages().includes(code)) {
-                hasSupportedLang = true;
-                langOptions += `<option value="${lang.code}">${lang.name}</option>`;
-            } else {
-                langOptions += `<option value="${lang.code}" disabled style="color: #9ca3af;">${lang.name} (Not supported)</option>`;
-            }
-        });
-
-        // If no supported languages at all, the preview section will be hidden after render
-        this._noSupportedLangs = !hasSupportedLang && this.options.availableLanguages.length > 0;
-
         this.container.innerHTML = `
             <div class="cais-card">
-                <div class="cais-section-header" style="${this.options.hideHeader ? 'display: none;' : ''}">
-                    <span class="cais-section-icon">${iconHtml}</span>
-                    <div class="cais-section-titles">
-                        <div class="cais-section-title">${this.texts.cardTitle}</div>
-                        <div class="cais-section-description">${this.texts.cardDescription}</div>
-                    </div>
-                </div>
-
                 <div class="cais-setup-box">
                     <div class="cais-status-row">
                         <div class="cais-status-copy">
@@ -450,6 +403,7 @@ class ChromeAISetupFramework {
                             <span id="cais-desc" class="cais-muted">${this.texts.statusCheckingDesc}</span>
                         </div>
                         <button class="cais-btn cais-btn-primary" id="cais-action-btn" style="display:none;"></button>
+                        <button type="button" class="button button-secondary cais-test-btn" id="cais-test-btn" style="display:none;">${this.texts.btnTest}</button>
                     </div>
 
                     <div class="cais-dl-wrap" id="cais-dl-wrap" style="display:none;">
@@ -460,39 +414,6 @@ class ChromeAISetupFramework {
                     <!-- Language Packs Status List -->
                     <div id="cais-language-status-list" style="display:none; margin-top: 15px; margin-bottom: 20px;"></div>
 
-                    <!-- Translation Preview Section -->
-                    <div class="cais-preview-section" id="cais-test-ui" style="display:none;">
-                        <div class="cais-preview-header">
-                            <strong>${this.texts.previewTitle}</strong>
-                            <span class="cais-muted">${this.texts.previewDesc}</span>
-                        </div>
-
-                        <div class="cais-lang-row">
-                            <span class="cais-lang-fixed">${this.options.sourceLanguageLabel}</span>
-                            <span class="cais-lang-arrow">→</span>
-                            <select id="cais-tgt-select" class="cais-lang-select">
-                                <option value="" disabled selected>Loading...</option>
-                            </select>
-                            <span class="cais-pair-state" id="cais-pair-state"></span>
-                        </div>
-
-                        <div class="cais-preview-grid">
-                            <div class="cais-preview-col">
-                                <label>${this.texts.previewInputLabel}</label>
-                                <textarea id="cais-sample-text" rows="3" placeholder="${this.texts.previewPlaceholder}">Hello, this is a test translation. If you can read this correctly in another language, our local AI translation is working correctly.</textarea>
-                                <span class="cais-count cais-muted" id="cais-char-count">0 characters</span>
-                            </div>
-                            <div class="cais-preview-col">
-                                <label>${this.texts.previewOutputLabel} <span id="cais-tgt-label" class="cais-muted"></span></label>
-                                <div class="cais-preview-out" id="cais-test-out"><span class="cais-placeholder cais-muted">${this.texts.previewOutPlaceholder}</span></div>
-                            </div>
-                        </div>
-
-                        <div class="cais-preview-actions">
-                            <button class="cais-btn cais-btn-primary${this.options.primaryBtnClass ? ' ' + this.options.primaryBtnClass : ''}" id="cais-run-btn">${this.texts.btnTranslate}</button>
-                            <span class="cais-preview-note cais-muted" id="cais-preview-note"></span>
-                        </div>
-                    </div>
                 </div>
 
                 <details class="cais-fallback-accordion" id="cais-fallback-accordion">
@@ -510,15 +431,7 @@ class ChromeAISetupFramework {
         this.elDlWrap = this.container.querySelector('#cais-dl-wrap');
         this.elDlFill = this.container.querySelector('#cais-dl-fill');
         this.elDlPct = this.container.querySelector('#cais-dl-pct');
-        this.elTestUi = this.container.querySelector('#cais-test-ui');
-        this.elTgtSelect = this.container.querySelector('#cais-tgt-select');
-        this.elPairState = this.container.querySelector('#cais-pair-state');
-        this.elSampleText = this.container.querySelector('#cais-sample-text');
-        this.elCharCount = this.container.querySelector('#cais-char-count');
-        this.elTgtLabel = this.container.querySelector('#cais-tgt-label');
-        this.elTestOut = this.container.querySelector('#cais-test-out');
-        this.elRunBtn = this.container.querySelector('#cais-run-btn');
-        this.elPreviewNote = this.container.querySelector('#cais-preview-note');
+        this.elTestBtn = this.container.querySelector('#cais-test-btn');
         this.elAccordion = this.container.querySelector('#cais-fallback-accordion');
         this.elLanguageStatusList = this.container.querySelector('#cais-language-status-list');
     }
@@ -621,21 +534,18 @@ class ChromeAISetupFramework {
      * Bind UI event listeners
      */
     bindEvents() {
-        // Character counter
-        this.elSampleText.addEventListener('input', () => this.updateCharCount());
-
-        // Target language change triggers pair checking and resets translation output
-        this.elTgtSelect.addEventListener('change', () => {
-            // Reset translation preview box to default placeholder
-            this.elTestOut.className = 'cais-preview-out';
-            this.elTestOut.innerHTML = `<span class="cais-placeholder cais-muted">${this.texts.previewOutPlaceholder}</span>`;
-            this.elPreviewNote.textContent = '';
-            
-            this.checkPairSupport();
+        // The host page owns the test dialog; hand it what it needs to run one.
+        this.elTestBtn.addEventListener('click', () => {
+            this.container.dispatchEvent(new CustomEvent('cais:test-connection', {
+                bubbles: true,
+                detail: {
+                    providerName: `${this.browserTitle} AI`,
+                    languages: this.downloadedLanguages,
+                    errorMessage: this.texts.translationFailed,
+                    translate: (text, target) => this.translateText(text, target)
+                }
+            }));
         });
-
-        // Run preview translation
-        this.elRunBtn.addEventListener('click', () => this.runPreviewTranslation());
 
         // Copy-to-clipboard binding
         this.container.addEventListener('click', (e) => {
@@ -685,149 +595,21 @@ class ChromeAISetupFramework {
     }
 
     /**
-     * Update the character count display
+     * Translate a sample on-device for the connection test
+     * @param {string} text
+     * @param {string} target
+     * @returns {Promise<{translation: string, note: string}>}
      */
-    updateCharCount() {
-        const count = this.elSampleText.value.length;
-        this.elCharCount.textContent = `${count} character${count === 1 ? '' : 's'}`;
-    }
-
-    /**
-     * Update the translation target label (e.g. "-> Spanish")
-     */
-    updateTargetLabel() {
-        const selectedOption = this.elTgtSelect.options[this.elTgtSelect.selectedIndex];
-        if (selectedOption) {
-            this.elTgtLabel.textContent = `→ ${selectedOption.text}`;
-        }
-    }
-
-    /**
-     * Check if the specific source->target pair is supported and download state
-     */
-    async checkPairSupport() {
-        this.updateTargetLabel();
-        if (!ChromeAISetupFramework.isApiPresent()) {
-            this.elPairState.className = 'cais-pair-state cais-state-error';
-            this.elPairState.textContent = 'Not supported';
-            this.elPairState.style.cursor = '';
-            this.elPairState.onclick = null;
-            return;
-        }
-
-        const target = this.elTgtSelect.value;
-        this.elPairState.className = 'cais-pair-state';
-        this.elPairState.textContent = 'Checking…';
-        this.elPairState.style.cursor = '';
-        this.elPairState.onclick = null;
-
-        try {
-            const status = await ChromeAISetupFramework.getLanguagePairStatus(this.options.sourceLanguage, target);
-            if (status === 'available') {
-                this.elPairState.className = 'cais-pair-state cais-state-ok';
-                this.elPairState.textContent = 'Ready';
-                this.elPairState.style.cursor = '';
-                this.elPairState.title = '';
-                this.elPairState.onclick = null;
-                this.elRunBtn.disabled = false;
-            } else if (status === 'downloadable' || status === 'downloading') {
-                this.elPairState.className = 'cais-pair-state cais-state-dl';
-                this.elPairState.textContent = 'Install Language Pack';
-                this.elPairState.style.cursor = 'pointer';
-                this.elPairState.title = 'Click to download this language model';
-                this.elRunBtn.disabled = true;
-
-                // Click to download this specific language pair
-                this.elPairState.onclick = async () => {
-                    const source = this.options.sourceLanguage;
-                    this.elPairState.style.cursor = 'default';
-                    this.elPairState.title = '';
-                    this.elPairState.onclick = null;
-
-                    try {
-                        const monitor = (m) => {
-                            m.addEventListener('downloadprogress', (e) => {
-                                const pct = Math.round((e.loaded || 0) * 100);
-                                this.elPairState.className = 'cais-pair-state cais-state-dl';
-                                this.elPairState.textContent = `Downloading… ${pct}%`;
-                            });
-                        };
-
-                        let dl = await ChromeAISetupFramework.createTranslator(source, target, monitor);
-                        if (dl && dl.ready) await dl.ready;
-                        if (dl && typeof dl.destroy === 'function') dl.destroy();
-
-                        this.elPairState.className = 'cais-pair-state cais-state-ok';
-                        this.elPairState.textContent = 'Ready';
-                        this.elPairState.style.cursor = '';
-                        window.location.reload();
-                    } catch (err) {
-                        this.elPairState.className = 'cais-pair-state cais-state-error';
-                        this.elPairState.textContent = 'Failed — retry';
-                        this.elPairState.style.cursor = 'pointer';
-                        this.elPairState.title = 'Click to retry download';
-                        // Re-enable onclick so user can retry
-                        this.checkPairSupport();
-
-                        let errorType = 'download-timeout';
-                        if (err && err.name === 'NotAllowedError') {
-                            errorType = 'requires-user-gesture';
-                        }
-                        this.showErrorModal(errorType, target);
-                    }
-                };
-            } else {
-                this.elPairState.className = 'cais-pair-state cais-state-error';
-                this.elPairState.textContent = 'Pair unsupported';
-                this.elPairState.style.cursor = '';
-                this.elPairState.onclick = null;
-                this.elRunBtn.disabled = true;
-            }
-        } catch (e) {
-            this.elPairState.className = 'cais-pair-state cais-state-error';
-            this.elPairState.textContent = 'Check failed';
-            this.elPairState.style.cursor = '';
-            this.elPairState.onclick = null;
-            this.elRunBtn.disabled = true;
-        }
-    }
-
-    /**
-     * Run a real live on-device translation in the preview window
-     */
-    async runPreviewTranslation() {
-        const text = this.elSampleText.value.trim();
-        this.elPreviewNote.textContent = '';
-
-        if (!text) {
-            this.elTestOut.className = 'cais-preview-out cais-out-error';
-            this.elTestOut.textContent = 'Type some text to translate first.';
-            return;
-        }
-
-        if (!ChromeAISetupFramework.isApiPresent()) {
-            this.elTestOut.className = 'cais-preview-out cais-out-error';
-            this.elTestOut.textContent = 'Translator API not available in this browser.';
-            return;
-        }
-
-        this.elTestOut.className = 'cais-preview-out';
-        this.elTestOut.textContent = this.texts.translatingText;
-        this.elRunBtn.disabled = true;
-
+    async translateText(text, target) {
         const source = this.options.sourceLanguage;
-        const target = this.elTgtSelect.value;
         const t0 = performance.now();
         let translator = null;
 
         try {
-            // Check status first to see if a download is required
+            // create() on a missing pack would start a download, so check first.
             const status = await ChromeAISetupFramework.getLanguagePairStatus(source, target);
             if (status !== 'available' && status !== 'readily') {
-                this.elTestOut.className = 'cais-preview-out cais-out-error';
-                this.elTestOut.textContent = 'Please install the language pack first.';
-                this.elRunBtn.disabled = true;
-                return;
+                throw new Error('Language pack is not installed.');
             }
 
             translator = await ChromeAISetupFramework.createTranslator(source, target);
@@ -835,24 +617,14 @@ class ChromeAISetupFramework {
                 await translator.ready;
             }
 
-            const result = await translator.translate(text);
+            const translation = await translator.translate(text);
             const ms = Math.round(performance.now() - t0);
 
-            this.elTestOut.className = 'cais-preview-out cais-out-ok';
-            this.elTestOut.textContent = result;
-            this.elPreviewNote.textContent = this.texts.translationDone.replace('{ms}', ms);
-
-            // Trigger pair re-check to update badges
-            this.checkPairSupport();
-        } catch (e) {
-            console.error('ChromeAISetupFramework translation error:', e);
-            this.elTestOut.className = 'cais-preview-out cais-out-error';
-            this.elTestOut.textContent = this.texts.translationFailed;
+            return { translation, note: this.texts.translationDone.replace('{ms}', ms) };
         } finally {
             if (translator && typeof translator.destroy === 'function') {
                 translator.destroy();
             }
-            this.elRunBtn.disabled = false;
         }
     }
 
@@ -922,7 +694,6 @@ class ChromeAISetupFramework {
                 }
             }
 
-            this.updateDropdownUI();
             this.updateLanguageStatusList();
 
             if (this.missingLanguages.length > 0) {
@@ -950,28 +721,6 @@ class ChromeAISetupFramework {
     }
 
     /**
-     * Update the target language dropdown options
-     */
-    updateDropdownUI() {
-        if (!this.elTgtSelect) return;
-        
-        let html = '';
-        if (this.downloadedLanguages.length > 0) {
-            this.downloadedLanguages.forEach(lang => {
-                html += `<option value="${lang.code}">${lang.name}</option>`;
-            });
-            this.elTgtSelect.disabled = false;
-        } else {
-            html = `<option value="" disabled selected>No downloaded languages available</option>`;
-            this.elTgtSelect.disabled = true;
-            // Also disable test button
-            if (this.elRunBtn) this.elRunBtn.disabled = true;
-        }
-        this.elTgtSelect.innerHTML = html;
-        this.checkPairSupport();
-    }
-
-    /**
      * Render the Language Packs Status list (All languages with their status pills)
      */
     updateLanguageStatusList() {
@@ -988,9 +737,9 @@ class ChromeAISetupFramework {
             let badgeHtml = '';
             
             if (item.status === 'unsupported') {
-                badgeHtml = `<span style="background: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 500;">Unsupported</span>`;
+                badgeHtml = `<span class="cais-pill cais-pill-unsupported">Unsupported</span>`;
             } else if (item.status === 'available') {
-                badgeHtml = `<span style="background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 500;">Ready</span>`;
+                badgeHtml = `<span class="cais-pill cais-pill-ready">Ready</span>`;
             } else if (item.status === 'downloading') {
                 badgeHtml = `<span style="background: #dbeafe; color: #1e40af; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 500;">Downloading...</span>`;
             } else {
@@ -1143,7 +892,7 @@ class ChromeAISetupFramework {
         this.renderState('downloading');
 
         const source = this.options.sourceLanguage;
-        const target = this.elTgtSelect.value || 'fr';
+        const target = (this.downloadedLanguages[0] || {}).code || 'fr';
         let downloader = null;
 
         try {
@@ -1257,7 +1006,7 @@ class ChromeAISetupFramework {
         this.elDot.className = `cais-status-dot ${state}`;
         this.elActionBtn.style.display = 'none';
         this.elDlWrap.style.display = 'none';
-        this.elTestUi.style.display = 'none';
+        this.elTestBtn.style.display = 'none';
 
         // Apply visual state transitions
         if (state === 'checking') {
@@ -1315,11 +1064,6 @@ class ChromeAISetupFramework {
             } else {
                 this.elDesc.textContent = 'Add a target language in Polylang settings before downloading a translation pack.';
             }
-
-            // Show Translation Panel instead of static list
-            this.elTestUi.style.display = 'block';
-            this.updateCharCount();
-            this.checkPairSupport();
         }
         else if (state === 'downloading') {
             this.elDot.className = 'cais-status-dot checking';
@@ -1331,11 +1075,7 @@ class ChromeAISetupFramework {
             this.elDot.className = 'cais-status-dot ready';
             this.elTitle.textContent = customTitle || this.texts.statusReady;
             this.elDesc.textContent = customDesc || this.texts.statusReadyDesc;
-
-            // Show Translation Panel
-            this.elTestUi.style.display = 'block';
-            this.updateCharCount();
-            this.checkPairSupport();
+            this.elTestBtn.style.display = 'inline-block';
         }
         else if (state === 'error') {
             this.elDot.className = 'cais-status-dot error';
@@ -1419,7 +1159,7 @@ class ChromeAISetupFramework {
                         Close this window and click <strong>AI Translate</strong> again. If the download still does not start, your browser is refusing it.
                     </li>
                     <li style="margin-bottom: 8px;">
-                        Check <strong><span data-copy="${browserUrl}://components" class="cais-copyable-link" style="color: #2563eb; cursor: pointer;">${browserUrl}://components <svg class="cais-copy-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: text-bottom;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></span></strong> for <strong>Chrome TranslateKit</strong>, or pick a different translation engine.
+                        Check <strong><span data-copy="${browserUrl}://on-device-translation-internals/" class="cais-copyable-link" style="color: #2563eb; cursor: pointer;">${browserUrl}://on-device-translation-internals/ <svg class="cais-copy-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: text-bottom;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></span></strong> to check whether the required language pack is installed, or pick a different translation engine.
                     </li>
                 </ol>
                 <div style="text-align: right; margin-top: 20px;">
