@@ -402,7 +402,8 @@ if (! class_exists('AutoPoly')) {
 				'dashboard'       => __('Dashboard', 'automatic-translations-for-polylang'),
 				'settings'        => __('Settings', 'automatic-translations-for-polylang'),
 				'free-vs-pro'     => __('Free vs Pro', 'automatic-translations-for-polylang'),
-				'support-blocks'  => __('Supported Blocks', 'automatic-translations-for-polylang')
+				'support-blocks'  => __('Supported Blocks', 'automatic-translations-for-polylang'),
+				'queue'           => __('Translation Queue', 'automatic-translations-for-polylang')
 			];
 
 			// Get current tab with fallback
@@ -465,7 +466,7 @@ if (! class_exists('AutoPoly')) {
 				<div class="tab-content">
 					<?php
 					require_once ATFP_DIR_PATH . $file_prefix . $current_tab . '.php';
-					if ($current_tab !== 'support-blocks') {
+					if (!in_array($current_tab, array('support-blocks', 'queue'), true)) {
 						require_once ATFP_DIR_PATH . $file_prefix . 'sidebar.php';
 					}
 					?>
@@ -573,6 +574,7 @@ if (! class_exists('AutoPoly')) {
 			require_once ATFP_DIR_PATH . '/includes/bulk-translation/class-atfp-bulk-translation.php';
 			require_once ATFP_DIR_PATH . 'includes/elementor-translate/class-atfp-elementor-translate.php';
 			require_once ATFP_DIR_PATH . 'includes/menu-sync/class-atfp-menu-sync-promo.php';
+
 			if ( class_exists( 'ATFP_Menu_Sync_Promo' ) ) {
 				ATFP_Menu_Sync_Promo::get_instance();
 			}
@@ -635,6 +637,11 @@ if (! class_exists('AutoPoly')) {
 					ATFP_Bulk_Translation::get_instance();
 				}
 
+				// The Translation Queue tab of the dashboard reads the queue of the background layer, which Pro loads instead when it is active.
+				if ( class_exists( 'ATFPP_Queue_REST' ) && ! defined( 'ATFPP_V' ) ) {
+					require_once ATFP_DIR_PATH . 'admin/atfp-queue/class-atfp-queue-screen.php';
+					ATFP_Queue_Screen::boot();
+				}
 				$this->atfp_register_backend_assets();
 
 				$this->atfp_initialize_elementor_translation();

@@ -51,6 +51,8 @@ includes/src
 # Unminified sources — distribution ships only .min.js / .min.css
 admin/atfp-dashboard/css/admin-styles.css
 admin/atfp-dashboard/js/atfp-data-share-setting.js
+admin/atfp-dashboard/css/atfp-queue.css
+admin/atfp-dashboard/js/atfp-queue.js
 admin/chrome-ai-setup/css/chrome-ai-setup-framework.css
 admin/chrome-ai-setup/js/chrome-ai-setup-framework.js
 admin/chrome-ai-setup/js/chrome-ai-setup-notice.js

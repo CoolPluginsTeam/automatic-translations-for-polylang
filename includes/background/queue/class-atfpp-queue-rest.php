@@ -35,6 +35,11 @@ if ( ! class_exists( 'ATFPP_Queue_REST' ) ) {
 		const MAX_IDS = 200;
 
 		/**
+		 * Most rows that `queue/list` gives in one answer.
+		 */
+		const MAX_PER_PAGE = 100;
+
+		/**
 		 * The providers that translate in an open browser tab.
 		 */
 		const BROWSER_PROVIDERS = array( 'google-translate', 'chrome-built-in-ai', 'edge-built-in-ai', 'yandex-translate' );
@@ -162,6 +167,106 @@ if ( ! class_exists( 'ATFPP_Queue_REST' ) ) {
 					),
 				)
 			);
+
+			// The "Cancel All" button of the queue tab: every open job the user may see, in one call.
+			register_rest_route(
+				self::REST_NAMESPACE,
+				'/queue/cancel-all',
+				array(
+					'methods'             => 'POST',
+					'callback'            => array( __CLASS__, 'cancel_all' ),
+					'permission_callback' => array( __CLASS__, 'can_use' ),
+				)
+			);
+
+			// The list of the Translation Queue tab.
+			register_rest_route(
+				self::REST_NAMESPACE,
+				'/queue/list',
+				array(
+					'methods'             => 'GET',
+					'callback'            => array( __CLASS__, 'list_jobs' ),
+					'permission_callback' => array( __CLASS__, 'can_use' ),
+					'args'                => array(
+						'page'     => array(
+							'type'              => 'integer',
+							'required'          => false,
+							'default'           => 1,
+							'sanitize_callback' => 'absint',
+						),
+						'per_page' => array(
+							'type'              => 'integer',
+							'required'          => false,
+							'default'           => 20,
+							'sanitize_callback' => 'absint',
+						),
+						'state'    => array(
+							'type'              => 'string',
+							'required'          => false,
+							'default'           => '',
+							'sanitize_callback' => array( __CLASS__, 'sanitize_states' ),
+						),
+						'run_id'   => array(
+							'type'              => 'integer',
+							'required'          => false,
+							'default'           => 0,
+							'sanitize_callback' => 'absint',
+						),
+						'orderby'  => array(
+							'type'              => 'string',
+							'required'          => false,
+							'default'           => 'job_id',
+							'sanitize_callback' => array( __CLASS__, 'sanitize_orderby' ),
+						),
+						'order'    => array(
+							'type'              => 'string',
+							'required'          => false,
+							'default'           => 'desc',
+							'sanitize_callback' => array( __CLASS__, 'sanitize_order' ),
+						),
+					),
+				)
+			);
+
+			register_rest_route(
+				self::REST_NAMESPACE,
+				'/queue/clear-finished',
+				array(
+					'methods'             => 'POST',
+					'callback'            => array( __CLASS__, 'clear_finished' ),
+					'permission_callback' => array( __CLASS__, 'can_manage' ),
+				)
+			);
+		}
+
+		/**
+		 * Sanitize the sort key of the list.
+		 *
+		 * @param mixed $value The value of the request.
+		 * @return string A key of ATFPP_Queue_Table::SORT_COLUMNS.
+		 */
+		public static function sanitize_orderby( $value ) {
+			return is_string( $value ) && isset( ATFPP_Queue_Table::SORT_COLUMNS[ $value ] ) ? $value : 'job_id';
+		}
+
+		/**
+		 * Sanitize the sort direction of the list.
+		 *
+		 * @param mixed $value The value of the request.
+		 * @return string `asc` or `desc`.
+		 */
+		public static function sanitize_order( $value ) {
+			return is_string( $value ) && 'asc' === strtolower( $value ) ? 'asc' : 'desc';
+		}
+
+		/**
+		 * Sanitize the state filter of the list: `open`, `finished`, or states joined with commas.
+		 *
+		 * @param mixed $value The value of the request.
+		 * @return string
+		 */
+		public static function sanitize_states( $value ) {
+			return is_string( $value ) ? (string) preg_replace( '/[^a-z_,]/', '', strtolower( $value ) ) : '';
 		}
 
 		/**
@@ -193,12 +298,33 @@ if ( ! class_exists( 'ATFPP_Queue_REST' ) ) {
 		}
 
 		/**
-		 * Permission of the routes: the nonce, the login and the right to write posts.
+		 * Permission of the routes that every writer of posts may use.
 		 *
 		 * @param WP_REST_Request $request The request.
 		 * @return true|WP_Error
 		 */
 		public static function can_use( $request ) {
+			return self::check( $request, 'edit_posts' );
+		}
+
+		/**
+		 * Permission of the routes of the site administrator.
+		 *
+		 * @param WP_REST_Request $request The request.
+		 * @return true|WP_Error
+		 */
+		public static function can_manage( $request ) {
+			return self::check( $request, 'manage_options' );
+		}
+
+		/**
+		 * The nonce, the login and the capability.
+		 *
+		 * @param WP_REST_Request $request    The request.
+		 * @param string          $capability The capability the route needs.
+		 * @return true|WP_Error
+		 */
+		private static function check( $request, $capability ) {
 			if ( ! wp_verify_nonce( (string) $request->get_header( 'X-WP-Nonce' ), 'wp_rest' ) ) {
 				return new WP_Error( 'rest_forbidden', __( 'Invalid nonce.', 'automatic-translations-for-polylang' ), array( 'status' => 403 ) );
 			}
@@ -207,7 +333,7 @@ if ( ! class_exists( 'ATFPP_Queue_REST' ) ) {
 				return new WP_Error( 'rest_forbidden', __( 'You are not authorized to perform this action.', 'automatic-translations-for-polylang' ), array( 'status' => 401 ) );
 			}
 
-			if ( ! current_user_can( 'edit_posts' ) ) {
+			if ( ! current_user_can( $capability ) ) {
 				return new WP_Error( 'rest_forbidden', __( 'You are not authorized to perform this action.', 'automatic-translations-for-polylang' ), array( 'status' => 403 ) );
 			}
 
@@ -416,6 +542,121 @@ if ( ! class_exists( 'ATFPP_Queue_REST' ) ) {
 				array(
 					'cancelled' => $result,
 					'jobs'      => self::public_jobs( ATFPP_Queue_Table::get_many( array_keys( $result ) ) ),
+				)
+			);
+		}
+
+		/**
+		 * `POST queue/cancel-all`: the "Cancel All" button. Works like `queue/cancel`, but on every job that can still be cancelled and that
+		 * the current user may see: their own jobs, or the jobs of every user with `manage_options`. A job that waits is `cancelled` at once,
+		 * a job that a tab holds becomes `cancelling` and the tab closes it. Finished jobs are not touched.
+		 *
+		 * @return WP_REST_Response `cancelled` (job id => state after the call) and `jobs` (those jobs).
+		 */
+		public static function cancel_all() {
+			$owner  = current_user_can( 'manage_options' ) ? 0 : get_current_user_id();
+			$states = implode( ',', array_merge( ATFPP_Queue_Table::IDLE_STATES, ATFPP_Queue_Table::IN_FLIGHT_STATES, array( ATFPP_Queue_Table::STATE_BROWSER_RUN ) ) );
+			$result = array();
+			$runs   = array();
+			$guard  = 0;
+
+			do {
+				$found = ATFPP_Queue_Table::list_jobs(
+					array(
+						'created_by' => $owner,
+						'state'      => $states,
+						'per_page'   => 500,
+						'orderby'    => 'job_id',
+						'order'      => 'asc',
+					)
+				);
+				$rows  = $found['rows'];
+				$read  = count( $rows );
+				$moved = 0;
+
+				// A cancelled job leaves these states, so the first page is read again until no job that can be cancelled is left.
+				foreach ( $rows as $row ) {
+					$state = ATFPP_Queue_Table::request_cancel( (int) $row['job_id'] );
+
+					if ( '' !== $state ) {
+						$result[ (int) $row['job_id'] ] = $state;
+						$runs[ (int) $row['run_id'] ]   = true;
+						++$moved;
+					}
+				}
+
+				++$guard;
+			} while ( $read > 0 && $moved > 0 && $guard < 200 );
+
+			foreach ( array_keys( $runs ) as $run_id ) {
+				ATFPP_Queue_Runs::refresh_counters( $run_id );
+			}
+
+			return rest_ensure_response(
+				array(
+					'cancelled' => $result,
+					'jobs'      => self::public_jobs( ATFPP_Queue_Table::get_many( array_keys( $result ) ) ),
+				)
+			);
+		}
+
+		/**
+		 * `GET queue/list`: a page of jobs for the queue tab. A user sees their own jobs, a user with `manage_options` sees all.
+		 *
+		 * @param WP_REST_Request $request The request.
+		 * @return WP_REST_Response
+		 */
+		public static function list_jobs( $request ) {
+			$per_page = max( 1, min( self::MAX_PER_PAGE, absint( $request->get_param( 'per_page' ) ) ) );
+			$page     = max( 1, absint( $request->get_param( 'page' ) ) );
+			$owner    = current_user_can( 'manage_options' ) ? 0 : get_current_user_id();
+
+			ATFPP_Browser_Resume::sweep();
+
+			$result = ATFPP_Queue_Table::list_jobs(
+				array(
+					'created_by'      => $owner,
+					'latest_per_pair' => true,
+					'run_id'          => absint( $request->get_param( 'run_id' ) ),
+					'state'           => (string) $request->get_param( 'state' ),
+					'page'            => $page,
+					'per_page'        => $per_page,
+					'orderby'         => self::sanitize_orderby( $request->get_param( 'orderby' ) ),
+					'order'           => self::sanitize_order( $request->get_param( 'order' ) ),
+				)
+			);
+
+			// The tabs count the rows that are shown: the newest job of each post and target language.
+			$counts = ATFPP_Queue_Table::state_counts( $owner, true );
+
+			// Clear finished removes every finished job, also the older ones that the list hides, so the button follows all of them.
+			$clearable = array_sum( array_intersect_key( ATFPP_Queue_Table::state_counts( $owner ), array_flip( ATFPP_Queue_Table::FINAL_STATES ) ) );
+
+			return rest_ensure_response(
+				array(
+					'jobs'      => self::public_jobs( $result['rows'] ),
+					'total'     => $result['total'],
+					'page'      => $page,
+					'per_page'  => $per_page,
+					'pages'     => (int) ceil( $result['total'] / $per_page ),
+					'counts'    => $counts,
+					'clearable' => $clearable,
+				)
+			);
+		}
+
+		/**
+		 * `POST queue/clear-finished`: the "Clear Finished Entries" button. Removes the finished jobs of all users (done, done with warnings,
+		 * failed, cancelled, skipped) and then the closed runs that have no job left. A job that is not finished is never touched, and the
+		 * translated pages and the ledger stay. Only `manage_options` may call it.
+		 *
+		 * @return WP_REST_Response `deleted` (jobs) and `runs` (runs removed).
+		 */
+		public static function clear_finished() {
+			return rest_ensure_response(
+				array(
+					'deleted' => ATFPP_Queue_Table::delete_finished(),
+					'runs'    => ATFPP_Queue_Runs::prune( 0 ),
 				)
 			);
 		}
@@ -715,6 +956,7 @@ if ( ! class_exists( 'ATFPP_Queue_REST' ) ) {
 			return array(
 				'job_id'          => (int) $row['job_id'],
 				'run_id'          => (int) $row['run_id'],
+				'kind'            => (string) $row['kind'],
 				'source_id'       => (int) $row['source_id'],
 				'source_type'     => is_object( $type ) && isset( $type->labels->singular_name ) ? (string) $type->labels->singular_name : '',
 				'source_title'    => $source instanceof WP_Post ? self::plain_text( get_the_title( $source ) ) : '',
@@ -734,6 +976,7 @@ if ( ! class_exists( 'ATFPP_Queue_REST' ) ) {
 				'queued_at'       => (string) $row['queued_at'],
 				'closed_at'       => (string) $row['closed_at'],
 				'can_cancel'      => ! $finished && ATFPP_Queue_Table::STATE_CANCELLING !== $state,
+				'can_restart'     => in_array( $state, array( ATFPP_Queue_Table::STATE_FAILED, ATFPP_Queue_Table::STATE_CANCELLED, ATFPP_Queue_Table::STATE_SKIPPED ), true ),
 			);
 		}
 

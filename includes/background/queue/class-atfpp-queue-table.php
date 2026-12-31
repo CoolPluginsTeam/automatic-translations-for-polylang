@@ -69,6 +69,18 @@ if ( ! class_exists( 'ATFPP_Queue_Table' ) ) {
 		const WORKER_STATES = array( self::STATE_TRANSLATING, self::STATE_WRITING );
 
 		/**
+		 * The sort keys of list_jobs() and the SQL each one stands for (only these strings reach the query).
+		 */
+		const SORT_COLUMNS = array(
+			'job_id'   => 'job_id',
+			'title'    => 'COALESCE( p.post_title, t.name )',
+			'language' => 'target_lang',
+			'provider' => 'provider',
+			'state'    => 'state',
+			'queued'   => 'queued_at',
+		);
+
+		/**
 		 * Columns of a row that add() writes.
 		 */
 		const ADD_COLUMNS = array( 'run_id', 'kind', 'source_id', 'target_id', 'source_lang', 'target_lang', 'provider', 'model', 'runner', 'mode', 'state', 'last_error', 'warnings', 'segment_count', 'char_count', 'payload', 'created_by', 'next_attempt_at' );
@@ -963,6 +975,179 @@ if ( ! class_exists( 'ATFPP_Queue_Table' ) ) {
 
 			return null;
 		}
+		/**
+		 * A page of jobs, newest first, for the queue screen and the routes.
+		 *
+		 * @param array $args `created_by` (0 for every user), `run_id` (0 for any), `state` (empty for any, `open` for a job that is
+		 *                    not finished, `finished` for a finished job, or one state or several states joined with commas, for
+		 *                    example `done,done_warn`), `page` and `per_page` (1 to 500), `orderby` (a key of SORT_COLUMNS; `job_id` by
+		 *                    default), `order` (`asc` or `desc`; `desc` by default) and `latest_per_pair` (true to list only the newest
+		 *                    job of each kind, source and target language).
+		 * @return array `rows` (without `payload` and `partial`) and `total` (all rows that match).
+		 */
+		public static function list_jobs( array $args = array() ) {
+			global $wpdb;
+
+			$table      = ATFPP_BG_Schema::table( 'jobs' );
+			$cols       = self::LIGHT_COLUMNS;
+			$conditions = array( '1 = 1' );
+			$values     = array();
+			$created_by = isset( $args['created_by'] ) ? absint( $args['created_by'] ) : 0;
+			$run_id     = isset( $args['run_id'] ) ? absint( $args['run_id'] ) : 0;
+			$state      = isset( $args['state'] ) ? (string) $args['state'] : '';
+			$per_page   = isset( $args['per_page'] ) ? max( 1, min( 500, absint( $args['per_page'] ) ) ) : 20;
+			$page       = isset( $args['page'] ) ? max( 1, absint( $args['page'] ) ) : 1;
+			$orderby    = isset( $args['orderby'] ) && is_string( $args['orderby'] ) && isset( self::SORT_COLUMNS[ $args['orderby'] ] ) ? $args['orderby'] : 'job_id';
+			$direction  = isset( $args['order'] ) && 'asc' === strtolower( (string) $args['order'] ) ? 'ASC' : 'DESC';
+			$latest     = ! empty( $args['latest_per_pair'] );
+			$join       = '';
+
+			// The title is not in the queue table: a page or a term is joined only when the list is sorted by it.
+			if ( 'title' === $orderby ) {
+				$join = " LEFT JOIN {$wpdb->posts} AS p ON ( kind = 'post' AND p.ID = source_id ) LEFT JOIN {$wpdb->terms} AS t ON ( kind = 'term' AND t.term_id = source_id )";
+			}
+
+			if ( $created_by > 0 ) {
+				$conditions[] = 'created_by = %d';
+				$values[]     = $created_by;
+			}
+
+			if ( $run_id > 0 ) {
+				$conditions[] = 'run_id = %d';
+				$values[]     = $run_id;
+			}
+
+			if ( 'open' === $state || 'finished' === $state ) {
+				$conditions[] = 'state ' . ( 'open' === $state ? 'NOT IN' : 'IN' ) . ' ( ' . implode( ', ', array_fill( 0, count( self::FINAL_STATES ), '%s' ) ) . ' )';
+				$values       = array_merge( $values, self::FINAL_STATES );
+			} elseif ( '' !== $state ) {
+				// An unknown state is dropped; when none is known the filter is not applied.
+				$wanted = array_values( array_intersect( array_map( 'trim', explode( ',', $state ) ), self::all_states() ) );
+
+				if ( ! empty( $wanted ) ) {
+					$conditions[] = 'state IN ( ' . implode( ', ', array_fill( 0, count( $wanted ), '%s' ) ) . ' )';
+					$values       = array_merge( $values, $wanted );
+				}
+			}
+
+			// One row per post (or term) and target language: only the newest job of each pair is listed, whatever its state.
+			if ( $latest ) {
+				$join .= " INNER JOIN ( SELECT MAX( pair_job.job_id ) AS latest_id FROM {$table} AS pair_job" . ( $created_by > 0 ? ' WHERE pair_job.created_by = %d' : '' ) . " GROUP BY pair_job.kind, pair_job.source_id, pair_job.target_lang ) AS latest_pair ON latest_pair.latest_id = {$table}.job_id";
+
+				if ( $created_by > 0 ) {
+					array_unshift( $values, $created_by );
+				}
+			}
+
+			$where = implode( ' AND ', $conditions );
+
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- See get(); the conditions are fixed text with %s and %d placeholders.
+			$total = (int) $wpdb->get_var( empty( $values ) ? "SELECT COUNT(*) FROM {$table}{$join} WHERE {$where}" : $wpdb->prepare( "SELECT COUNT(*) FROM {$table}{$join} WHERE {$where}", $values ) );
+			$rows  = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT {$cols} FROM {$table}{$join} WHERE {$where} ORDER BY " . self::SORT_COLUMNS[ $orderby ] . " {$direction}, job_id DESC LIMIT %d OFFSET %d",
+					array_merge( $values, array( $per_page, ( $page - 1 ) * $per_page ) )
+				),
+				ARRAY_A
+			);
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+
+			return array(
+				'rows'  => is_array( $rows ) ? $rows : array(),
+				'total' => $total,
+			);
+		}
+
+		/**
+		 * How many jobs there are in each state, for the tabs of the queue screen.
+		 *
+		 * @param int  $created_by Only the jobs this user started (0 for every user).
+		 * @param bool $latest_per_pair Count only the newest job of each kind, source and target language.
+		 * @return int[] Count by state; every state is a key.
+		 */
+		public static function state_counts( $created_by = 0, $latest_per_pair = false ) {
+			global $wpdb;
+
+			$table      = ATFPP_BG_Schema::table( 'jobs' );
+			$counts     = array_fill_keys( self::all_states(), 0 );
+			$created_by = absint( $created_by );
+			$join       = '';
+			$values     = array();
+
+			if ( $latest_per_pair ) {
+				$join = " INNER JOIN ( SELECT MAX( pair_job.job_id ) AS latest_id FROM {$table} AS pair_job" . ( $created_by > 0 ? ' WHERE pair_job.created_by = %d' : '' ) . " GROUP BY pair_job.kind, pair_job.source_id, pair_job.target_lang ) AS latest_pair ON latest_pair.latest_id = {$table}.job_id";
+
+				if ( $created_by > 0 ) {
+					$values[] = $created_by;
+				}
+			}
+
+			$where = '';
+
+			if ( $created_by > 0 ) {
+				$where    = " WHERE {$table}.created_by = %d";
+				$values[] = $created_by;
+			}
+
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- See list_jobs().
+			$sql  = "SELECT state, COUNT(*) AS total FROM {$table}{$join}{$where} GROUP BY state";
+			$rows = empty( $values ) ? $wpdb->get_results( $sql, ARRAY_A ) : $wpdb->get_results( $wpdb->prepare( $sql, $values ), ARRAY_A );
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
+
+			foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+				if ( isset( $counts[ $row['state'] ] ) ) {
+					$counts[ $row['state'] ] = (int) $row['total'];
+				}
+			}
+
+			return $counts;
+		}
+
+		/**
+		 * Delete every finished job (done, done with warnings, failed, cancelled, skipped) of every user: the "Clear finished" button.
+		 * A job that is not finished is never touched. Pages, memory and ledger stay as they are.
+		 *
+		 * @return int Number of jobs deleted.
+		 */
+		public static function delete_finished() {
+			global $wpdb;
+
+			$table  = ATFPP_BG_Schema::table( 'jobs' );
+			$finals = self::FINAL_STATES;
+			$in     = implode( ', ', array_fill( 0, count( $finals ), '%s' ) );
+
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- See claim_next().
+			$deleted = self::query_retry( $wpdb->prepare( "DELETE FROM {$table} WHERE state IN ( {$in} )", $finals ) );
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+
+			self::restart_numbering_when_empty( $table );
+
+			return $deleted;
+		}
+
+		/**
+		 * After "Clear finished" has emptied the queue, let the next job start again at ID 1. MySQL and MariaDB keep the AUTO_INCREMENT
+		 * counter after a DELETE, so without this the first new job would continue after the last cleared one. The counter is only
+		 * touched when the table has no row at all, and the database never sets it below the highest ID that is still in use, so an
+		 * ID can not be given twice. A failure is ignored: the queue then just keeps counting as before.
+		 *
+		 * @param string $table The jobs table (from ATFPP_BG_Schema::table()).
+		 * @return void
+		 */
+		private static function restart_numbering_when_empty( $table ) {
+			global $wpdb;
+
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The table name comes from ATFPP_BG_Schema::table(), no user input; this is a one-line schema counter reset.
+			if ( null !== $wpdb->get_var( "SELECT job_id FROM {$table} LIMIT 1" ) ) {
+				return;
+			}
+
+			$suppress = $wpdb->suppress_errors( true );
+			$wpdb->query( "ALTER TABLE {$table} AUTO_INCREMENT = 1" );
+			$wpdb->suppress_errors( $suppress );
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		}
+
 		/**
 		 * Every state of a job.
 		 *
