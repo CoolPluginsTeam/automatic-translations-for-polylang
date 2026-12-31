@@ -1070,6 +1070,18 @@ if (! class_exists('ATFP_Helper')) {
 				'_seopress_analysis_target_kw'       => array( 'status' => true, 'type' => 'string' ),
 			);
 
+			// Public filter (kept from the old editor flow): the list of the SEO meta keys that are translated. A key that the filter adds is a plain string field.
+			$seo_keys = apply_filters( 'atfp_translatable_seo_fields', array_keys( $allowed_fields ) );
+			$filtered = array();
+
+			foreach ( (array) $seo_keys as $seo_key ) {
+				if ( is_string( $seo_key ) && '' !== $seo_key ) {
+					$filtered[ $seo_key ] = isset( $allowed_fields[ $seo_key ] ) ? $allowed_fields[ $seo_key ] : array( 'status' => true, 'type' => 'string' );
+				}
+			}
+
+			$allowed_fields = $filtered;
+
 			$post_id = absint( $post_id );
 			if ( $post_id ) {
 				$allowed_fields = array_merge( $allowed_fields, self::get_post_acf_meta_fields( $post_id ) );

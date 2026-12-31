@@ -178,42 +178,6 @@ if ( ! class_exists( 'Atfp_Dashboard' ) ) {
 				)
 			);
 		}
-
-		/**
-		 * Entry point for the editor translation (the popup of a page) that sends the old store_options() array.
-		 *
-		 * Writes exclusively to cpt_translation_stats (no write to cpt_dashboard_data).
-		 *
-		 * @param string $prefix     Plugin prefix.
-		 * @param string $unique_key Unused (kept for the signature of the old method).
-		 * @param string $old_data   Unused (kept for the signature of the old method).
-		 * @param array  $data       Translation data to store.
-		 * @return void
-		 */
-		public static function store_options( $prefix = '', $unique_key = '', $old_data = 'update', array $data = array() ) {
-			if ( empty( $prefix ) || ! isset( $data['string_count'] ) || ! isset( $data['character_count'] ) ) {
-				return;
-			}
-
-			CPT_Translation_Stats::record(
-				sanitize_key( (string) $prefix ),
-				array(
-					'provider'         => isset( $data['service_provider'] ) ? (string) $data['service_provider'] : '',
-					'mode'             => isset( $data['mode'] ) ? (string) $data['mode'] : 'single-page',
-					'editor'           => isset( $data['editor_type'] ) ? (string) $data['editor_type'] : 'unknown',
-					'object_id'        => isset( $data['post_id'] ) ? absint( $data['post_id'] ) : 0,
-					'object_kind'      => 'post',
-					'source_language'  => isset( $data['source_language'] ) ? (string) $data['source_language'] : '',
-					'target_language'  => isset( $data['target_language'] ) ? (string) $data['target_language'] : '',
-					'result'           => 'succeeded',
-					'characters'       => absint( $data['character_count'] ),
-					'words'            => isset( $data['word_count'] ) ? absint( $data['word_count'] ) : 0,
-					'strings'          => absint( $data['string_count'] ),
-					'duration_seconds' => isset( $data['time_taken'] ) ? absint( $data['time_taken'] ) : 0,
-					'plugin_version'   => defined( 'ATFP_V' ) ? (string) ATFP_V : '',
-				)
-			);
-		}
 	}
 
 	CPT_Translation_Stats::set_object_meta( 'atfp', Atfp_Dashboard::OBJECT_META );
