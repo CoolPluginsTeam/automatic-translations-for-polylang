@@ -177,6 +177,7 @@ if ( ! class_exists( 'ATFPP_App_Assets' ) ) {
 				'languages'       => $languages,
 				'activeProviders' => $active,
 				'defaultProvider' => (string) ATFP_Helper::get_default_provider(),
+				'docsUtm'         => sanitize_text_field( $utm ),
 				'proUrl'          => esc_url_raw( self::PRO_URL . '?' . sanitize_text_field( $utm ) . '&utm_medium=inside&utm_campaign=get_pro&utm_content=popup_' ),
 				'reTranslateUrl'  => esc_url_raw( $docs ),
 				'characters'      => is_array( $data ) && isset( $data['total_character_count'] ) ? absint( $data['total_character_count'] ) : 0,

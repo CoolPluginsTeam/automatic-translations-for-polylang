@@ -15,26 +15,28 @@ import googleLanguages from '../google-languages';
  * The providers that have a card, in the order of the cards. The Edge card is shown only in a browser that is not Edge or Chrome (it
  * promotes the Edge built-in AI there, after the other cards); the card of Chrome is the card of Edge in Edge.
  *
- * @return {Object[]} `id`, `title`, `short` (the name on the card), `label` (the name in the progress of step 2), `logo` and, for
- *                    the cards of AutoPoly Pro, `pro`.
+ * @return {Object[]} `id`, `title`, `short` (the name on the card), `label` (the name in the progress of step 2), `logo`, `docs` (the
+ *                    page of the documentation) and `docsContent` (its utm content) and, for the cards of AutoPoly Pro, `pro`.
  */
 export const providerList = () => {
     const kind = browserKind();
     const edge = 'Edge' === kind;
     const list = [
-        { id: 'google-translate', title: 'Google Translate', short: 'Google', label: 'Google Translate', logo: 'google.png' },
-        { id: 'yandex-translate', title: 'Yandex Translate', short: 'Yandex', label: 'Yandex Translate', logo: 'yandex.png' },
+        { id: 'google-translate', title: 'Google Translate', short: 'Google', label: 'Google Translate', logo: 'google.png', docs: 'google-translate-for-polylang', docsContent: 'popup_google' },
+        { id: 'yandex-translate', title: 'Yandex Translate', short: 'Yandex', label: 'Yandex Translate', logo: 'yandex.png', docs: 'yandex-translate-for-polylang', docsContent: 'popup_yandex' },
         {
             id: 'chrome-built-in-ai',
             title: edge ? BUILT_IN_LABELS['edge-built-in-ai'] : BUILT_IN_LABELS['chrome-built-in-ai'],
             short: edge ? 'Edge AI' : 'Chrome AI',
             label: edge ? 'Edge AI Translator' : 'Chrome AI Translator',
             logo: edge ? 'edge.png' : 'chrome.png',
+            docs: edge ? 'microsoft-edge-ai-polylang-translation' : 'chrome-ai-translation-polylang',
+            docsContent: edge ? 'popup_edge' : 'popup_chrome',
         },
     ];
 
     if ('Other' === kind) {
-        list.push({ id: 'edge-built-in-ai', title: BUILT_IN_LABELS['edge-built-in-ai'], short: 'Edge AI', label: 'Edge AI Translator', logo: 'edge.png' });
+        list.push({ id: 'edge-built-in-ai', title: BUILT_IN_LABELS['edge-built-in-ai'], short: 'Edge AI', label: 'Edge AI Translator', logo: 'edge.png', docs: 'microsoft-edge-ai-polylang-translation', docsContent: 'popup_edge' });
     }
 
     return list;
@@ -47,9 +49,9 @@ export const providerList = () => {
  * @return {Object[]} `id`, `title`, `short`, `label`, `logo` and `pro`.
  */
 export const proList = () => [
-    { id: 'openai', title: 'OpenAI Model', short: 'OpenAI', label: 'OpenAI', logo: 'openai.png', pro: true },
-    { id: 'gemini', title: 'Gemini Model', short: 'Gemini', label: 'Gemini', logo: 'gemini.png', pro: true },
-    { id: 'deepl', title: 'DeepL Model', short: 'DeepL', label: 'DeepL', logo: 'deepl.png', pro: true },
+    { id: 'openai', title: 'OpenAI Model', short: 'OpenAI', label: 'OpenAI', logo: 'openai.png', pro: true, docs: 'translate-via-open-ai-polylang', docsContent: 'popup_openai' },
+    { id: 'gemini', title: 'Gemini Model', short: 'Gemini', label: 'Gemini', logo: 'gemini.png', pro: true, docs: 'translate-via-gemini-ai-polylang', docsContent: 'popup_gemini' },
+    { id: 'deepl', title: 'DeepL Model', short: 'DeepL', label: 'DeepL', logo: 'deepl.png', pro: true, docs: 'translate-via-deepl-polylang', docsContent: 'popup_deepl' },
 ];
 
 /**

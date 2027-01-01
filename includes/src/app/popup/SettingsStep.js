@@ -13,11 +13,12 @@ import { browserKind } from '../translator';
  * @param {boolean}  props.selected Whether this card is the chosen one.
  * @param {string}   props.imageUrl The folder of the logos.
  * @param {string}   props.proUrl   The page of AutoPoly Pro that the cards of the Pro providers open (the id of the card is added).
+ * @param {string}   props.docsUtm  The utm_source part of the links to the documentation.
  * @param {Function} props.onSelect Called with the id when a usable card is chosen.
  * @param {Function} props.onError  Called with the id when the error of a card is opened.
  * @return {JSX.Element}
  */
-const Card = ({ provider, state, selected, imageUrl, proUrl, onSelect, onError }) => {
+const Card = ({ provider, state, selected, imageUrl, proUrl, docsUtm, onSelect, onError }) => {
     const checking = Boolean(state.checking);
     const disabled = checking || false === state.ok || Boolean(provider.pro);
     const classes = ['atfp-provider-card'];
@@ -83,6 +84,19 @@ const Card = ({ provider, state, selected, imageUrl, proUrl, onSelect, onError }
                             </a>
                         )}
                     </span>
+                    {provider.docs && (
+                        <span className="atfp-provider-card-actions">
+                            <a
+                                className="atfp-provider-card-docs"
+                                href={`https://docs.coolplugins.net/doc/${provider.docs}/?${docsUtm}&utm_medium=inside&utm_campaign=docs&utm_content=${provider.docsContent}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(event) => event.stopPropagation()}
+                            >
+                                {__('Docs', 'automatic-translations-for-polylang')}
+                            </a>
+                        </span>
+                    )}
                 </span>
                 <span className="atfp-provider-card-check" aria-hidden="true" />
             </div>
@@ -127,6 +141,7 @@ const SettingsStep = ({ config, providers, proCards, states, selected, onSelect,
                         selected={selected === provider.id}
                         imageUrl={config.imageUrl}
                         proUrl={config.proUrl}
+                        docsUtm={config.docsUtm}
                         onSelect={onSelect}
                         onError={onError}
                     />
