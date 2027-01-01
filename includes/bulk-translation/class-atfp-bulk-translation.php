@@ -1,148 +1,173 @@
 <?php
+/**
+ * Bulk translation screen helper.
+ *
+ * @package ATFP
+ */
 
-if (!defined('ABSPATH')) exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
-if (!class_exists('ATFP_Bulk_Translation')):
-    class ATFP_Bulk_Translation
-    {
-        private static $instance;
+if ( ! class_exists( 'ATFP_Bulk_Translation' ) ) :
+	/**
+	 * ATFP Bulk Translation.
+	 */
+	class ATFP_Bulk_Translation {
 
-        public static function get_instance()
-        {
-            if (!isset(self::$instance)) {
-                self::$instance = new self();
-            }
-            return self::$instance;
-        }
+		/**
+		 * Instance.
+		 *
+		 * @var mixed
+		 */
+		private static $instance;
 
-        public function __construct()
-        {
-            add_action('current_screen', array($this, 'bulk_translate_btn'));
-        }
+		/**
+		 * Get instance.
+		 *
+		 * @return mixed
+		 */
+		public static function get_instance() {
+			if ( ! isset( self::$instance ) ) {
+				self::$instance = new self();
+			}
+			return self::$instance;
+		}
 
-        public function bulk_translate_btn($screen)
-        {
-            if (!isset($screen) || !is_object($screen)) {
-                return;
-            }
+		/**
+		 * Constructor.
+		 */
+		public function __construct() {
+			add_action( 'current_screen', array( $this, 'bulk_translate_btn' ) );
+		}
 
-            if (!class_exists('ATFP_Helper') || !ATFP_Helper::bulk_translation_render($screen)) {
-                return;
-            }
+		/**
+		 * Bulk translate btn.
+		 *
+		 * @param mixed $screen Screen.
+		 *
+		 * @return void
+		 */
+		public function bulk_translate_btn( $screen ) {
+			if ( ! isset( $screen ) || ! is_object( $screen ) ) {
+				return;
+			}
+
+			if ( ! class_exists( 'ATFP_Helper' ) || ! ATFP_Helper::bulk_translation_render( $screen ) ) {
+				return;
+			}
 
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce verification is not required here
-            $post_status = isset($_GET['post_status']) ? sanitize_text_field(wp_unslash($_GET['post_status'])) : '';
-            
-            if ('trash' === $post_status) {
-                return;
-            }
+			$post_status = isset( $_GET['post_status'] ) ? sanitize_text_field( wp_unslash( $_GET['post_status'] ) ) : '';
 
-            add_filter("views_{$screen->id}", array($this, 'atfp_bulk_translate_button'));
-            add_filter('post_row_actions', array($this, 'add_row_translate_action'), 10, 2);
-            add_filter('page_row_actions', array($this, 'add_row_translate_action'), 10, 2);
+			if ( 'trash' === $post_status ) {
+				return;
+			}
 
-            add_action('admin_footer', array($this, 'bulk_translate_container'));
-        }
+			add_filter( "views_{$screen->id}", array( $this, 'atfp_bulk_translate_button' ) );
+			add_filter( 'post_row_actions', array( $this, 'add_row_translate_action' ), 10, 2 );
+			add_filter( 'page_row_actions', array( $this, 'add_row_translate_action' ), 10, 2 );
 
-        /**
-         * Render the AI Translate action above the posts table.
-         *
-         * The group starts hidden; atfp-admin-views-link.js moves it next to the
-         * table filters and reveals it there.
-         *
-         * @param array $views Existing list table views.
-         * @return array
-         */
-        public function atfp_bulk_translate_button($views)
-        {
-            printf(
-                '<span class="atfp-bulk-translate-btn-group" style="display:none;">'
-                    . '<button type="button" class="button button-primary atfp-bulk-translate-btn">'
-                        . '<span class="dashicons dashicons-translation" aria-hidden="true"></span>%s'
-                    . '</button>'
-                . '</span>',
-                esc_html__( 'AI Translate', 'automatic-translations-for-polylang' )
-            );
+			add_action( 'admin_footer', array( $this, 'bulk_translate_container' ) );
+		}
 
-            return $views;
-        }
+		/**
+		 * Render the AI Translate action above the posts table.
+		 *
+		 * The group starts hidden; atfp-admin-views-link.js moves it next to the
+		 * table filters and reveals it there.
+		 *
+		 * @param array $views Existing list table views.
+		 * @return array
+		 */
+		public function atfp_bulk_translate_button( $views ) {
+			printf(
+				'<span class="atfp-bulk-translate-btn-group" style="display:none;">'
+					. '<button type="button" class="button button-primary atfp-bulk-translate-btn">'
+						. '<span class="dashicons dashicons-translation" aria-hidden="true"></span>%s'
+					. '</button>'
+				. '</span>',
+				esc_html__( 'AI Translate', 'automatic-translations-for-polylang' )
+			);
 
-        /**
-         * Add a Translate row action next to Edit | Quick Edit | Trash | View.
-         *
-         * @param array    $actions Existing row actions.
-         * @param WP_Post  $post    Current post.
-         * @return array
-         */
-        public function add_row_translate_action( $actions, $post ) {
-            if ( ! $post instanceof WP_Post || ! current_user_can( 'edit_post', $post->ID ) ) {
-                return $actions;
-            }
+			return $views;
+		}
 
-            $translate_link = sprintf(
-                '<a href="#" class="atfp-bulk-translate-row-btn" data-post-id="%d" aria-label="%s">%s</a>',
-                absint( $post->ID ),
-                esc_attr(
-                    sprintf(
-                        /* translators: %s: post title */
-                        __( 'AI Translate &#8220;%s&#8221;', 'automatic-translations-for-polylang' ),
-                        $post->post_title
-                    )
-                ),
-                esc_html__( 'AI Translate', 'automatic-translations-for-polylang' )
-            );
+		/**
+		 * Add a Translate row action next to Edit | Quick Edit | Trash | View.
+		 *
+		 * @param array   $actions Existing row actions.
+		 * @param WP_Post $post    Current post.
+		 * @return array
+		 */
+		public function add_row_translate_action( $actions, $post ) {
+			if ( ! $post instanceof WP_Post || ! current_user_can( 'edit_post', $post->ID ) ) {
+				return $actions;
+			}
 
-            $new_actions = array();
-            foreach ( $actions as $key => $action ) {
-                $new_actions[ $key ] = $action;
-                if ( 'view' === $key ) {
-                    $new_actions['atfp_translate'] = $translate_link;
-                }
-            }
+			$translate_link = sprintf(
+				'<a href="#" class="atfp-bulk-translate-row-btn" data-post-id="%d" aria-label="%s">%s</a>',
+				absint( $post->ID ),
+				esc_attr(
+					sprintf(
+						/* translators: %s: post title */
+						__( 'AI Translate &#8220;%s&#8221;', 'automatic-translations-for-polylang' ),
+						$post->post_title
+					)
+				),
+				esc_html__( 'AI Translate', 'automatic-translations-for-polylang' )
+			);
 
-            if ( ! isset( $new_actions['atfp_translate'] ) ) {
-                $new_actions['atfp_translate'] = $translate_link;
-            }
+			$new_actions = array();
+			foreach ( $actions as $key => $action ) {
+				$new_actions[ $key ] = $action;
+				if ( 'view' === $key ) {
+					$new_actions['atfp_translate'] = $translate_link;
+				}
+			}
 
-            return $new_actions;
-        }
+			if ( ! isset( $new_actions['atfp_translate'] ) ) {
+				$new_actions['atfp_translate'] = $translate_link;
+			}
 
-        /**
-         * Render the modal mount point and the data it needs.
-         *
-         * Translation status for the listed rows is embedded here rather than
-         * fetched over admin-ajax, so the modal can open immediately.
-         *
-         * @return void
-         */
-        public function bulk_translate_container()
-        {
-            echo "<div id='atfp-bulk-translate-wrapper'></div>";
+			return $new_actions;
+		}
 
-            if ( ! class_exists( 'ATFP_Helper' ) ) {
-                return;
-            }
+		/**
+		 * Render the modal mount point and the data it needs.
+		 *
+		 * Translation status for the listed rows is embedded here rather than
+		 * fetched over admin-ajax, so the modal can open immediately.
+		 *
+		 * @return void
+		 */
+		public function bulk_translate_container() {
+			echo "<div id='atfp-bulk-translate-wrapper'></div>";
 
-            $atfp_listed_posts = array();
+			if ( ! class_exists( 'ATFP_Helper' ) ) {
+				return;
+			}
 
-            // admin_footer runs after the list table query, so the rows are known.
-            if ( isset( $GLOBALS['wp_query']->posts ) && is_array( $GLOBALS['wp_query']->posts ) ) {
-                foreach ( $GLOBALS['wp_query']->posts as $atfp_listed_post ) {
-                    $atfp_listed_posts[] = is_object( $atfp_listed_post ) ? $atfp_listed_post->ID : $atfp_listed_post;
-                }
-            }
+			$atfp_listed_posts = array();
 
-            if ( empty( $atfp_listed_posts ) ) {
-                return;
-            }
+			// admin_footer runs after the list table query, so the rows are known.
+			if ( isset( $GLOBALS['wp_query']->posts ) && is_array( $GLOBALS['wp_query']->posts ) ) {
+				foreach ( $GLOBALS['wp_query']->posts as $atfp_listed_post ) {
+					$atfp_listed_posts[] = is_object( $atfp_listed_post ) ? $atfp_listed_post->ID : $atfp_listed_post;
+				}
+			}
 
-            printf(
-                '<script type="application/json" id="atfp-bulk-posts-meta">%s</script>',
-                wp_json_encode(
-                    ATFP_Helper::get_posts_translation_meta( $atfp_listed_posts ),
-                    JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
-                ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_json_encode with JSON_HEX_* escapes the payload.
-            );
-        }
-    }
+			if ( empty( $atfp_listed_posts ) ) {
+				return;
+			}
+
+			printf(
+				'<script type="application/json" id="atfp-bulk-posts-meta">%s</script>',
+				wp_json_encode(
+					ATFP_Helper::get_posts_translation_meta( $atfp_listed_posts ),
+					JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+				) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_json_encode with JSON_HEX_* escapes the payload.
+			);
+		}
+	}
 endif;

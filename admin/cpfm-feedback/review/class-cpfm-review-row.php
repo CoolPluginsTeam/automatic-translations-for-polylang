@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:disable PSR2.Methods.MethodDeclaration.Underscore -- Shared feedback library: kept as it is so it stays in sync with the other plugins that ship it.
 /**
  * CPFM Review - the plugins.php row surface.
  *
@@ -34,14 +34,14 @@ if ( ! class_exists( 'CPFM_Review_Row' ) ) {
 		 * @return void
 		 */
 		public static function cpfm_init() {
-			
+
 			static $done = false;
 
 			if ( $done ) {
 
 				return;
 			}
-			
+
 			$done = true;
 
 			add_action( 'load-plugins.php', array( __CLASS__, 'cpfm_hook_row' ) );
@@ -53,7 +53,7 @@ if ( ! class_exists( 'CPFM_Review_Row' ) ) {
 		 * @return void
 		 */
 		public static function cpfm_hook_row() {
-			
+
 			add_filter( 'plugin_row_meta', array( __CLASS__, 'cpfm_row_meta' ), 20, 2 );
 		}
 
@@ -173,7 +173,7 @@ if ( ! class_exists( 'CPFM_Review_Row' ) ) {
 			if ( isset( $wp_filter[ $tag ] ) && isset( $wp_filter[ $tag ]->callbacks ) ) {
 				foreach ( $wp_filter[ $tag ]->callbacks as $callbacks ) {
 					foreach ( $callbacks as $cb ) {
-						$fn = isset( $cb['function'] ) ? $cb['function'] : null;
+						$fn    = isset( $cb['function'] ) ? $cb['function'] : null;
 						$is_us = is_array( $fn ) && isset( $fn[0] )
 							&& ( __CLASS__ === $fn[0] || $fn[0] instanceof self );
 						if ( ! $is_us ) {

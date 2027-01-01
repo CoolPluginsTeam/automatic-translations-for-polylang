@@ -15,9 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @var string $file_prefix Folder of the views, relative to the plugin folder.
  */
 
-$atfp_active_providers  = ATFP_Helper::get_active_providers();
-$atfp_default_provider  = ATFP_Helper::get_default_provider();
-$atfp_default_nonce     = wp_create_nonce( 'atfp_update_enabled_providers' );
+$atfp_active_providers = ATFP_Helper::get_active_providers();
+$atfp_default_provider = ATFP_Helper::get_default_provider();
+$atfp_default_nonce    = wp_create_nonce( 'atfp_update_enabled_providers' );
 
 // The Chrome AI or Edge AI setup is shown inside the row of the provider that the browser of the user can run.
 $atfp_polylang_languages = ATFP_Helper::get_polylang_supported_languages();
@@ -36,32 +36,32 @@ $atfp_browser_title      = ( 'edge' === $atfp_browser_type ) ? 'Edge' : 'Chrome'
  */
 $atfp_providers = array(
 	'google-translate'   => array(
-		'name'      => __( 'Google Translate', 'automatic-translations-for-polylang' ),
+		'name'        => __( 'Google Translate', 'automatic-translations-for-polylang' ),
 		'description' => __( 'Fast neural machine translation with broad language coverage.', 'automatic-translations-for-polylang' ),
-		'logo'      => 'google.png',
-		'docs'      => 'https://docs.coolplugins.net/doc/google-translate-for-polylang/?utm_source=atfp_plugin&utm_medium=inside&utm_campaign=docs&utm_content=dashboard_google',
-		'configure' => '',
+		'logo'        => 'google.png',
+		'docs'        => 'https://docs.coolplugins.net/doc/google-translate-for-polylang/?utm_source=atfp_plugin&utm_medium=inside&utm_campaign=docs&utm_content=dashboard_google',
+		'configure'   => '',
 	),
 	'chrome-built-in-ai' => array(
-		'name'      => __( 'Chrome Built-in AI', 'automatic-translations-for-polylang' ),
+		'name'        => __( 'Chrome Built-in AI', 'automatic-translations-for-polylang' ),
 		'description' => __( 'On-device browser translation with zero external API calls.', 'automatic-translations-for-polylang' ),
-		'logo'      => 'chrome.png',
-		'docs'      => 'https://docs.coolplugins.net/doc/chrome-ai-translation-polylang/?utm_source=atfp_plugin&utm_medium=inside&utm_campaign=docs&utm_content=dashboard_chrome',
-		'configure' => 'chrome',
+		'logo'        => 'chrome.png',
+		'docs'        => 'https://docs.coolplugins.net/doc/chrome-ai-translation-polylang/?utm_source=atfp_plugin&utm_medium=inside&utm_campaign=docs&utm_content=dashboard_chrome',
+		'configure'   => 'chrome',
 	),
 	'edge-built-in-ai'   => array(
-		'name'      => __( 'Edge Built-in AI', 'automatic-translations-for-polylang' ),
+		'name'        => __( 'Edge Built-in AI', 'automatic-translations-for-polylang' ),
 		'description' => __( 'On-device browser translation with zero external API calls.', 'automatic-translations-for-polylang' ),
-		'logo'      => 'edge.png',
-		'docs'      => 'https://docs.coolplugins.net/doc/microsoft-edge-ai-polylang-translation/?utm_source=atfp_plugin&utm_medium=inside&utm_campaign=docs&utm_content=dashboard_edge_pro',
-		'configure' => 'edge',
+		'logo'        => 'edge.png',
+		'docs'        => 'https://docs.coolplugins.net/doc/microsoft-edge-ai-polylang-translation/?utm_source=atfp_plugin&utm_medium=inside&utm_campaign=docs&utm_content=dashboard_edge_pro',
+		'configure'   => 'edge',
 	),
 	'yandex-translate'   => array(
-		'name'      => __( 'Yandex Translate', 'automatic-translations-for-polylang' ),
+		'name'        => __( 'Yandex Translate', 'automatic-translations-for-polylang' ),
 		'description' => __( 'Free neural machine translation for single-page translations.', 'automatic-translations-for-polylang' ),
-		'logo'      => 'yandex.png',
-		'docs'      => 'https://docs.coolplugins.net/doc/yandex-translate-for-polylang/?utm_source=atfp_plugin&utm_medium=inside&utm_campaign=docs&utm_content=dashboard_yandex',
-		'configure' => '',
+		'logo'        => 'yandex.png',
+		'docs'        => 'https://docs.coolplugins.net/doc/yandex-translate-for-polylang/?utm_source=atfp_plugin&utm_medium=inside&utm_campaign=docs&utm_content=dashboard_yandex',
+		'configure'   => '',
 	),
 );
 
@@ -72,8 +72,8 @@ $atfp_steps = array(
 	__( 'Start the translation and update the page to save it.', 'automatic-translations-for-polylang' ),
 );
 
-$atfp_video_id          = 'ubDSMP2qjpY';
-$atfp_video_title       = __( 'Automate the Translation Process with AutoPoly - AI Translation For Polylang', 'automatic-translations-for-polylang' );
+$atfp_video_id    = 'ubDSMP2qjpY';
+$atfp_video_title = __( 'Automate the Translation Process with AutoPoly - AI Translation For Polylang', 'automatic-translations-for-polylang' );
 
 /*
  * Poster comes from YouTube itself, so it always matches the video being played.
@@ -81,8 +81,8 @@ $atfp_video_title       = __( 'Automate the Translation Process with AutoPoly - 
  * it as a second background layer: if the first image 404s, the one underneath
  * shows through and the frame is never left blank.
  */
-$atfp_video_poster      = 'https://i.ytimg.com/vi/' . $atfp_video_id . '/maxresdefault.jpg';
-$atfp_video_poster_alt  = 'https://i.ytimg.com/vi/' . $atfp_video_id . '/hqdefault.jpg';
+$atfp_video_poster     = 'https://i.ytimg.com/vi/' . $atfp_video_id . '/maxresdefault.jpg';
+$atfp_video_poster_alt = 'https://i.ytimg.com/vi/' . $atfp_video_id . '/hqdefault.jpg';
 ?>
 <div class="atfp-dashboard-left-section">
 

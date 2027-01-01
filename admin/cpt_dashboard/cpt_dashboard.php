@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:disable WordPress.Files.FileName -- File name kept; it is loaded by this name.
 /**
  * Translation statistics facade for AutoPoly.
  *

@@ -1,9 +1,13 @@
-<?php
+<?php // phpcs:disable WordPress.Files.FileName.InvalidClassFileName -- File name kept; the class keeps the name used by AutoPoly Pro.
 /**
- * @package AutoPoly - AI Translation For Polylang (Pro)
+ * Copies a post into another language for the translation flows.
+ *
+ * @package ATFP
  */
 
-if(!defined('ABSPATH')) exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * Model for synchronizing posts
@@ -17,16 +21,22 @@ class ATFPP_Posts_Clone {
 	public $options;
 
 	/**
+	 * Polylang model.
+	 *
 	 * @var PLL_Model
 	 */
 	public $model;
 
 	/**
+	 * Polylang synchronization object.
+	 *
 	 * @var PLL_Sync
 	 */
 	public $sync;
 
 	/**
+	 * Polylang synchronized content object.
+	 *
 	 * @var PLL_Sync_Content
 	 */
 	public $sync_content;
@@ -96,16 +106,19 @@ class ATFPP_Posts_Clone {
 	 * @param string $source_language Source language slug.
 	 * @param string $target_language Target language slug.
 	 * @param bool   $save_group True to update the synchronization group, false otherwise.
+	 * @param array  $post_data Fields of the target post that replace the ones of the source.
+	 * @param mixed  $re_translate False for a first translation, or the re-translation settings.
+	 *
 	 * @return int Id of the target post, 0 on failure.
 	 */
 	public function copy_post( $post_id, $source_language, $target_language, $save_group = true, $post_data = array(), $re_translate = false ) {
 		global $wpdb;
-		$atfp_elementor_post_data=null;
+		$atfp_elementor_post_data = null;
 
-		if(isset($post_data['meta_fields']['_elementor_data'])){
-			$atfp_elementor_post_data=$post_data['meta_fields']['_elementor_data'];
-			$atfp_elementor_post_data=ATFP_Helper::replace_links_with_translations($atfp_elementor_post_data, $target_language, $source_language);
-			unset($post_data['meta_fields']['_elementor_data']);
+		if ( isset( $post_data['meta_fields']['_elementor_data'] ) ) {
+			$atfp_elementor_post_data = $post_data['meta_fields']['_elementor_data'];
+			$atfp_elementor_post_data = ATFP_Helper::replace_links_with_translations( $atfp_elementor_post_data, $target_language, $source_language );
+			unset( $post_data['meta_fields']['_elementor_data'] );
 		}
 
 		$tr_id     = $this->model->post->get( $post_id, $this->model->get_language( $target_language ) );
@@ -139,7 +152,7 @@ class ATFPP_Posts_Clone {
 
 				$valid_fields = ATFPP_Re_Translation::re_translate_fields();
 
-				if ( isset( $key[0] ) && substr( $key, 0, 5 ) === 'post_' && ! in_array( $valid_key, $re_translate['fieldsType'] ) && ! in_array( $valid_key, $valid_fields ) ) {
+				if ( isset( $key[0] ) && substr( $key, 0, 5 ) === 'post_' && ! in_array( $valid_key, $re_translate['fieldsType'], true ) && ! in_array( $valid_key, $valid_fields, true ) ) {
 					unset( $post_data[ $key ] );
 				}
 			}
@@ -151,7 +164,7 @@ class ATFPP_Posts_Clone {
 		}
 
 		foreach ( $tr_post as $key => $value ) {
-			if ( isset( $post_data[ $key ] ) && $key !== 'post_meta_fields' ) {
+			if ( isset( $post_data[ $key ] ) && 'post_meta_fields' !== $key ) {
 				$tr_post->$key = $post_data[ $key ];
 			}
 		}
@@ -180,7 +193,7 @@ class ATFPP_Posts_Clone {
 				'noembed',
 			);
 
-			// Remove unwanted tags from the existing allowed list
+			// Remove unwanted tags from the existing allowed list.
 			foreach ( $unwanted_tags as $tag ) {
 				if ( isset( $existing_allowed_tags[ $tag ] ) ) {
 					unset( $existing_allowed_tags[ $tag ] );
@@ -190,23 +203,24 @@ class ATFPP_Posts_Clone {
 			// Merge per tag so source attributes are added to the core rules instead of replacing them.
 			$merged_allowed_tags = $default_allowed_tags;
 			foreach ( $existing_allowed_tags as $existing_tag => $existing_attrs ) {
-				$core_attrs = isset( $merged_allowed_tags[ $existing_tag ] ) && is_array( $merged_allowed_tags[ $existing_tag ] ) ? $merged_allowed_tags[ $existing_tag ] : array();
+				$core_attrs                           = isset( $merged_allowed_tags[ $existing_tag ] ) && is_array( $merged_allowed_tags[ $existing_tag ] ) ? $merged_allowed_tags[ $existing_tag ] : array();
 				$merged_allowed_tags[ $existing_tag ] = array_merge( $core_attrs, is_array( $existing_attrs ) ? $existing_attrs : array() );
 			}
 
-			// Apply the allowed tags
+			// Apply the allowed tags.
+			// phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- Public filter name, kept for backward compatibility.
 			$allowed_tags = apply_filters( 'atfp/bulk_translation/allowed_tags', $merged_allowed_tags );
 
 			// Filters may add entries too; event handlers and executable tags are never allowed.
 			$allowed_tags = $this->remove_unsafe_allowed_html( $allowed_tags );
 
-			// Add the filter to allow the flex styles
+			// Add the filter to allow the flex styles.
 			add_filter( 'safe_style_css', array( $this, 'atfp_allow_flex_styles' ), 10, 1 );
 
-			// Apply the allowed tags
+			// Apply the allowed tags.
 			$filtered_post_content = wp_kses( $filtered_post_content, $allowed_tags );
 
-			// Remove the filter to allow the flex styles
+			// Remove the filter to allow the flex styles.
 			remove_filter( 'safe_style_css', array( $this, 'atfp_allow_flex_styles' ), 10, 1 );
 
 			$tr_post->post_content = $filtered_post_content;
@@ -299,8 +313,8 @@ class ATFPP_Posts_Clone {
 		if ( isset( $re_translate['status'] ) && true === $re_translate['status'] ) {
 			$columns = array_keys( $post_data );
 
-			if ( in_array( 'post_meta_fields', $columns ) ) {
-				$custom_field_index = array_search( 'post_meta_fields', $columns );
+			if ( in_array( 'post_meta_fields', $columns, true ) ) {
+				$custom_field_index = array_search( 'post_meta_fields', $columns, true );
 				unset( $columns[ $custom_field_index ] );
 			}
 
@@ -338,7 +352,7 @@ class ATFPP_Posts_Clone {
 			}
 		}
 
-		if(!empty($tr_post)){
+		if ( ! empty( $tr_post ) ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Don't use wp_update_post to avoid conflict (reverse sync) and dynamic data sanitized according to the column type.
 			$wpdb->update( $wpdb->posts, $tr_post, array( 'ID' => (int) $tr_id ) ); // Don't use wp_update_post to avoid conflict (reverse sync).
 		}
@@ -347,7 +361,7 @@ class ATFPP_Posts_Clone {
 
 		$post_meta_sync = true;
 
-		if ( ! isset( $this->options['sync'] ) || ( isset( $this->options['sync'] ) && ! in_array( 'post_meta', $this->options['sync'] ) ) ) {
+		if ( ! isset( $this->options['sync'] ) || ( isset( $this->options['sync'] ) && ! in_array( 'post_meta', $this->options['sync'], true ) ) ) {
 			$post_meta_sync = false;
 		}
 
@@ -374,9 +388,9 @@ class ATFPP_Posts_Clone {
 
 		$re_translate_status = isset( $re_translate['status'] ) && true === $re_translate['status'];
 
-		// Update Elementor Translations
-		if ( ! $re_translate_status || ( $re_translate_status && isset( $re_translate['fieldsType'] ) && in_array( 'content', $re_translate['fieldsType'] ) ) ) {
-			if(isset($atfp_elementor_post_data) && !empty($atfp_elementor_post_data)){
+		// Update Elementor Translations.
+		if ( ! $re_translate_status || ( $re_translate_status && isset( $re_translate['fieldsType'] ) && in_array( 'content', $re_translate['fieldsType'], true ) ) ) {
+			if ( isset( $atfp_elementor_post_data ) && ! empty( $atfp_elementor_post_data ) ) {
 				$this->update_elementor_data( $tr_id, $atfp_elementor_post_data, $post_id, $re_translate_status );
 			}
 		}
@@ -384,10 +398,19 @@ class ATFPP_Posts_Clone {
 		return $tr_id;
 	}
 
+	/**
+	 * Update post custom fields.
+	 *
+	 * @param mixed $fields         Fields.
+	 * @param mixed $post_id        Post id.
+	 * @param int   $source_post_id Source post id.
+	 *
+	 * @return void
+	 */
 	private function update_post_custom_fields( $fields, $post_id, $source_post_id = 0 ) {
 		$post_meta_sync = true;
 
-		if ( ! isset( $this->options['sync'] ) || ( isset( $this->options['sync'] ) && ! in_array( 'post_meta', $this->options['sync'] ) ) ) {
+		if ( ! isset( $this->options['sync'] ) || ( isset( $this->options['sync'] ) && ! in_array( 'post_meta', $this->options['sync'], true ) ) ) {
 			$post_meta_sync = false;
 		}
 
@@ -411,6 +434,14 @@ class ATFPP_Posts_Clone {
 		}
 	}
 
+	/**
+	 * Sanitize array value.
+	 *
+	 * @param mixed $value Value.
+	 * @param mixed $arr   Arr.
+	 *
+	 * @return mixed
+	 */
 	private function sanitize_array_value( $value, $arr ) {
 		foreach ( $value as $key => $item ) {
 			$arr[ sanitize_text_field( $key ) ] = is_array( $item ) ? $this->sanitize_array_value( $item, array() ) : wp_kses_post( $item );
@@ -422,8 +453,11 @@ class ATFPP_Posts_Clone {
 	/**
 	 * Update Elementor data
 	 *
-	 * @param int    $tr_id The ID of the translated post.
-	 * @param string $elementor_data The Elementor data to update.
+	 * @param int          $tr_id               The ID of the translated post.
+	 * @param string|array $atfp_elementor_data The Elementor data to update.
+	 * @param int          $parent_post_id      The ID of the source post.
+	 * @param mixed        $re_translate        False for a first translation, or the re-translation settings.
+	 *
 	 * @return void
 	 */
 	private function update_elementor_data( $tr_id, $atfp_elementor_data, $parent_post_id = 0, $re_translate = false ) {
@@ -435,7 +469,7 @@ class ATFPP_Posts_Clone {
 
 		$elementor_data = $atfp_elementor_data;
 
-		// Check if the current post has Elementor data
+		// Check if the current post has Elementor data.
 		if ( '' !== $current_post_elementor_data ) {
 			if ( class_exists( 'Elementor\Plugin' ) ) {
 				$plugin = \Elementor\Plugin::$instance;
@@ -523,7 +557,7 @@ class ATFPP_Posts_Clone {
 			}
 
 			if ( ! empty( $d['sync'][ $lang->slug ] ) ) {
-				$keys = array_keys( $d['sync'], $d['sync'][ $lang->slug ] );
+				$keys = array_keys( $d['sync'], $d['sync'][ $lang->slug ] ); // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Ids can be int or numeric string here; a strict match would change the result.
 				return array_intersect_key( $d, array_flip( $keys ) );
 			}
 		}
@@ -539,7 +573,7 @@ class ATFPP_Posts_Clone {
 	 * @return bool
 	 */
 	public function are_synchronized( $post_id, $other_id ) {
-		return isset( $this->temp_synchronized[ $post_id ][ $other_id ] ) || in_array( $other_id, $this->get( $post_id ) );
+		return isset( $this->temp_synchronized[ $post_id ][ $other_id ] ) || in_array( $other_id, $this->get( $post_id ) ); // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Ids can be int or numeric string here; a strict match would change the result.
 	}
 
 	/**
@@ -573,40 +607,47 @@ class ATFPP_Posts_Clone {
 		return $allowed_tags;
 	}
 
-	private function allowed_tags_in_string( $string ) {
+	/**
+	 * Allowed tags in string.
+	 *
+	 * @param mixed $string String.
+	 *
+	 * @return mixed
+	 */
+	private function allowed_tags_in_string( $string ) { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.stringFound -- Private method, the name is only used inside it.
 		$tags = array();
 
-		// Match all opening tags with attributes (skip closing tags)
+		// Match all opening tags with attributes (skip closing tags).
 		preg_match_all( '/<([a-zA-Z0-9\-]+)([^>]*)>/i', $string, $matches, PREG_SET_ORDER );
 
 		foreach ( $matches as $match ) {
-			$tagName    = strtolower( $match[1] );
-			$attrString = trim( $match[2] );
+			$tag_name    = strtolower( $match[1] );
+			$attr_string = trim( $match[2] );
 
 			// Never let the source introduce executable/embedding tags.
-			if ( in_array( $tagName, ATFP_Sanitized_Content::get_disallowed_source_tags(), true ) ) {
+			if ( in_array( $tag_name, ATFP_Sanitized_Content::get_disallowed_source_tags(), true ) ) {
 				continue;
 			}
 
-			// Ensure tag key exists
-			if ( ! isset( $tags[ $tagName ] ) ) {
-				$tags[ $tagName ] = array();
+			// Ensure tag key exists.
+			if ( ! isset( $tags[ $tag_name ] ) ) {
+				$tags[ $tag_name ] = array();
 			}
 
 			// Extract attributes inside this tag
 			// "_" is part of an attribute name, so "data-x_ontoggle" is not read as "ontoggle".
-			if ( preg_match_all( '/(?:^|\s|\/)([_a-zA-Z][-_a-zA-Z0-9:.]*)(\s*=\s*("[^"]*"|\'[^\']*\'|[^\s"\'>]+))?/', $attrString, $attrMatches, PREG_SET_ORDER ) ) {
-				foreach ( $attrMatches as $attr ) {
-					$attrName = strtolower( $attr[1] );
+			if ( preg_match_all( '/(?:^|\s|\/)([_a-zA-Z][-_a-zA-Z0-9:.]*)(\s*=\s*("[^"]*"|\'[^\']*\'|[^\s"\'>]+))?/', $attr_string, $attr_matches, PREG_SET_ORDER ) ) {
+				foreach ( $attr_matches as $attr ) {
+					$attr_name = strtolower( $attr[1] );
 
 					// Block every event handler and other attributes that can execute code.
-					if ( ATFP_Sanitized_Content::is_unsafe_source_attribute( $attrName ) ) {
+					if ( ATFP_Sanitized_Content::is_unsafe_source_attribute( $attr_name ) ) {
 						continue;
 					}
 
-					// Only add if attribute does not already exist
-					if ( ! array_key_exists( $attrName, $tags[ $tagName ] ) ) {
-						$tags[ $tagName ][ $attrName ] = array();
+					// Only add if attribute does not already exist.
+					if ( ! array_key_exists( $attr_name, $tags[ $tag_name ] ) ) {
+						$tags[ $tag_name ][ $attr_name ] = array();
 					}
 				}
 			}
@@ -615,12 +656,26 @@ class ATFPP_Posts_Clone {
 		return $tags;
 	}
 
+	/**
+	 * Allow flex styles.
+	 *
+	 * @param mixed $styles Styles.
+	 *
+	 * @return mixed
+	 */
 	public function atfp_allow_flex_styles( $styles ) {
 		return $this->atfp_allow_flex_styles_callback( $styles );
 	}
 
+	/**
+	 * Allow flex styles callback.
+	 *
+	 * @param mixed $styles Styles.
+	 *
+	 * @return mixed
+	 */
 	private function atfp_allow_flex_styles_callback( $styles ) {
-		// Define the extra CSS properties you want to allow
+		// Define the extra CSS properties you want to allow.
 		$extra_allowed = array(
 			'display',
 			'justify-content',
@@ -628,9 +683,10 @@ class ATFPP_Posts_Clone {
 			'flex-direction',
 			'flex-wrap',
 			'gap',
-			'fill'
+			'fill',
 		);
 
+		// phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- Public filter name, kept for backward compatibility.
 		$allowed_styles = apply_filters( 'atfp/bulk_translation/allowed_flex_styles', array_unique( array_merge( $styles, $extra_allowed ) ) );
 
 		return $allowed_styles;

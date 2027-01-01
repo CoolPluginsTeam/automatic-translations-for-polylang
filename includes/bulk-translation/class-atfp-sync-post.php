@@ -1,9 +1,13 @@
-<?php
+<?php // phpcs:disable WordPress.Files.FileName.InvalidClassFileName -- File name kept; the class keeps the name used by AutoPoly Pro.
 /**
- * @package AutoPoly - AI Translation For Polylang (Pro)
+ * Smart copy of the content of a post.
+ *
+ * @package ATFP
  */
 
-if(!defined('ABSPATH')) exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * Smart copy of post content
@@ -19,6 +23,8 @@ class ATFPP_Sync_Content {
 	protected $options;
 
 	/**
+	 * Polylang model.
+	 *
 	 * @var PLL_Model
 	 */
 	protected $model;
@@ -31,6 +37,8 @@ class ATFPP_Sync_Content {
 	protected $links_model;
 
 	/**
+	 * Polylang posts object.
+	 *
 	 * @var PLL_CRUD_Posts
 	 */
 	protected $posts;
@@ -87,8 +95,8 @@ class ATFPP_Sync_Content {
 			return;
 		}
 
-		$target_post->post_title = $from_post->post_title;
-		$target_post->post_name  = wp_unique_post_slug(
+		$target_post->post_title   = $from_post->post_title;
+		$target_post->post_name    = wp_unique_post_slug(
 			$from_post->post_name,
 			$target_post->ID,
 			$target_post->post_status,
@@ -132,7 +140,7 @@ class ATFPP_Sync_Content {
 		$this->target_language = $target_language;
 
 		// Hack shortcodes.
-		$backup = $shortcode_tags;
+		$backup         = $shortcode_tags;
 		$shortcode_tags = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 
 		// Add our own shorcode actions.
@@ -169,7 +177,7 @@ class ATFPP_Sync_Content {
 	 * @return int
 	 */
 	public function duplicate_thumbnail( $id, $key, $lang ) {
-		if ( '_thumbnail_id' === $key && ! $tr_id = $this->model->post->get( $id, $lang ) ) {
+		if ( '_thumbnail_id' === $key && ! $tr_id = $this->model->post->get( $id, $lang ) ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.Found, Squiz.PHP.DisallowMultipleAssignments.FoundInControlStructure -- Same pattern as Polylang.
 			$tr_id = $this->model->post->create_media_translation( $id, $lang );
 		}
 		return empty( $tr_id ) ? $id : $tr_id;
@@ -206,11 +214,11 @@ class ATFPP_Sync_Content {
 					);
 
 					if ( $this->options['force_lang'] ) {
-						// Share slugs
+						// Share slugs.
 						$args['slug'] = $term->slug . '___' . $lang;
 					} else {
 						// Language set from the content: assign a different slug
-						// otherwise we would change the current term language instead of creating a new term
+						// otherwise we would change the current term language instead of creating a new term.
 						$args['slug'] = sanitize_title( $term->name ) . '-' . $lang;
 					}
 
@@ -221,7 +229,7 @@ class ATFPP_Sync_Content {
 					if ( is_array( $t ) ) {
 						$tr_term_id = $t['term_id'];
 						$this->model->term->set_language( $tr_term_id, $lang );
-						$translations = $this->model->term->get_translations( $term->term_id );
+						$translations          = $this->model->term->get_translations( $term->term_id );
 						$translations[ $lang ] = $tr_term_id;
 						$this->model->term->save_translations( $term->term_id, $translations );
 
@@ -256,20 +264,20 @@ class ATFPP_Sync_Content {
 	protected function translate_media( $id ) {
 		global $wpdb;
 
-		if ( ! $tr_id = $this->model->post->get( $id, $this->target_language ) ) {
+		if ( ! $tr_id = $this->model->post->get( $id, $this->target_language ) ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.Found, Squiz.PHP.DisallowMultipleAssignments.FoundInControlStructure -- Same pattern as Polylang.
 			$tr_id = $this->model->post->create_media_translation( $id, $this->target_language );
 		}
 
-		// If we don't have a translation and did not success to create one, return current media
+		// If we don't have a translation and did not success to create one, return current media.
 		if ( empty( $tr_id ) ) {
 			return $id;
 		}
 
-		// Attach to the translated post
+		// Attach to the translated post.
 		if ( ! wp_get_post_parent_id( $tr_id ) && 0 < $this->target_post->ID ) {
-			// Query inspired by wp_media_attach_action()
+			// Query inspired by wp_media_attach_action().
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- all values are sanitized.
-			$wpdb->query( $wpdb->prepare( "UPDATE $wpdb->posts SET post_parent = %d WHERE post_type = 'attachment' AND ID = %d", absint($this->target_post->ID), absint($tr_id) ) );
+			$wpdb->query( $wpdb->prepare( "UPDATE $wpdb->posts SET post_parent = %d WHERE post_type = 'attachment' AND ID = %d", absint( $this->target_post->ID ), absint( $tr_id ) ) );
 			clean_attachment_cache( $tr_id );
 		}
 
@@ -286,7 +294,7 @@ class ATFPP_Sync_Content {
 	 * @param string $tag  Shortcode tag (either 'gallery' or 'playlist').
 	 * @return string Translated shortcode.
 	 */
-	public function ids_list_shortcode( $attr, $null, $tag ) {
+	public function ids_list_shortcode( $attr, $null, $tag ) { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.nullFound -- Signature of the shortcode callback, same as Polylang.
 		$out = array();
 
 		foreach ( $attr as $k => $v ) {
@@ -316,20 +324,20 @@ class ATFPP_Sync_Content {
 	 * @return string Translated shortcode.
 	 */
 	public function caption_shortcode( $attr, $content, $tag ) {
-		// Translate the caption id
+		// Translate the caption id.
 		$out = array();
 
 		foreach ( $attr as $k => $v ) {
 			if ( 'id' === $k ) {
 				$idarr = explode( '_', $v );
-				$id    = $idarr[1]; // Remember this
-				$tr_id = $idarr[1] = $this->translate_media( (int) $id );
+				$id    = $idarr[1]; // Remember this.
+				$tr_id = $idarr[1] = $this->translate_media( (int) $id ); // phpcs:ignore Squiz.PHP.DisallowMultipleAssignments.Found -- Same pattern as Polylang.
 				$v     = implode( '_', $idarr );
 			}
 			$out[] = $k . '="' . $v . '"';
 		}
 
-		// Translate the caption content
+		// Translate the caption content.
 		if ( ! empty( $id ) && ! empty( $tr_id ) ) {
 			$p    = get_post( (int) $id );
 			$tr_p = get_post( $tr_id );
@@ -351,11 +359,11 @@ class ATFPP_Sync_Content {
 	 */
 	protected function translate_html( $content ) {
 		if ( $this->options['media_support'] ) {
-			$textarr = wp_html_split( $content ); // Since 4.2.3
+			$textarr = wp_html_split( $content ); // Since 4.2.3.
 
 			$img_ids = array();
 			foreach ( $textarr as $i => $text ) {
-				// Translate img class and alternative text
+				// Translate img class and alternative text.
 				if ( 0 === strpos( $text, '<img' ) ) {
 					$img_ids[] = $this->translate_img( $textarr[ $i ] );
 				}
@@ -366,7 +374,7 @@ class ATFPP_Sync_Content {
 			}
 
 			$new_content = implode( $textarr );
-			$key = 0;
+			$key         = 0;
 			$new_content = preg_replace_callback(
 				'@(?<before><figcaption.*?>)(.+?)(?<after></figcaption>)@',
 				function ( $matches ) use ( $img_ids, &$key ) {
@@ -399,13 +407,13 @@ class ATFPP_Sync_Content {
 	 * @return null|int Translated image id if exist.
 	 */
 	protected function translate_img( &$text ) {
-		$attributes = wp_kses_attr_parse( $text ); // since WP 4.2.3
+		$attributes = wp_kses_attr_parse( $text ); // since WP 4.2.3.
 
 		if ( ! is_array( $attributes ) ) {
 			return null;
 		}
 
-		// Replace class
+		// Replace class.
 		foreach ( $attributes as $k => $attr ) {
 			if ( 0 === strpos( $attr, 'class' ) && preg_match( '#wp\-image\-([0-9]+)#', $attr, $matches ) && ! empty( $matches[1] ) ) {
 				$tr_id            = $this->translate_media( (int) $matches[1] );
@@ -425,7 +433,7 @@ class ATFPP_Sync_Content {
 		}
 
 		if ( ! empty( $tr_id ) ) {
-			// Got a tr_id, attempt to replace the alt text
+			// Got a tr_id, attempt to replace the alt text.
 			$alt = get_post_meta( $tr_id, '_wp_attachment_image_alt', true );
 			if ( is_string( $alt ) && ! empty( $alt ) ) {
 				foreach ( $attributes as $k => $attr ) {
@@ -479,7 +487,13 @@ class ATFPP_Sync_Content {
 						}
 
 						// Query all the translated terms outside the loop to avoid multiple SQL queries with get_term() call.
-						$terms = get_terms( array( 'include' => $tr_ids, 'hide_empty' => false, 'fields' => 'id=>name' ) );
+						$terms = get_terms(
+							array(
+								'include'    => $tr_ids,
+								'hide_empty' => false,
+								'fields'     => 'id=>name',
+							)
+						);
 
 						if ( ! is_array( $terms ) ) {
 							unset( $blocks[ $k ]['attrs']['categories'] );
@@ -551,11 +565,11 @@ class ATFPP_Sync_Content {
 				break;
 
 			case 'core/file':
-				$source_id = $block['attrs']['id'];
-				$tr_id = $this->translate_media( $source_id );
+				$source_id            = $block['attrs']['id'];
+				$tr_id                = $this->translate_media( $source_id );
 				$block['attrs']['id'] = $tr_id;
-				$textarr = wp_html_split( $block['innerHTML'] );
-				$source_post = get_post( $source_id );
+				$textarr              = wp_html_split( $block['innerHTML'] );
+				$source_post          = get_post( $source_id );
 				if ( ! $source_post instanceof WP_Post ) {
 					break;
 				}
@@ -563,9 +577,9 @@ class ATFPP_Sync_Content {
 				if ( $replace_file_link_text ) {
 					$tr_post = get_post( $tr_id );
 					if ( $tr_post ) {
-						$textarr[4] = $tr_post->post_title;
+						$textarr[4]               = $tr_post->post_title;
 						$block['innerContent'][0] = implode( $textarr );
-						$block['innerHTML'] = implode( $textarr );
+						$block['innerHTML']       = implode( $textarr );
 					}
 				}
 				break;
@@ -582,12 +596,12 @@ class ATFPP_Sync_Content {
 
 			case 'core/media-text':
 				$block['attrs']['mediaId'] = $this->translate_media( $block['attrs']['mediaId'] );
-				$block['innerContent'][0] = $this->translate_html( $block['innerContent'][0] );
+				$block['innerContent'][0]  = $this->translate_html( $block['innerContent'][0] );
 				break;
 
 			case 'core/shortcode':
 				$block['innerContent'][0] = do_shortcode( $block['innerContent'][0] );
-				$block['innerHTML'] = do_shortcode( $block['innerHTML'] );
+				$block['innerHTML']       = do_shortcode( $block['innerHTML'] );
 				break;
 
 			default:
@@ -618,7 +632,7 @@ class ATFPP_Sync_Content {
 				$block['innerContent'][ $i ] = $html;
 			}
 		}
-		$html = do_shortcode( $block['innerHTML'] ); // Translate shortcodes.
+		$html               = do_shortcode( $block['innerHTML'] ); // Translate shortcodes.
 		$block['innerHTML'] = $this->translate_html( $html );
 
 		return $block;

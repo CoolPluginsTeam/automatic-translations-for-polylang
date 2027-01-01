@@ -135,16 +135,16 @@ $tfp_video_poster_alt = 'https://i.ytimg.com/vi/' . $tfp_video_id . '/hqdefault.
 					if ( 'active' === $tfp_status ) {
 						$tfp_badge_class = 'active';
 						$tfp_badge_text  = __( 'Active', $tfp_domain ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralDomain, WordPress.WP.I18n.LowLevelTranslationFunction
-						$tfp_btn_url    = TFP_Toolkit_Hub::tool_url( $tfp_key );
-						$tfp_btn_text   = __( 'Open Settings', $tfp_domain ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralDomain, WordPress.WP.I18n.LowLevelTranslationFunction
-						$tfp_btn_class  = 'button button-primary';
-						$tfp_show_arrow = true;
+						$tfp_btn_url     = TFP_Toolkit_Hub::tool_url( $tfp_key );
+						$tfp_btn_text    = __( 'Open Settings', $tfp_domain ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralDomain, WordPress.WP.I18n.LowLevelTranslationFunction
+						$tfp_btn_class   = 'button button-primary';
+						$tfp_show_arrow  = true;
 					} elseif ( 'inactive' === $tfp_status ) {
 						$tfp_badge_class = 'addon';
 						$tfp_badge_text  = __( 'Inactive', $tfp_domain ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralDomain, WordPress.WP.I18n.LowLevelTranslationFunction
 						$tfp_btn_url     = TFP_Toolkit_Hub::activate_url( $tfp_tool['plugin'] );
 						// translators: %s is a short tool label, e.g. "AutoPoly".
-						$tfp_btn_text      =__( 'Activate', $tfp_domain ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralDomain, WordPress.WP.I18n.LowLevelTranslationFunction
+						$tfp_btn_text      = __( 'Activate', $tfp_domain ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralDomain, WordPress.WP.I18n.LowLevelTranslationFunction
 						$tfp_btn_class     = 'dark';
 						$tfp_btn_icon_html = $tfp_download_icon;
 					} else {
@@ -168,7 +168,7 @@ $tfp_video_poster_alt = 'https://i.ytimg.com/vi/' . $tfp_video_id . '/hqdefault.
 						TFP_Toolkit_Hub::SLUG_INSPECTOR,
 						TFP_Toolkit_Hub::SLUG_SWITCHER,
 					);
-					$tfp_ajax_slug = null;
+					$tfp_ajax_slug            = null;
 					if ( 'active' !== $tfp_status && in_array( $tfp_tool['slug'], $tfp_ajax_supported_slugs, true ) ) {
 						$tfp_ajax_slug = $tfp_tool['slug'];
 					}
@@ -186,12 +186,12 @@ $tfp_video_poster_alt = 'https://i.ytimg.com/vi/' . $tfp_video_id . '/hqdefault.
 						$tfp_open_label           = $tfp_btn_text;
 						$tfp_enable_label         = __( 'Enable inspector', $tfp_domain ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralDomain, WordPress.WP.I18n.LowLevelTranslationFunction
 						if ( ! $tfp_inspector_enabled ) {
-							$tfp_badge_class            = 'disabled';
-							$tfp_badge_text             = __( 'Disabled', $tfp_domain ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralDomain, WordPress.WP.I18n.LowLevelTranslationFunction
-							$tfp_open_inspector_class  .= ' tfp-enable-inspector-btn';
-							$tfp_btn_url                = '#';
-							$tfp_btn_text               = $tfp_enable_label;
-							$tfp_show_arrow             = false;
+							$tfp_badge_class           = 'disabled';
+							$tfp_badge_text            = __( 'Disabled', $tfp_domain ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralDomain, WordPress.WP.I18n.LowLevelTranslationFunction
+							$tfp_open_inspector_class .= ' tfp-enable-inspector-btn';
+							$tfp_btn_url               = '#';
+							$tfp_btn_text              = $tfp_enable_label;
+							$tfp_show_arrow            = false;
 						}
 					}
 					?>

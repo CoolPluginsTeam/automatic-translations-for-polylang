@@ -1,116 +1,133 @@
 <?php
-if(!defined('ABSPATH')){
-    exit;
+/**
+ * Registers the admin scripts and styles of AutoPoly.
+ *
+ * @package ATFP
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
 
-class ATFP_Register_Backend_Assets
-{
+/**
+ * ATFP Register Backend Assets.
+ */
+class ATFP_Register_Backend_Assets {
 
-    /**
-     * Singleton instance of ATFP_Register_Backend_Assets.
-     *
-     * @var ATFP_Register_Backend_Assets
-     */
-    private static $instance;
 
-    /**
-     * Get the singleton instance of ATFP_Register_Backend_Assets.
-     *
-     * @return ATFP_Register_Backend_Assets
-     */
-    public static function get_instance()
-    {
-        if (! isset(self::$instance)) {
-            self::$instance = new self();
-        }
-        return self::$instance;
-    }
+	/**
+	 * Singleton instance of ATFP_Register_Backend_Assets.
+	 *
+	 * @var ATFP_Register_Backend_Assets
+	 */
+	private static $instance;
 
-    /**
-     * Constructor for ATFP_Register_Backend_Assets.
-     */
-    public function __construct()
-    {
-        add_action('admin_enqueue_scripts', array($this, 'enqueue_gutenberg_translate_assets'));
-        add_action('admin_enqueue_scripts', array($this, 'enqueue_supported_block_scripts'));
-        add_action('enqueue_block_assets', array($this, 'block_inline_translation_assets'));
-        add_action('elementor/editor/before_enqueue_scripts', array($this, 'enqueue_elementor_translate_assets'));
-        add_action('admin_enqueue_scripts', array($this, 'atfp_enqueue_admin_assets'));
-        add_action('admin_enqueue_scripts', array($this, 'enqueue_classic_translate_assets'));
-        add_action('admin_enqueue_scripts', array($this, 'enqueue_bulk_translation_assets'));
-    }
+	/**
+	 * Get the singleton instance of ATFP_Register_Backend_Assets.
+	 *
+	 * @return ATFP_Register_Backend_Assets
+	 */
+	public static function get_instance() {
+		if ( ! isset( self::$instance ) ) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
 
-    /**
-     * Translation providers bundled with the free plugin.
-     *
-     * Shared by the automatic (single post) and bulk translation flows so both
-     * always offer exactly the same set of services.
-     *
-     * @since 1.5.0
-     * @return string[] List of valid provider slugs.
-     */
-    private static function get_valid_providers(){
-        return ATFP_Helper::get_supported_providers();
-    }
+	/**
+	 * Constructor for ATFP_Register_Backend_Assets.
+	 */
+	public function __construct() {
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_gutenberg_translate_assets' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_supported_block_scripts' ) );
+		add_action( 'enqueue_block_assets', array( $this, 'block_inline_translation_assets' ) );
+		add_action( 'elementor/editor/before_enqueue_scripts', array( $this, 'enqueue_elementor_translate_assets' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'atfp_enqueue_admin_assets' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_classic_translate_assets' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_bulk_translation_assets' ) );
+	}
 
-    public function enqueue_bulk_translation_assets(){
-        global $polylang;
-        
-        if(!$polylang || !property_exists($polylang, 'model')){
-            return;
-        }
+	/**
+	 * Translation providers bundled with the free plugin.
+	 *
+	 * Shared by the automatic (single post) and bulk translation flows so both
+	 * always offer exactly the same set of services.
+	 *
+	 * @since 1.5.0
+	 * @return string[] List of valid provider slugs.
+	 */
+	private static function get_valid_providers() {
+		return ATFP_Helper::get_supported_providers();
+	}
 
-        $current_screen = function_exists('get_current_screen') ? get_current_screen() : false;
+	/**
+	 * Enqueue bulk translation assets.
+	 *
+	 * @return void
+	 */
+	public function enqueue_bulk_translation_assets() {
+		global $polylang;
 
-        if(!$current_screen){
-            return;
-        }
-        
-        if(!class_exists('ATFP_Helper') || !ATFP_Helper::bulk_translation_render($current_screen)){
-            return;
-        }
+		if ( ! $polylang || ! property_exists( $polylang, 'model' ) ) {
+			return;
+		}
+
+		$current_screen = function_exists( 'get_current_screen' ) ? get_current_screen() : false;
+
+		if ( ! $current_screen ) {
+			return;
+		}
+
+		if ( ! class_exists( 'ATFP_Helper' ) || ! ATFP_Helper::bulk_translation_render( $current_screen ) ) {
+			return;
+		}
 
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce verification is not required here
-        $post_status=isset($_GET['post_status']) ? sanitize_text_field(wp_unslash($_GET['post_status'])) : '';
+		$post_status = isset( $_GET['post_status'] ) ? sanitize_text_field( wp_unslash( $_GET['post_status'] ) ) : '';
 
-        if('trash' === $post_status){
-            return;
-        }
+		if ( 'trash' === $post_status ) {
+			return;
+		}
 
-        $post_label = __( 'Pages', 'automatic-translations-for-polylang' );
-        $post_label_singular = __( 'Page', 'automatic-translations-for-polylang' );
+		$post_label          = __( 'Pages', 'automatic-translations-for-polylang' );
+		$post_label_singular = __( 'Page', 'automatic-translations-for-polylang' );
 
-        if ( isset( $current_screen->post_type ) ) {
-            $post_type_object = get_post_type_object( $current_screen->post_type );
+		if ( isset( $current_screen->post_type ) ) {
+			$post_type_object = get_post_type_object( $current_screen->post_type );
 
-            if ( $post_type_object ) {
-                if ( ! empty( $post_type_object->label ) ) {
-                    $post_label = $post_type_object->label;
-                }
+			if ( $post_type_object ) {
+				if ( ! empty( $post_type_object->label ) ) {
+					$post_label = $post_type_object->label;
+				}
 
-                if ( ! empty( $post_type_object->labels->singular_name ) ) {
-                    $post_label_singular = $post_type_object->labels->singular_name;
-                }
-            }
-        }
-        
-        $editor_script_asset = include ATFP_DIR_PATH . 'assets/bulk-translate/index.asset.php';
+				if ( ! empty( $post_type_object->labels->singular_name ) ) {
+					$post_label_singular = $post_type_object->labels->singular_name;
+				}
+			}
+		}
 
-        $rtl=function_exists('is_rtl') ? is_rtl() : false;
-        $css_file=$rtl ? 'index-rtl.css' : 'index.css';
+		$editor_script_asset = include ATFP_DIR_PATH . 'assets/bulk-translate/index.asset.php';
 
-        // Same provider allow-list as the automatic translation flow, so both offer identical services.
-        $active_providers = array_values(array_filter(ATFP_Helper::get_active_providers(), function($provider_name){
-            return in_array($provider_name, self::get_valid_providers(), true);
-        }));
+		$rtl      = function_exists( 'is_rtl' ) ? is_rtl() : false;
+		$css_file = $rtl ? 'index-rtl.css' : 'index.css';
 
-        $script_dependencies = $editor_script_asset['dependencies'];
+		// Same provider allow-list as the automatic translation flow, so both offer identical services.
+		$active_providers = array_values(
+			array_filter(
+				ATFP_Helper::get_active_providers(),
+				function ( $provider_name ) {
+					return in_array( $provider_name, self::get_valid_providers(), true );
+				}
+			)
+		);
 
-        // Only pull in the third party Google widget when Google Translate is actually enabled.
-        if (in_array('google-translate', $active_providers, true)) {
-            wp_enqueue_script('atfp-google-api', 'https://translate.google.com/translate_a/element.js', array(), ATFP_V, true);
-            $script_dependencies[] = 'atfp-google-api';
-        }
+		$script_dependencies = $editor_script_asset['dependencies'];
+
+		// Only pull in the third party Google widget when Google Translate is actually enabled.
+		if ( in_array( 'google-translate', $active_providers, true ) ) {
+			wp_enqueue_script( 'atfp-google-api', 'https://translate.google.com/translate_a/element.js', array(), ATFP_V, true );
+			$script_dependencies[] = 'atfp-google-api';
+		}
 
 		// The app script holds the browser worker that translates the jobs of the queue in this tab; the bulk script waits for it.
 		if ( is_readable( ATFP_DIR_PATH . 'assets/app/index.asset.php' ) ) {
@@ -121,420 +138,484 @@ class ATFP_Register_Backend_Assets
 			$script_dependencies[] = 'atfp-app';
 		}
 
-        wp_enqueue_script('atfp-bulk-translate', ATFP_URL . 'assets/bulk-translate/index.js', $script_dependencies, $editor_script_asset['version'], true);
-        wp_set_script_translations('atfp-bulk-translate', 'automatic-translations-for-polylang', ATFP_DIR_PATH . 'languages');
+		wp_enqueue_script( 'atfp-bulk-translate', ATFP_URL . 'assets/bulk-translate/index.js', $script_dependencies, $editor_script_asset['version'], true );
+		wp_set_script_translations( 'atfp-bulk-translate', 'automatic-translations-for-polylang', ATFP_DIR_PATH . 'languages' );
 
-        // The bundle hash only moves when the JavaScript is rebuilt, which leaves
-        // browsers on a stale stylesheet after a CSS only change, so the plugin
-        // version rides along to break the cache on every release.
-        wp_enqueue_style('atfp-bulk-translate', ATFP_URL . 'assets/bulk-translate/'.$css_file, array(), $editor_script_asset['version'] . '-' . ATFP_V);
+		// The bundle hash only moves when the JavaScript is rebuilt, which leaves
+		// browsers on a stale stylesheet after a CSS only change, so the plugin
+		// version rides along to break the cache on every release.
+		wp_enqueue_style( 'atfp-bulk-translate', ATFP_URL . 'assets/bulk-translate/' . $css_file, array(), $editor_script_asset['version'] . '-' . ATFP_V );
 
-        $languages = PLL()->model->get_languages_list();
+		$languages = PLL()->model->get_languages_list();
 
-        $lang_object = array();
+		$lang_object = array();
 
-        $default_language=PLL()->model->get_default_language();
-		$default_language_slug=false;
+		$default_language      = PLL()->model->get_default_language();
+		$default_language_slug = false;
 
-		if(isset($default_language->slug) && !empty($default_language->slug)){
-			$default_language_slug=$default_language->slug;
+		if ( isset( $default_language->slug ) && ! empty( $default_language->slug ) ) {
+			$default_language_slug = $default_language->slug;
 		}
 
-        foreach ($languages as $lang) {
-            $lang_object[$lang->slug] = array('name' => $lang->name, 'flag' => $lang->flag_url, 'locale' => $lang->locale);
-        }
+		foreach ( $languages as $lang ) {
+			$lang_object[ $lang->slug ] = array(
+				'name'   => $lang->name,
+				'flag'   => $lang->flag_url,
+				'locale' => $lang->locale,
+			);
+		}
 
-        $extra_data = array();
+		$extra_data = array();
 
-        if (!isset(PLL()->options['sync']) || (isset(PLL()->options['sync']) && !in_array('post_meta', PLL()->options['sync']))) {
-            $extra_data['postMetaSync'] = 'false';
-        } else {
-            $extra_data['postMetaSync'] = 'true';
-        }
+		if ( ! isset( PLL()->options['sync'] ) || ( isset( PLL()->options['sync'] ) && ! in_array( 'post_meta', PLL()->options['sync'], true ) ) ) {
+			$extra_data['postMetaSync'] = 'false';
+		} else {
+			$extra_data['postMetaSync'] = 'true';
+		}
 
 		$extra_data['queueRouteUrl'] = get_rest_url( null, 'atfp-translate/v1/queue' );
 
-        wp_localize_script(
-            'atfp-bulk-translate',
-            'atfp_bulk_translate_object',
-            array_merge(array(
-                'languageObject' => $lang_object,
-                'nonce' => wp_create_nonce('wp_rest'),
-                'atfp_url'           => esc_url(ATFP_URL),
-                'admin_url' => admin_url(),
-                'post_label' => $post_label,
-                'post_label_singular' => $post_label_singular,
-                'default_language_slug' => $default_language_slug,
-                'active_providers' => $active_providers,
-                // Engine pre-selected in the bulk translation modal.
-                'default_provider' => ATFP_Helper::get_default_provider(),
-                'pro_version_url' => esc_url('https://coolplugins.net/product/autopoly-ai-translation-for-polylang/'),
-                'refrence_text' => class_exists('ATFP_Helper') ? ATFP_Helper::utm_source_text() : 'utm_source=atfp_plugin',
-            ), $extra_data)
-        );
-    }
+		wp_localize_script(
+			'atfp-bulk-translate',
+			'atfp_bulk_translate_object',
+			array_merge(
+				array(
+					'languageObject'        => $lang_object,
+					'nonce'                 => wp_create_nonce( 'wp_rest' ),
+					'atfp_url'              => esc_url( ATFP_URL ),
+					'admin_url'             => admin_url(),
+					'post_label'            => $post_label,
+					'post_label_singular'   => $post_label_singular,
+					'default_language_slug' => $default_language_slug,
+					'active_providers'      => $active_providers,
+					// Engine pre-selected in the bulk translation modal.
+					'default_provider'      => ATFP_Helper::get_default_provider(),
+					'pro_version_url'       => esc_url( 'https://coolplugins.net/product/autopoly-ai-translation-for-polylang/' ),
+					'refrence_text'         => class_exists( 'ATFP_Helper' ) ? ATFP_Helper::utm_source_text() : 'utm_source=atfp_plugin',
+				),
+				$extra_data
+			)
+		);
+	}
 
-    public function atfp_enqueue_admin_assets(){
-        if(!is_admin()){
-            return;
-        }
-
-        global $polylang;
-        
-		if(!$polylang || !property_exists($polylang, 'model') || !function_exists('get_current_screen')){
-            return;
-		}
-        
-		$current_screen = get_current_screen();
-        
-        if(class_exists('ATFP_Helper') && ATFP_Helper::is_translated_post_type($current_screen)){
-            wp_enqueue_script('atfp-views-link-admin', ATFP_URL . 'assets/js/atfp-admin-views-link.min.js', array('jquery'), ATFP_V, true);
-        }
-
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reading which admin page is open to decide what to enqueue, no data is processed.
-        if(isset($_GET['page']) && sanitize_text_field(wp_unslash($_GET['page'])) === 'mlang_strings'){
-            wp_enqueue_script('atfp-mlang-strings', ATFP_URL . 'assets/js/atfp-mlang-strings.min.js', array('jquery'), ATFP_V, true);
-            
-            $atfp_utm_parameters = 'utm_source=atfp_plugin';
-            if (class_exists('ATFP_Helper')) {
-                $atfp_utm_parameters = ATFP_Helper::utm_source_text();
-            }
-            $atfp_buy_pro_url = esc_url('https://coolplugins.net/product/autopoly-ai-translation-for-polylang/?' . sanitize_text_field($atfp_utm_parameters) . '&utm_medium=inside&utm_campaign=get_pro&utm_content=string_translation_page');
-            
-            wp_localize_script('atfp-mlang-strings', 'atfp_mlang_strings_obj', array(
-                'pro_url' => $atfp_buy_pro_url
-            ));
-        }
-    }
-
-    public function enqueue_supported_block_scripts(){
-        if(function_exists('get_current_screen') && property_exists(get_current_screen(), 'post_type') && 'atfp_add_blocks' === get_current_screen()->post_type){
-            wp_enqueue_style('atfp-update-custom-blocks', ATFP_URL . 'assets/css/atfp-update-custom-blocks.min.css', array(), ATFP_V);
-            wp_enqueue_script('atfp-update-custom-blocks', ATFP_URL . 'assets/js/atfp-update-custom-blocks.min.js', array('jquery'), ATFP_V, true);
-        
-            wp_localize_script(
-                'atfp-update-custom-blocks',
-                'atfp_block_update_object',
-                array(
-                    'ajax_url'       => admin_url('admin-ajax.php'),
-                    'ajax_nonce'     => wp_create_nonce('atfp_block_update_nonce'),
-                    'atfp_url'       => esc_url(ATFP_URL),
-                    'action_get_content' => 'atfp_get_custom_blocks_content',
-                    'action_update_content' => 'atfp_update_custom_blocks_content',
-                )
-            );
-        }
-    }
-
-    /**
-     * Register block translator assets.
-     */
-    public function block_inline_translation_assets()
-    {
-
-        if (defined('POLYLANG_VERSION')) {
-            $this->enqueue_inline_translation_assets('block');
-        }
-    }
-
-    /**
-     * Register backend assets.
-     */
-    public function enqueue_gutenberg_translate_assets()
-    {
-        $current_screen = get_current_screen();
-        if (
-            isset($_GET['from_post'], $_GET['new_lang'], $_GET['_wpnonce']) &&
-            wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['_wpnonce'])), 'new-post-translation')
-        ) {
-            if (method_exists($current_screen, 'is_block_editor') && $current_screen->is_block_editor()) {
-                $from_post_id = isset($_GET['from_post']) ? absint($_GET['from_post']) : 0;
-                
-                global $post;
-                
-                if (null === $post || 0 === $from_post_id) {
-                    return;
-                }
-                
-                $lang           = isset($_GET['new_lang']) ? sanitize_key($_GET['new_lang']) : '';
-
-                $editor = '';
-                if ('builder' === get_post_meta($from_post_id, '_elementor_edit_mode', true) && defined('ELEMENTOR_VERSION')) {
-                    $source_lang_name = pll_get_post_language($from_post_id, 'slug');
-                    $this->enqueue_elementor_confirm_box_assets($from_post_id, $lang, $source_lang_name, 'gutenberg');
-                    $editor = 'Elementor';
-                }
-                if ('on' === get_post_meta($from_post_id, '_et_pb_use_builder', true) && defined('ET_CORE')) {
-                    $editor = 'Divi';
-                }
-
-                if (in_array($editor, array('Elementor', 'Divi'), true)) {
-                    return;
-                }
-
-                $post_translate = PLL()->model->is_translated_post_type($post->post_type);
-                
-                $post_type      = isset($_GET['post_type']) ? sanitize_key($_GET['post_type']) : '';
-
-                if ($post_translate && $lang && $post_type) {
-                    // The popup is loaded when the source page is one that it can translate; any other builder gets a notice.
-                    if (!ATFPP_App_Assets::enqueue_block_editor($post->ID, $from_post_id, $lang, true)) {
-                        ATFPP_App_Assets::unsupported_notice($from_post_id);
-                    }
-                }
-            }
-        }else{
-            global $post;
-                
-            if (null === $post || !isset($post->ID)) {
-                return;
-            }
-
-            $old_untranslated_post=ATFPP_Re_Translation::is_old_untranslated_post($post->ID);
-            if($old_untranslated_post){
-                // A page that was translated before this plugin kept a record of it: it is translated from its source like a new one, without the question.
-                ATFPP_App_Assets::enqueue_block_editor($post->ID, $old_untranslated_post, (string) pll_get_post_language($post->ID, 'slug'), false);
-            }else{
-                $this->enqueue_re_translation_assets('gutenberg', $post->ID);
-            }
-        }
-    }
-
-    public function enqueue_elementor_translate_assets()
-    {
-
-        $this->elementor_inline_translation_assets();
-
-        $page_translated = get_post_meta(get_the_ID(), '_atfp_elementor_translated', true);
-        $parent_post_language_slug = get_post_meta(get_the_ID(), '_atfp_parent_post_language_slug', true);
-
-        if ((!empty($page_translated) && $page_translated === 'true') || empty($parent_post_language_slug)) {
-            if(function_exists('get_the_ID')){
-                $old_untranslated_post=ATFPP_Re_Translation::is_old_untranslated_post(get_the_ID());
-                if($old_untranslated_post){
-                    wp_enqueue_style('atfp-elementor-translate', ATFP_URL . 'assets/css/atfp-elementor-translate.min.css', array(), ATFP_V);
-                    ATFPP_App_Assets::enqueue_elementor_editor(get_the_ID(), $old_untranslated_post, (string) pll_get_post_language(get_the_ID(), 'slug'));
-                }else{
-                    $this->enqueue_re_translation_assets('elementor', get_the_ID());
-                }
-            }
-            return;
-        }
-
-        $post_language_slug = pll_get_post_language(get_the_ID(), 'slug');
-        $current_post_id = get_the_ID(); // Get the current post ID
-
-        if(!class_exists('\Elementor\Plugin') || !property_exists('\Elementor\Plugin', 'instance') ){
-            return;
-        }
-
-        if ($parent_post_language_slug === $post_language_slug) {
-            return;
-        }
-        
-        $parent_post_id = get_post_meta(get_the_ID(), '_atfp_parent_post_id', true);
-
-        if(!$parent_post_id){
-            $parent_post_id=PLL()->model->post->get_translation($current_post_id, $parent_post_language_slug);
-        }
-
-        wp_enqueue_style('atfp-elementor-translate', ATFP_URL . 'assets/css/atfp-elementor-translate.min.css', array(), ATFP_V);
-        ATFPP_App_Assets::enqueue_elementor_editor($current_post_id, (int) $parent_post_id, (string) $post_language_slug);
-    }
-
-    public function enqueue_classic_translate_assets()
-    {
-        global $post;
-        $current_screen = get_current_screen();
-
-        if(isset($current_screen) && isset($current_screen->id) && $current_screen->id === 'edit-page'){
-            return;
-        }
-
-        if (method_exists($current_screen, 'is_block_editor') && !$current_screen->is_block_editor() && isset($post) && isset($post->ID)) {
-            if (
-                isset($_GET['from_post'], $_GET['new_lang'], $_GET['_wpnonce']) &&
-                wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['_wpnonce'])), 'new-post-translation')
-            ) {
-                $from_post_id = isset($_GET['from_post']) ? absint($_GET['from_post']) : 0;
-                if ('builder' === get_post_meta($from_post_id, '_elementor_edit_mode', true) && defined('ELEMENTOR_VERSION')) {
-                    $lang = isset($_GET['new_lang']) ? sanitize_key($_GET['new_lang']) : '';
-                    $source_lang_name = pll_get_post_language($from_post_id, 'slug');
-                    $this->enqueue_elementor_confirm_box_assets($from_post_id, $lang, $source_lang_name, 'classic');
-                    return;
-                }
-
-                $atfp_utm_parameters='utm_source=atfp_plugin';
-                if(class_exists('ATFP_Helper')){
-                    $atfp_utm_parameters=ATFP_Helper::utm_source_text();
-                }
-                $buy_pro_url=esc_url('https://coolplugins.net/product/autopoly-ai-translation-for-polylang/');
-                $buy_pro_url=$buy_pro_url . '?' . sanitize_text_field($atfp_utm_parameters) . '&utm_medium=inside&utm_campaign=get_pro&utm_content=popup_classic_editor_translation';
-
-                wp_enqueue_script('atfp-classic-translate', ATFP_URL . 'assets/js/atfp-classic-translate.min.js', array('jquery'), ATFP_V, true);
-                wp_enqueue_style('atfp-classic-translate', ATFP_URL . 'assets/css/atfp-classic-translate.min.css', array(), ATFP_V);
-
-                wp_localize_script('atfp-classic-translate', 'atfpClassicTranslateData', array(
-                    'atfp_url' => esc_url(ATFP_URL),
-                    'pro_version_url' => esc_url($buy_pro_url),
-                ));
-            }else{                
-                if (!isset($post) || !isset($post->ID)) {
-                    return;
-                }
-    
-                $this->enqueue_re_translation_assets('classic', $post->ID);
-            }
-        }
-    }
-
-    /**
-     * Enqueue the elementor widget translator script.
-     */
-    public function elementor_inline_translation_assets()
-    {
-        if (defined('POLYLANG_VERSION')) {
-            $this->enqueue_inline_translation_assets(
-                'elementor', 
-                array(
-                    'backbone-marionette',
-                    'elementor-common',
-                    'elementor-web-cli',
-                    'elementor-editor-modules',
-                )
-            );
-        }
-    }
-
-    public function enqueue_elementor_confirm_box_assets($parent_post_id, $target_lang_name, $source_lang_name, $editor_type='gutenberg')
-    {
-        if(!class_exists('ATFP_Helper') || !ATFP_Helper::get_translation_data()){
-            return;
-        }
-
-        $post_id = get_the_ID();
-
-        $source_lang_name=PLL()->model->get_language($source_lang_name);
-        $target_lang_name=PLL()->model->get_language($target_lang_name);
-        $maginc_wand_url=ATFP_URL . 'assets/images/magic-wand.svg';
-        $buy_pro_url=esc_url('https://coolplugins.net/product/autopoly-ai-translation-for-polylang/');
-        $translation_data=ATFP_Helper::get_translation_data();
-        $atfp_utm_parameters='utm_source=atfp_plugin';
-        if(class_exists('ATFP_Helper')){
-            $atfp_utm_parameters=ATFP_Helper::utm_source_text();
-        }
-        $translation_data=is_array($translation_data) ? (function() use (&$translation_data) { unset($translation_data['data']); return $translation_data; })() : array();
-
-        wp_enqueue_script('atfp-elementor-confirm-box', ATFP_URL . 'assets/js/atfp-elementor-translate-confirm-box.min.js', array('jquery', 'wp-i18n'), ATFP_V, true);
-
-        wp_localize_script('atfp-elementor-confirm-box', 'atfpElementorConfirmBoxData',
-            array('postId' => $post_id,
-            'targetLangSlug' => $target_lang_name->slug,
-            'editorType' => $editor_type,
-            'maginc_wand_url' => $maginc_wand_url,
-            'buy_pro_url' =>esc_url($buy_pro_url . '?' . $atfp_utm_parameters . '&utm_medium=inside&utm_campaign=get_pro&utm_content=popup_elementor_translation'),
-            'translated_character'   => isset($translation_data['total_character_count']) ? $translation_data['total_character_count'] : 0,
-            )
-        );
-
-        wp_enqueue_style('atfp-elementor-confirm-box', ATFP_URL . 'assets/css/atfp-elementor-translate-confirm-box.min.css', array(), ATFP_V);
-    }
-
-    private function enqueue_inline_translation_assets( $type = 'block', $extra_dependencies = array() ) {
-
-		global $post;
-
-		if(!isset($post) || !isset($post->ID)){
+	/**
+	 * Enqueue admin assets.
+	 *
+	 * @return void
+	 */
+	public function atfp_enqueue_admin_assets() {
+		if ( ! is_admin() ) {
 			return;
 		}
 
-		if (defined('POLYLANG_VERSION')) {
-            if (function_exists('pll_current_language')) {
-                $current_language = pll_current_language();
-                $current_language_name = pll_current_language('name');
-            } else {
-                $current_language = '';
-                $current_language_name = '';
-            }
+		global $polylang;
 
-            $editor_script_asset = require_once ATFP_DIR_PATH . 'assets/'.sanitize_file_name( $type ).'-inline-translation/index.asset.php';
-            $core_modal_script_asset = include ATFP_DIR_PATH . 'assets/inline-translate-modal/index.asset.php';
+		if ( ! $polylang || ! property_exists( $polylang, 'model' ) || ! function_exists( 'get_current_screen' ) ) {
+			return;
+		}
 
-            if(!is_array($editor_script_asset)) {
-                $editor_script_asset = array(
-                    'dependencies' => array(),
-                    'version' => ATFP_V,
-                );
-            }
+		$current_screen = get_current_screen();
 
-            if(!is_array($core_modal_script_asset)) {
-                $core_modal_script_asset = array(
-                    'dependencies' => array(),
-                    'version' => ATFP_V,
-                );
-            }
+		if ( class_exists( 'ATFP_Helper' ) && ATFP_Helper::is_translated_post_type( $current_screen ) ) {
+			wp_enqueue_script( 'atfp-views-link-admin', ATFP_URL . 'assets/js/atfp-admin-views-link.min.js', array( 'jquery' ), ATFP_V, true );
+		}
 
-            wp_register_script( 'atfp-inline-translate-modal', ATFP_URL . 'assets/inline-translate-modal/index.js' , array_merge( $core_modal_script_asset['dependencies'] ), $core_modal_script_asset['version'], true );
-    
-            $extra_dependencies[] = 'atfp-inline-translate-modal';
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reading which admin page is open to decide what to enqueue, no data is processed.
+		if ( isset( $_GET['page'] ) && sanitize_text_field( wp_unslash( $_GET['page'] ) ) === 'mlang_strings' ) {
+			wp_enqueue_script( 'atfp-mlang-strings', ATFP_URL . 'assets/js/atfp-mlang-strings.min.js', array( 'jquery' ), ATFP_V, true );
 
-            wp_register_script(
-                'atfp-'.sanitize_file_name( $type ).'-inline-translation',
-                ATFP_URL . 'assets/'.sanitize_file_name( $type ).'-inline-translation/index.js',
-                array_merge(
-                    $editor_script_asset['dependencies'], $extra_dependencies
-                ),
-                $editor_script_asset['version'],
-                true
-            );
+			$atfp_utm_parameters = 'utm_source=atfp_plugin';
+			if ( class_exists( 'ATFP_Helper' ) ) {
+				$atfp_utm_parameters = ATFP_Helper::utm_source_text();
+			}
+			$atfp_buy_pro_url = esc_url( 'https://coolplugins.net/product/autopoly-ai-translation-for-polylang/?' . sanitize_text_field( $atfp_utm_parameters ) . '&utm_medium=inside&utm_campaign=get_pro&utm_content=string_translation_page' );
 
-            wp_enqueue_script( 'atfp-inline-translate-modal' );
-
-            wp_enqueue_script('atfp-' . sanitize_file_name( $type ) . '-inline-translation');
-
-            if ($current_language && $current_language !== '') {
-                wp_localize_script(
-                    'atfp-inline-translate-modal',
-                    'atfpInlineTranslation',
-                    array(
-                        'pageLanguage' => $current_language,
-                        'pageLanguageName' => $current_language_name,
-                    )
-                );
-            }
-        }
+			wp_localize_script(
+				'atfp-mlang-strings',
+				'atfp_mlang_strings_obj',
+				array(
+					'pro_url' => $atfp_buy_pro_url,
+				)
+			);
+		}
 	}
 
-    private function enqueue_re_translation_assets($editor_type, $post_id){
-        if(!class_exists('ATFPP_Re_Translation') || !ATFPP_Re_Translation::retranslation_status($post_id)){
-            return;
-        }
+	/**
+	 * Enqueue supported block scripts.
+	 *
+	 * @return void
+	 */
+	public function enqueue_supported_block_scripts() {
+		if ( function_exists( 'get_current_screen' ) && property_exists( get_current_screen(), 'post_type' ) && 'atfp_add_blocks' === get_current_screen()->post_type ) {
+			wp_enqueue_style( 'atfp-update-custom-blocks', ATFP_URL . 'assets/css/atfp-update-custom-blocks.min.css', array(), ATFP_V );
+			wp_enqueue_script( 'atfp-update-custom-blocks', ATFP_URL . 'assets/js/atfp-update-custom-blocks.min.js', array( 'jquery' ), ATFP_V, true );
 
-        $atfp_utm_parameters='utm_source=atfp_plugin';
-        if(class_exists('ATFP_Helper')){
-            $atfp_utm_parameters=ATFP_Helper::utm_source_text();
-        }
+			wp_localize_script(
+				'atfp-update-custom-blocks',
+				'atfp_block_update_object',
+				array(
+					'ajax_url'              => admin_url( 'admin-ajax.php' ),
+					'ajax_nonce'            => wp_create_nonce( 'atfp_block_update_nonce' ),
+					'atfp_url'              => esc_url( ATFP_URL ),
+					'action_get_content'    => 'atfp_get_custom_blocks_content',
+					'action_update_content' => 'atfp_update_custom_blocks_content',
+				)
+			);
+		}
+	}
 
-        $pro_version_url=esc_url('https://coolplugins.net/product/autopoly-ai-translation-for-polylang/');
+	/**
+	 * Register block translator assets.
+	 */
+	public function block_inline_translation_assets() {
 
-        $pro_version_url=$pro_version_url.'?'.$atfp_utm_parameters.'&utm_medium=inside&utm_campaign=get_pro&utm_content=';
+		if ( defined( 'POLYLANG_VERSION' ) ) {
+			$this->enqueue_inline_translation_assets( 'block' );
+		}
+	}
 
-        if($editor_type === 'elementor') {
-            $pro_version_url.='popup_elementor_retranslation';
-        } else if($editor_type === 'classic') {
-            $pro_version_url.='popup_classic_editor_retranslation';
-        }else{
-            $pro_version_url.='popup_retranslation';
-        }
+	/**
+	 * Register backend assets.
+	 */
+	public function enqueue_gutenberg_translate_assets() {
+		$current_screen = get_current_screen();
+		if (
+			isset( $_GET['from_post'], $_GET['new_lang'], $_GET['_wpnonce'] ) &&
+			wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'new-post-translation' )
+		) {
+			if ( method_exists( $current_screen, 'is_block_editor' ) && $current_screen->is_block_editor() ) {
+				$from_post_id = isset( $_GET['from_post'] ) ? absint( $_GET['from_post'] ) : 0;
 
+				global $post;
 
-        wp_enqueue_script('atfp-re-translation', ATFP_URL . 'assets/js/atfp-re-translation.min.js', array('jquery'), ATFP_V, true);
-        wp_enqueue_style('atfp-re-translation', ATFP_URL . 'assets/css/atfp-re-translation.min.css', array(), ATFP_V);
-        wp_localize_script('atfp-re-translation', 'atfpReTranslationData', 
-        array(
-            'editor_type' => $editor_type,
-            'atfp_url' => esc_url(ATFP_URL),
-            'pro_version_url' => esc_url($pro_version_url),
-        ));
-    }
+				if ( null === $post || 0 === $from_post_id ) {
+					return;
+				}
+
+				$lang = isset( $_GET['new_lang'] ) ? sanitize_key( $_GET['new_lang'] ) : '';
+
+				$editor = '';
+				if ( 'builder' === get_post_meta( $from_post_id, '_elementor_edit_mode', true ) && defined( 'ELEMENTOR_VERSION' ) ) {
+					$source_lang_name = pll_get_post_language( $from_post_id, 'slug' );
+					$this->enqueue_elementor_confirm_box_assets( $from_post_id, $lang, $source_lang_name, 'gutenberg' );
+					$editor = 'Elementor';
+				}
+				if ( 'on' === get_post_meta( $from_post_id, '_et_pb_use_builder', true ) && defined( 'ET_CORE' ) ) {
+					$editor = 'Divi';
+				}
+
+				if ( in_array( $editor, array( 'Elementor', 'Divi' ), true ) ) {
+					return;
+				}
+
+				$post_translate = PLL()->model->is_translated_post_type( $post->post_type );
+
+				$post_type = isset( $_GET['post_type'] ) ? sanitize_key( $_GET['post_type'] ) : '';
+
+				if ( $post_translate && $lang && $post_type ) {
+					// The popup is loaded when the source page is one that it can translate; any other builder gets a notice.
+					if ( ! ATFPP_App_Assets::enqueue_block_editor( $post->ID, $from_post_id, $lang, true ) ) {
+						ATFPP_App_Assets::unsupported_notice( $from_post_id );
+					}
+				}
+			}
+		} else {
+			global $post;
+
+			if ( null === $post || ! isset( $post->ID ) ) {
+				return;
+			}
+
+			$old_untranslated_post = ATFPP_Re_Translation::is_old_untranslated_post( $post->ID );
+			if ( $old_untranslated_post ) {
+				// A page that was translated before this plugin kept a record of it: it is translated from its source like a new one, without the question.
+				ATFPP_App_Assets::enqueue_block_editor( $post->ID, $old_untranslated_post, (string) pll_get_post_language( $post->ID, 'slug' ), false );
+			} else {
+				$this->enqueue_re_translation_assets( 'gutenberg', $post->ID );
+			}
+		}
+	}
+
+	/**
+	 * Enqueue elementor translate assets.
+	 *
+	 * @return void
+	 */
+	public function enqueue_elementor_translate_assets() {
+
+		$this->elementor_inline_translation_assets();
+
+		$page_translated           = get_post_meta( get_the_ID(), '_atfp_elementor_translated', true );
+		$parent_post_language_slug = get_post_meta( get_the_ID(), '_atfp_parent_post_language_slug', true );
+
+		if ( ( ! empty( $page_translated ) && 'true' === $page_translated ) || empty( $parent_post_language_slug ) ) {
+			if ( function_exists( 'get_the_ID' ) ) {
+				$old_untranslated_post = ATFPP_Re_Translation::is_old_untranslated_post( get_the_ID() );
+				if ( $old_untranslated_post ) {
+					wp_enqueue_style( 'atfp-elementor-translate', ATFP_URL . 'assets/css/atfp-elementor-translate.min.css', array(), ATFP_V );
+					ATFPP_App_Assets::enqueue_elementor_editor( get_the_ID(), $old_untranslated_post, (string) pll_get_post_language( get_the_ID(), 'slug' ) );
+				} else {
+					$this->enqueue_re_translation_assets( 'elementor', get_the_ID() );
+				}
+			}
+			return;
+		}
+
+		$post_language_slug = pll_get_post_language( get_the_ID(), 'slug' );
+		$current_post_id    = get_the_ID(); // Get the current post ID.
+
+		if ( ! class_exists( '\Elementor\Plugin' ) || ! property_exists( '\Elementor\Plugin', 'instance' ) ) {
+			return;
+		}
+
+		if ( $parent_post_language_slug === $post_language_slug ) {
+			return;
+		}
+
+		$parent_post_id = get_post_meta( get_the_ID(), '_atfp_parent_post_id', true );
+
+		if ( ! $parent_post_id ) {
+			$parent_post_id = PLL()->model->post->get_translation( $current_post_id, $parent_post_language_slug );
+		}
+
+		wp_enqueue_style( 'atfp-elementor-translate', ATFP_URL . 'assets/css/atfp-elementor-translate.min.css', array(), ATFP_V );
+		ATFPP_App_Assets::enqueue_elementor_editor( $current_post_id, (int) $parent_post_id, (string) $post_language_slug );
+	}
+
+	/**
+	 * Enqueue classic translate assets.
+	 *
+	 * @return void
+	 */
+	public function enqueue_classic_translate_assets() {
+		global $post;
+		$current_screen = get_current_screen();
+
+		if ( isset( $current_screen ) && isset( $current_screen->id ) && 'edit-page' === $current_screen->id ) {
+			return;
+		}
+
+		if ( method_exists( $current_screen, 'is_block_editor' ) && ! $current_screen->is_block_editor() && isset( $post ) && isset( $post->ID ) ) {
+			if (
+				isset( $_GET['from_post'], $_GET['new_lang'], $_GET['_wpnonce'] ) &&
+				wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'new-post-translation' )
+			) {
+				$from_post_id = isset( $_GET['from_post'] ) ? absint( $_GET['from_post'] ) : 0;
+				if ( 'builder' === get_post_meta( $from_post_id, '_elementor_edit_mode', true ) && defined( 'ELEMENTOR_VERSION' ) ) {
+					$lang             = isset( $_GET['new_lang'] ) ? sanitize_key( $_GET['new_lang'] ) : '';
+					$source_lang_name = pll_get_post_language( $from_post_id, 'slug' );
+					$this->enqueue_elementor_confirm_box_assets( $from_post_id, $lang, $source_lang_name, 'classic' );
+					return;
+				}
+
+				$atfp_utm_parameters = 'utm_source=atfp_plugin';
+				if ( class_exists( 'ATFP_Helper' ) ) {
+					$atfp_utm_parameters = ATFP_Helper::utm_source_text();
+				}
+				$buy_pro_url = esc_url( 'https://coolplugins.net/product/autopoly-ai-translation-for-polylang/' );
+				$buy_pro_url = $buy_pro_url . '?' . sanitize_text_field( $atfp_utm_parameters ) . '&utm_medium=inside&utm_campaign=get_pro&utm_content=popup_classic_editor_translation';
+
+				wp_enqueue_script( 'atfp-classic-translate', ATFP_URL . 'assets/js/atfp-classic-translate.min.js', array( 'jquery' ), ATFP_V, true );
+				wp_enqueue_style( 'atfp-classic-translate', ATFP_URL . 'assets/css/atfp-classic-translate.min.css', array(), ATFP_V );
+
+				wp_localize_script(
+					'atfp-classic-translate',
+					'atfpClassicTranslateData',
+					array(
+						'atfp_url'        => esc_url( ATFP_URL ),
+						'pro_version_url' => esc_url( $buy_pro_url ),
+					)
+				);
+			} else {
+				if ( ! isset( $post ) || ! isset( $post->ID ) ) {
+					return;
+				}
+
+				$this->enqueue_re_translation_assets( 'classic', $post->ID );
+			}
+		}
+	}
+
+	/**
+	 * Enqueue the elementor widget translator script.
+	 */
+	public function elementor_inline_translation_assets() {
+		if ( defined( 'POLYLANG_VERSION' ) ) {
+			$this->enqueue_inline_translation_assets(
+				'elementor',
+				array(
+					'backbone-marionette',
+					'elementor-common',
+					'elementor-web-cli',
+					'elementor-editor-modules',
+				)
+			);
+		}
+	}
+
+	/**
+	 * Enqueue elementor confirm box assets.
+	 *
+	 * @param mixed  $parent_post_id   Parent post id.
+	 * @param mixed  $target_lang_name Target lang name.
+	 * @param mixed  $source_lang_name Source lang name.
+	 * @param string $editor_type      Editor type.
+	 *
+	 * @return void
+	 */
+	public function enqueue_elementor_confirm_box_assets( $parent_post_id, $target_lang_name, $source_lang_name, $editor_type = 'gutenberg' ) {
+		if ( ! class_exists( 'ATFP_Helper' ) || ! ATFP_Helper::get_translation_data() ) {
+			return;
+		}
+
+		$post_id = get_the_ID();
+
+		$source_lang_name    = PLL()->model->get_language( $source_lang_name );
+		$target_lang_name    = PLL()->model->get_language( $target_lang_name );
+		$maginc_wand_url     = ATFP_URL . 'assets/images/magic-wand.svg';
+		$buy_pro_url         = esc_url( 'https://coolplugins.net/product/autopoly-ai-translation-for-polylang/' );
+		$translation_data    = ATFP_Helper::get_translation_data();
+		$atfp_utm_parameters = 'utm_source=atfp_plugin';
+		if ( class_exists( 'ATFP_Helper' ) ) {
+			$atfp_utm_parameters = ATFP_Helper::utm_source_text();
+		}
+		$translation_data = is_array( $translation_data ) ? ( function () use ( &$translation_data ) {
+			unset( $translation_data['data'] );
+			return $translation_data;
+		} )() : array();
+
+		wp_enqueue_script( 'atfp-elementor-confirm-box', ATFP_URL . 'assets/js/atfp-elementor-translate-confirm-box.min.js', array( 'jquery', 'wp-i18n' ), ATFP_V, true );
+
+		wp_localize_script(
+			'atfp-elementor-confirm-box',
+			'atfpElementorConfirmBoxData',
+			array(
+				'postId'               => $post_id,
+				'targetLangSlug'       => $target_lang_name->slug,
+				'editorType'           => $editor_type,
+				'maginc_wand_url'      => $maginc_wand_url,
+				'buy_pro_url'          => esc_url( $buy_pro_url . '?' . $atfp_utm_parameters . '&utm_medium=inside&utm_campaign=get_pro&utm_content=popup_elementor_translation' ),
+				'translated_character' => isset( $translation_data['total_character_count'] ) ? $translation_data['total_character_count'] : 0,
+			)
+		);
+
+		wp_enqueue_style( 'atfp-elementor-confirm-box', ATFP_URL . 'assets/css/atfp-elementor-translate-confirm-box.min.css', array(), ATFP_V );
+	}
+
+	/**
+	 * Enqueue inline translation assets.
+	 *
+	 * @param string $type               Type.
+	 * @param array  $extra_dependencies Extra dependencies.
+	 *
+	 * @return void
+	 */
+	private function enqueue_inline_translation_assets( $type = 'block', $extra_dependencies = array() ) {
+
+		global $post;
+
+		if ( ! isset( $post ) || ! isset( $post->ID ) ) {
+			return;
+		}
+
+		if ( defined( 'POLYLANG_VERSION' ) ) {
+			if ( function_exists( 'pll_current_language' ) ) {
+				$current_language      = pll_current_language();
+				$current_language_name = pll_current_language( 'name' );
+			} else {
+				$current_language      = '';
+				$current_language_name = '';
+			}
+
+			$editor_script_asset     = require_once ATFP_DIR_PATH . 'assets/' . sanitize_file_name( $type ) . '-inline-translation/index.asset.php';
+			$core_modal_script_asset = include ATFP_DIR_PATH . 'assets/inline-translate-modal/index.asset.php';
+
+			if ( ! is_array( $editor_script_asset ) ) {
+				$editor_script_asset = array(
+					'dependencies' => array(),
+					'version'      => ATFP_V,
+				);
+			}
+
+			if ( ! is_array( $core_modal_script_asset ) ) {
+				$core_modal_script_asset = array(
+					'dependencies' => array(),
+					'version'      => ATFP_V,
+				);
+			}
+
+			wp_register_script( 'atfp-inline-translate-modal', ATFP_URL . 'assets/inline-translate-modal/index.js', array_merge( $core_modal_script_asset['dependencies'] ), $core_modal_script_asset['version'], true );
+
+			$extra_dependencies[] = 'atfp-inline-translate-modal';
+
+			wp_register_script(
+				'atfp-' . sanitize_file_name( $type ) . '-inline-translation',
+				ATFP_URL . 'assets/' . sanitize_file_name( $type ) . '-inline-translation/index.js',
+				array_merge(
+					$editor_script_asset['dependencies'],
+					$extra_dependencies
+				),
+				$editor_script_asset['version'],
+				true
+			);
+
+			wp_enqueue_script( 'atfp-inline-translate-modal' );
+
+			wp_enqueue_script( 'atfp-' . sanitize_file_name( $type ) . '-inline-translation' );
+
+			if ( $current_language && '' !== $current_language ) {
+				wp_localize_script(
+					'atfp-inline-translate-modal',
+					'atfpInlineTranslation',
+					array(
+						'pageLanguage'     => $current_language,
+						'pageLanguageName' => $current_language_name,
+					)
+				);
+			}
+		}
+	}
+
+	/**
+	 * Enqueue re translation assets.
+	 *
+	 * @param mixed $editor_type Editor type.
+	 * @param mixed $post_id     Post id.
+	 *
+	 * @return void
+	 */
+	private function enqueue_re_translation_assets( $editor_type, $post_id ) {
+		if ( ! class_exists( 'ATFPP_Re_Translation' ) || ! ATFPP_Re_Translation::retranslation_status( $post_id ) ) {
+			return;
+		}
+
+		$atfp_utm_parameters = 'utm_source=atfp_plugin';
+		if ( class_exists( 'ATFP_Helper' ) ) {
+			$atfp_utm_parameters = ATFP_Helper::utm_source_text();
+		}
+
+		$pro_version_url = esc_url( 'https://coolplugins.net/product/autopoly-ai-translation-for-polylang/' );
+
+		$pro_version_url = $pro_version_url . '?' . $atfp_utm_parameters . '&utm_medium=inside&utm_campaign=get_pro&utm_content=';
+
+		if ( 'elementor' === $editor_type ) {
+			$pro_version_url .= 'popup_elementor_retranslation';
+		} elseif ( 'classic' === $editor_type ) {
+			$pro_version_url .= 'popup_classic_editor_retranslation';
+		} else {
+			$pro_version_url .= 'popup_retranslation';
+		}
+
+		wp_enqueue_script( 'atfp-re-translation', ATFP_URL . 'assets/js/atfp-re-translation.min.js', array( 'jquery' ), ATFP_V, true );
+		wp_enqueue_style( 'atfp-re-translation', ATFP_URL . 'assets/css/atfp-re-translation.min.css', array(), ATFP_V );
+		wp_localize_script(
+			'atfp-re-translation',
+			'atfpReTranslationData',
+			array(
+				'editor_type'     => $editor_type,
+				'atfp_url'        => esc_url( ATFP_URL ),
+				'pro_version_url' => esc_url( $pro_version_url ),
+			)
+		);
+	}
 }

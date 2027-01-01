@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:disable WordPress.Files.FileName.InvalidClassFileName,Squiz.PHP.CommentedOutCode.Found,Universal.Operators.DisallowShortTernary.Found,PSR2.Methods.MethodDeclaration.Underscore -- Shared feedback library: kept as it is so it stays in sync with the other plugins that ship it.
 /**
  * CPFM Usage Cron — shared 30-day usage-data cron for Cool Plugins products.
  *
@@ -45,6 +45,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 if ( ! class_exists( 'CPFM_Usage_Cron' ) ) {
 
+	/**
+	 * CPFM Usage Cron.
+	 */
 	final class CPFM_Usage_Cron {
 
 		/**
@@ -107,11 +110,11 @@ if ( ! class_exists( 'CPFM_Usage_Cron' ) ) {
 			$config = wp_parse_args(
 				(array) $config,
 				array(
-					'id'                     => '',
-					'plugin_name'            => '',
-					'version'                => '',
-					'api'                    => '',
-					'cron_hook'              => '',
+					'id'                      => '',
+					'plugin_name'             => '',
+					'version'                 => '',
+					'api'                     => '',
+					'cron_hook'               => '',
 
 					// Two-level consent. Neither option name gets a default: the
 					// "shared master" is only shared WITHIN one Cool Plugins
@@ -130,15 +133,15 @@ if ( ! class_exists( 'CPFM_Usage_Cron' ) ) {
 
 					// Escape hatch for a host whose consent logic does not fit
 					// master+override at all. Bypasses both options entirely.
-					'consent_callback'       => null,
+					'consent_callback'        => null,
 
 					// Per-host option names. A SHARED module must never hardcode
 					// one plugin's keys — vendored into a sibling they would read
 					// the wrong row, or nothing at all.
-					'install_date_option'    => '',
-					'initial_version_option' => '',
-					'onboarding_data'        => '',
-					'site_key'               => '',
+					'install_date_option'     => '',
+					'initial_version_option'  => '',
+					'onboarding_data'         => '',
+					'site_key'                => '',
 				)
 			);
 
@@ -248,13 +251,13 @@ if ( ! class_exists( 'CPFM_Usage_Cron' ) ) {
 			$extra_details = isset( $env['extra_details'] ) && is_array( $env['extra_details'] ) ? $env['extra_details'] : array();
 
 			if ( ! empty( $config['onboarding_data'] ) ) {
-				$onboarding = get_option( (string) $config['onboarding_data'], array() );
+				$onboarding                       = get_option( (string) $config['onboarding_data'], array() );
 				$extra_details['onboarding_data'] = ( is_array( $onboarding ) && $onboarding ) ? $onboarding : array();
 			} else {
 				$extra_details['onboarding_data'] = array();
 			}
 
-			$site_url      = get_site_url();
+			$site_url = get_site_url();
 
 			$install_date = $config['install_date_option'] ? get_option( $config['install_date_option'] ) : '';
 			$site_id      = $site_url . '-' . $install_date . '-' . $config['site_key'];
@@ -294,7 +297,7 @@ if ( ! class_exists( 'CPFM_Usage_Cron' ) ) {
 
 			// Reschedule regardless of the send result — a failed/unacknowledged
 			// send must not stop future runs. (There is no response body to read
-			// with blocking=false.)
+			// with blocking=false.).
 			self::cpfm_schedule_event( $config['cron_hook'] );
 		}
 

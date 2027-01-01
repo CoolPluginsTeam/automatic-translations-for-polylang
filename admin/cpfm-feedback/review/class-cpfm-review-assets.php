@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:disable Universal.NamingConventions.NoReservedKeywordParameterNames.defaultFound,PSR2.Methods.MethodDeclaration.Underscore -- Shared feedback library: kept as it is so it stays in sync with the other plugins that ship it.
 /**
  * CPFM Review - shared front-end behaviour for every surface.
  *
@@ -126,7 +126,7 @@ if ( ! class_exists( 'CPFM_Review_Assets' ) ) {
 		 * @return void
 		 */
 		public static function cpfm_enqueue( $handle, $file ) {
-			
+
 			self::cpfm_enqueue_css( $handle, $file );
 			self::cpfm_enqueue_js();
 		}
@@ -187,7 +187,7 @@ if ( ! class_exists( 'CPFM_Review_Assets' ) ) {
 		 * @return void
 		 */
 		public static function _reset() {
-			
+
 			self::$printed = false;
 		}
 	}

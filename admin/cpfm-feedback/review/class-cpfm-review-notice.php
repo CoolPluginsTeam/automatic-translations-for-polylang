@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:disable PSR2.Methods.MethodDeclaration.Underscore -- Shared feedback library: kept as it is so it stays in sync with the other plugins that ship it.
 /**
  * CPFM Review - the admin-notice surface.
  *
@@ -237,7 +237,7 @@ if ( ! class_exists( 'CPFM_Review_Notice' ) ) {
 				<?php endif; ?>
 			</div>
 			<?php
-			
+
 			CPFM_Review_Assets::cpfm_enqueue( 'cpfm-review-notice', 'cpfm-review-notice.css' );
 		}
 
@@ -247,7 +247,7 @@ if ( ! class_exists( 'CPFM_Review_Notice' ) ) {
 		 * @return void
 		 */
 		public static function _reset() {
-			
+
 			self::$rendered = false;
 		}
 	}

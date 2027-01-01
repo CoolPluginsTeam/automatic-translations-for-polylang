@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:disable WordPress.Files.FileName.InvalidClassFileName,Universal.NamingConventions.NoReservedKeywordParameterNames.defaultFound -- Shared feedback library: kept as it is so it stays in sync with the other plugins that ship it.
 /**
  * CPFM Deactivation Feedback — a shared, drop-in deactivation survey for
  * Cool Plugins products.
@@ -31,6 +31,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 if ( ! class_exists( 'CPFM_Deactivation_Feedback' ) ) {
 
+	/**
+	 * CPFM Deactivation Feedback.
+	 */
 	class CPFM_Deactivation_Feedback {
 
 		/**
@@ -57,12 +60,12 @@ if ( ! class_exists( 'CPFM_Deactivation_Feedback' ) ) {
 			$config = wp_parse_args(
 				(array) $config,
 				array(
-					'id'          => '',
-					'slug'        => '',
-					'plugin_name' => '',
-					'version'     => '',
-					'api'         => '',
-					'site_key'    => '',
+					'id'                     => '',
+					'slug'                   => '',
+					'plugin_name'            => '',
+					'version'                => '',
+					'api'                    => '',
+					'site_key'               => '',
 
 					// Per-host option names. A SHARED module must never hardcode
 					// one plugin's keys — vendored into a sibling they would read
@@ -70,7 +73,6 @@ if ( ! class_exists( 'CPFM_Deactivation_Feedback' ) ) {
 					'install_date_option'    => '',
 					'initial_version_option' => '',
 					'onboarding_data'        => '',
-
 
 					/*
 					 * Host-supplied, ALREADY TRANSLATED copy. The framework never
@@ -114,6 +116,8 @@ if ( ! class_exists( 'CPFM_Deactivation_Feedback' ) ) {
 
 		/**
 		 * The default reason set (shared across plugins, translatable).
+		 *
+		 * @param array $cfg The configuration of the host plugin.
 		 *
 		 * @return array<string,array{title:string,placeholder:string}>
 		 */
@@ -382,7 +386,7 @@ if ( ! class_exists( 'CPFM_Deactivation_Feedback' ) ) {
 			$extra_details = isset( $env['extra_details'] ) && is_array( $env['extra_details'] ) ? $env['extra_details'] : array();
 
 			if ( ! empty( $cfg['onboarding_data'] ) ) {
-				$onboarding = get_option( (string) $cfg['onboarding_data'], array() );
+				$onboarding                       = get_option( (string) $cfg['onboarding_data'], array() );
 				$extra_details['onboarding_data'] = ( is_array( $onboarding ) && $onboarding ) ? $onboarding : array();
 			} else {
 				$extra_details['onboarding_data'] = array();
@@ -427,7 +431,7 @@ if ( ! class_exists( 'CPFM_Deactivation_Feedback' ) ) {
 			// A transport error is logged, never surfaced: the user's deactivation
 			// must not be blocked or shown an error because OUR endpoint had a bad
 			// day (the response was already sent by close_connection()).
-			if ( is_wp_error( $response )) {
+			if ( is_wp_error( $response ) ) {
 
 				return;
 			}
@@ -447,7 +451,7 @@ if ( ! class_exists( 'CPFM_Deactivation_Feedback' ) ) {
 		 * @return void
 		 */
 		private static function cpfm_close_connection() {
-			
+
 			$payload = wp_json_encode( array( 'success' => true ) );
 
 			if ( ! headers_sent() ) {
@@ -484,7 +488,5 @@ if ( ! class_exists( 'CPFM_Deactivation_Feedback' ) ) {
 			}
 			return '1.0.0';
 		}
-
-		
 	}
 }

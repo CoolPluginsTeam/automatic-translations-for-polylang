@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:disable Squiz.Commenting.BlockComment.NoEmptyLineBefore,Squiz.Commenting.BlockComment.CloserSameLine,PSR2.Methods.MethodDeclaration.Underscore -- Shared feedback library: kept as it is so it stays in sync with the other plugins that ship it.
 /**
  * CPFM Review - shared review-ask framework for Cool Plugins products.
  *
@@ -151,7 +151,7 @@ if ( ! class_exists( 'CPFM_Review' ) ) {
 			$config['notice'] = array_merge(
 				array(
 					'enabled'        => false,
-					'template'       => 'two_step', // two_step | direct
+					'template'       => 'two_step', // two_step | direct.
 					'screens'        => array(),
 					// Screens where the `inline` class is added to opt out of
 					// core's notice relocation. Only custom full-bleed pages need
@@ -403,7 +403,8 @@ if ( ! class_exists( 'CPFM_Review' ) ) {
 			return '';
 		}
 
-		/* ------------------------------------------------------------------
+		/*
+		------------------------------------------------------------------
 		 * State
 		 * --------------------------------------------------------------- */
 
@@ -495,17 +496,17 @@ if ( ! class_exists( 'CPFM_Review' ) ) {
 			);
 
 			// 1. Did this user ALREADY ANSWER under an old key?
-			//    Only a recorded dismissal/review counts. A missing key, or a key
-			//    holding "no"/""/0, means "never answered" -> still eligible.
-			//    Matching is strict against the declared accept-list, never
-			//    truthiness: `tecc-ratingDiv` is written 'no' when re-armed, so
-			//    matching on existence alone would silence the entire install base.
+			// Only a recorded dismissal/review counts. A missing key, or a key
+			// holding "no"/""/0, means "never answered" -> still eligible.
+			// Matching is strict against the declared accept-list, never
+			// truthiness: `tecc-ratingDiv` is written 'no' when re-armed, so
+			// matching on existence alone would silence the entire install base.
 			if ( self::cpfm_legacy_says_answered( $legacy ) ) {
 				$state['status'] = 'done';
 			}
 
 			// 2. Inherit the real install clock, so a 3-year-old install is
-			//    immediately past any install_age trigger rather than restarting.
+			// immediately past any install_age trigger rather than restarting.
 			$state['since'] = self::cpfm_legacy_install_time( $legacy );
 			if ( ! $state['since'] ) {
 				$state['since'] = time();
@@ -660,7 +661,8 @@ if ( ! class_exists( 'CPFM_Review' ) ) {
 			return 0;
 		}
 
-		/* ------------------------------------------------------------------
+		/*
+		------------------------------------------------------------------
 		 * Eligibility
 		 * --------------------------------------------------------------- */
 
@@ -830,7 +832,8 @@ if ( ! class_exists( 'CPFM_Review' ) ) {
 			self::cpfm_save_state( $id, $state );
 		}
 
-		/* ------------------------------------------------------------------
+		/*
+		------------------------------------------------------------------
 		 * Answers
 		 * --------------------------------------------------------------- */
 
@@ -931,8 +934,8 @@ if ( ! class_exists( 'CPFM_Review' ) ) {
 			$state['asked'] = (int) $state['asked'] + 1;
 			self::cpfm_save_state( $id, $state );
 
-			$quiet = get_option( self::QUIET_OPTION );
-			$quiet = is_array( $quiet ) ? $quiet : array();
+			$quiet         = get_option( self::QUIET_OPTION );
+			$quiet         = is_array( $quiet ) ? $quiet : array();
 			$quiet['id']   = $id;
 			$quiet['time'] = time();
 
@@ -989,7 +992,8 @@ if ( ! class_exists( 'CPFM_Review' ) ) {
 			return ( time() - (int) $quiet['time'] ) < ( $days * DAY_IN_SECONDS );
 		}
 
-		/* ------------------------------------------------------------------
+		/*
+		------------------------------------------------------------------
 		 * Housekeeping
 		 * --------------------------------------------------------------- */
 

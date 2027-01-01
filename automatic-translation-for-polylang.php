@@ -1,46 +1,51 @@
-<?php
-/*
-Plugin Name: AutoPoly - AI Translation For Polylang
-Plugin URI: https://coolplugins.net/
-Version: 1.6.7
-Author: Cool Plugins
-Author URI: https://coolplugins.net/?utm_source=atfp_plugin&utm_medium=inside&utm_campaign=author_page&utm_content=plugins_list
-Description: AutoPoly - AI Translation For Polylang simplifies your translation process by automatically translating all pages/posts content from one language to another.
-License: GPLv2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
-Domain Path: /languages
-Text Domain: automatic-translations-for-polylang
-*/
+<?php // phpcs:disable WordPress.Files.FileName.InvalidClassFileName -- The main plugin file keeps its name.
+/**
+ * Plugin Name: AutoPoly - AI Translation For Polylang
+ * Plugin URI: https://coolplugins.net/
+ * Version: 1.6.7
+ * Author: Cool Plugins
+ * Author URI: https://coolplugins.net/?utm_source=atfp_plugin&utm_medium=inside&utm_campaign=author_page&utm_content=plugins_list
+ * Description: AutoPoly - AI Translation For Polylang simplifies your translation process by automatically translating all pages/posts content from one language to another.
+ * License: GPLv2 or later
+ * License URI: http://www.gnu.org/licenses/gpl-2.0.html
+ * Domain Path: /languages
+ * Text Domain: automatic-translations-for-polylang
+ *
+ * @package ATFP
+ */
 
-if (! defined('ABSPATH')) {
+if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-if (! defined('ATFP_V')) {
+if ( ! defined( 'ATFP_V' ) ) {
 	define( 'ATFP_V', '1.6.7' );
 }
-if (! defined('ATFP_DIR_PATH')) {
-	define('ATFP_DIR_PATH', plugin_dir_path(__FILE__));
+if ( ! defined( 'ATFP_DIR_PATH' ) ) {
+	define( 'ATFP_DIR_PATH', plugin_dir_path( __FILE__ ) );
 }
-if (! defined('ATFP_URL')) {
-	define('ATFP_URL', plugin_dir_url(__FILE__));
-}
-
-if (! defined('ATFP_FILE')) {
-	define('ATFP_FILE', __FILE__);
+if ( ! defined( 'ATFP_URL' ) ) {
+	define( 'ATFP_URL', plugin_dir_url( __FILE__ ) );
 }
 
-if (! defined('ATFP_PLUGIN_NAME')) {
-	define('ATFP_PLUGIN_NAME', 'AutoPoly - AI Translation For Polylang');
+if ( ! defined( 'ATFP_FILE' ) ) {
+	define( 'ATFP_FILE', __FILE__ );
 }
 
-if (! defined('ATFP_FEEDBACK_API')) {
-	define('ATFP_FEEDBACK_API', "https://feedback.coolplugins.net/");
+if ( ! defined( 'ATFP_PLUGIN_NAME' ) ) {
+	define( 'ATFP_PLUGIN_NAME', 'AutoPoly - AI Translation For Polylang' );
 }
 
-if (! class_exists('AutoPoly')) {
+if ( ! defined( 'ATFP_FEEDBACK_API' ) ) {
+	define( 'ATFP_FEEDBACK_API', 'https://feedback.coolplugins.net/' );
+}
+
+if ( ! class_exists( 'AutoPoly' ) ) {
 	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- AutoPoly is our plugin name.
-	final class AutoPoly
-	{
+	/**
+	 * AutoPoly.
+	 */
+	final class AutoPoly {
+
 
 		/**
 		 * Plugin instance.
@@ -56,9 +61,8 @@ if (! class_exists('AutoPoly')) {
 		 * @return AutoPoly
 		 * @static
 		 */
-		public static function get_instance()
-		{
-			if (! isset(self::$instance)) {
+		public static function get_instance() {
+			if ( ! isset( self::$instance ) ) {
 				self::$instance = new self();
 			}
 
@@ -67,49 +71,53 @@ if (! class_exists('AutoPoly')) {
 		/**
 		 * Constructor
 		 */
-		private function __construct()
-		{
+		private function __construct() {
 			$this->atfp_load_files();
 			add_action( 'plugins_loaded', array( __CLASS__, 'atfp_load_background' ), 0 );
-			register_activation_hook(ATFP_FILE, array($this, 'atfp_activate'));
-			register_deactivation_hook(ATFP_FILE, array($this, 'atfp_deactivate'));
-			add_action('admin_menu', array($this, 'atfp_add_submenu_page'), 11);
-			add_action('admin_enqueue_scripts', array($this, 'atfp_set_dashboard_style'));
-			add_action('admin_init', array($this, 'atfp_admin_init'));
-			add_action('admin_init', array($this, 'atfp_language_switcher_admin_notice'));
-			add_action('admin_notices', array($this, 'atfp_admin_notice'));
-			add_action('init', array($this, 'atfp_translation_string_migration'));
-			add_action('activated_plugin', array($this, 'atfp_plugin_redirection'));
+			register_activation_hook( ATFP_FILE, array( $this, 'atfp_activate' ) );
+			register_deactivation_hook( ATFP_FILE, array( $this, 'atfp_deactivate' ) );
+			add_action( 'admin_menu', array( $this, 'atfp_add_submenu_page' ), 11 );
+			add_action( 'admin_enqueue_scripts', array( $this, 'atfp_set_dashboard_style' ) );
+			add_action( 'admin_init', array( $this, 'atfp_admin_init' ) );
+			add_action( 'admin_init', array( $this, 'atfp_language_switcher_admin_notice' ) );
+			add_action( 'admin_notices', array( $this, 'atfp_admin_notice' ) );
+			add_action( 'init', array( $this, 'atfp_translation_string_migration' ) );
+			add_action( 'activated_plugin', array( $this, 'atfp_plugin_redirection' ) );
 
 			// Initialize the shared "Toolkit for Polylang" hub.
 			$this->init_toolkit_hub();
-			add_filter('plugin_action_links_' . plugin_basename(__FILE__), array($this, 'atfp_plugin_action_links'));
-			add_filter('plugin_row_meta', array($this, 'atfp_plugin_row_links'), 10, 2);
-			add_action('init', array($this, 'register_cpfm_notices'), 999);
+			add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), array( $this, 'atfp_plugin_action_links' ) );
+			add_filter( 'plugin_row_meta', array( $this, 'atfp_plugin_row_links' ), 10, 2 );
+			add_action( 'init', array( $this, 'register_cpfm_notices' ), 999 );
 
 			// Boot the CPFM usage cron (unconditional so wp-cron.php can run it).
 			$this->init_cpfm_cron();
 
 			// nonce verification is not required here because we are not using the nonce here.
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$page = isset($_GET['page']) ? sanitize_text_field(wp_unslash($_GET['page'])) : '';
+			$page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
 
-			// Add the action to hide unrelated notices
-			if ('polylang-atfp-dashboard' === $page) {
-				add_action('admin_print_scripts', array($this, 'atfp_hide_unrelated_notices'));
+			// Add the action to hide unrelated notices.
+			if ( 'polylang-atfp-dashboard' === $page ) {
+				add_action( 'admin_print_scripts', array( $this, 'atfp_hide_unrelated_notices' ) );
 			}
-
 		}
 
-		public function atfp_plugin_action_links($links)
-		{
+		/**
+		 * Plugin action links.
+		 *
+		 * @param mixed $links Links.
+		 *
+		 * @return mixed
+		 */
+		public function atfp_plugin_action_links( $links ) {
 			$atfp_utm_parameters = 'utm_source=atfp_plugin';
 
-			if (class_exists('ATFP_Helper')) {
+			if ( class_exists( 'ATFP_Helper' ) ) {
 				$atfp_utm_parameters = ATFP_Helper::utm_source_text();
 			}
 
-			// Check Polylang plugin is installed and active
+			// Check Polylang plugin is installed and active.
 			global $polylang;
 
 			/*
@@ -117,90 +125,110 @@ if (! class_exists('AutoPoly')) {
 			 * exists. The dashboard is registered as a submenu of Polylang's own
 			 * menu, so without Polylang there is no page for this link to reach.
 			 */
-			if (! defined('ATFPP_V') && isset($polylang)) {
+			if ( ! defined( 'ATFPP_V' ) && isset( $polylang ) ) {
 				array_unshift(
 					$links,
-					'<a href="' . esc_url(admin_url('admin.php?page=polylang-atfp-dashboard&tab=dashboard')) . '">' . __('Settings', 'automatic-translations-for-polylang') . '</a>'
+					'<a href="' . esc_url( admin_url( 'admin.php?page=polylang-atfp-dashboard&tab=dashboard' ) ) . '">' . __( 'Settings', 'automatic-translations-for-polylang' ) . '</a>'
 				);
 			}
 
-			$links[] = '<a href="' . esc_url('https://coolplugins.net/product/autopoly-ai-translation-for-polylang/?' . sanitize_text_field($atfp_utm_parameters) . '&utm_medium=inside&utm_campaign=get_pro&utm_content=plugins_list') . '" target="_blank" style="font-weight:bold; color:#852636;">' . __('Get Pro', 'automatic-translations-for-polylang') . '</a>';
+			$links[] = '<a href="' . esc_url( 'https://coolplugins.net/product/autopoly-ai-translation-for-polylang/?' . sanitize_text_field( $atfp_utm_parameters ) . '&utm_medium=inside&utm_campaign=get_pro&utm_content=plugins_list' ) . '" target="_blank" style="font-weight:bold; color:#852636;">' . __( 'Get Pro', 'automatic-translations-for-polylang' ) . '</a>';
 			return $links;
 		}
 
-		function atfp_plugin_row_links($plugin_meta, $plugin_file)
-		{
-			if ($plugin_file === plugin_basename(__FILE__)) {
+		/**
+		 * Plugin row links.
+		 *
+		 * @param mixed $plugin_meta Plugin meta.
+		 * @param mixed $plugin_file Plugin file.
+		 *
+		 * @return mixed
+		 */
+		public function atfp_plugin_row_links( $plugin_meta, $plugin_file ) {
+			if ( plugin_basename( __FILE__ ) === $plugin_file ) {
 				$atfp_utm_parameters = 'utm_source=atfp_plugin';
 
-				if (class_exists('ATFP_Helper')) {
+				if ( class_exists( 'ATFP_Helper' ) ) {
 					$atfp_utm_parameters = ATFP_Helper::utm_source_text();
 				}
 
-				$plugin_meta[] = '<a href="' . esc_url('https://docs.coolplugins.net/doc/ai-translation-polylang-bulk-translation/?' . sanitize_text_field($atfp_utm_parameters) . '&utm_medium=inside&utm_campaign=docs&utm_content=plugins_list') . '" target="_blank" style="font-weight:bold;">' . __('Bulk Translation (Pro)', 'automatic-translations-for-polylang') . '</a>';
+				$plugin_meta[] = '<a href="' . esc_url( 'https://docs.coolplugins.net/doc/ai-translation-polylang-bulk-translation/?' . sanitize_text_field( $atfp_utm_parameters ) . '&utm_medium=inside&utm_campaign=docs&utm_content=plugins_list' ) . '" target="_blank" style="font-weight:bold;">' . __( 'Bulk Translation (Pro)', 'automatic-translations-for-polylang' ) . '</a>';
 			}
 			return $plugin_meta;
 		}
 
-		public function atfp_plugin_redirection($plugin)
-		{
+		/**
+		 * Plugin redirection.
+		 *
+		 * @param mixed $plugin Plugin.
+		 *
+		 * @return bool
+		 */
+		public function atfp_plugin_redirection( $plugin ) {
 			// AJAX activation (Toolkit hub Install/Activate) must return JSON; the caller navigates.
-			if (wp_doing_ajax()) {
+			if ( wp_doing_ajax() ) {
 				return false;
 			}
 
-			if (! is_plugin_active('polylang/polylang.php') && ! is_plugin_active('polylang-pro/polylang.php')) {
+			if ( ! is_plugin_active( 'polylang/polylang.php' ) && ! is_plugin_active( 'polylang-pro/polylang.php' ) ) {
 				return false;
 			}
 
-			if (defined('ATFPP_V')) {
+			if ( defined( 'ATFPP_V' ) ) {
 				return false;
 			}
 
-			if ($plugin == plugin_basename(__FILE__)) {
+			if ( plugin_basename( __FILE__ ) === $plugin ) {
 				wp_safe_redirect(
-					admin_url('admin.php?page=polylang-atfp-dashboard&tab=dashboard')
+					admin_url( 'admin.php?page=polylang-atfp-dashboard&tab=dashboard' )
 				);
 				exit;
 			}
 		}
 
-		public static function atfp_translation_string_migration()
-		{
-			$previous_version = get_option('atfp-v', false);
-			$migration_status = get_option('atfp_translation_string_migration', false);
+		/**
+		 * Translation string migration.
+		 *
+		 * @return void
+		 */
+		public static function atfp_translation_string_migration() {
+			$previous_version = get_option( 'atfp-v', false );
+			$migration_status = get_option( 'atfp_translation_string_migration', false );
 
-			if ($previous_version && version_compare($previous_version, '1.4.0', '<') && !$migration_status) {
+			if ( $previous_version && version_compare( $previous_version, '1.4.0', '<' ) && ! $migration_status ) {
 				ATFP_Helper::translation_data_migration();
 			}
 		}
 
 		/**
 		 * Enqueue editor CSS for the supported blocks page.
+		 *
+		 * @param string $hook The hook suffix of the current admin page.
+		 *
+		 * @return void
 		 */
-		public function atfp_set_dashboard_style($hook)
-		{
-			// nonce verification is not required here
+		public function atfp_set_dashboard_style( $hook ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Signature of the admin_enqueue_scripts callback.
+			// nonce verification is not required here.
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$page = isset($_GET['page']) ? sanitize_text_field(wp_unslash($_GET['page'])) : '';
+			$page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$active_tab = isset($_GET['tab']) ? sanitize_text_field(wp_unslash($_GET['tab'])) : '';
+			$active_tab     = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : '';
 			$utm_parameters = 'utm_source=atfp_plugin';
-			if (class_exists('ATFP_Helper')) {
+			if ( class_exists( 'ATFP_Helper' ) ) {
 				$utm_parameters = ATFP_Helper::utm_source_text();
 			}
-			$buy_pro_url = esc_url('https://coolplugins.net/product/autopoly-ai-translation-for-polylang/?' . sanitize_text_field($utm_parameters));
+			$buy_pro_url = esc_url( 'https://coolplugins.net/product/autopoly-ai-translation-for-polylang/?' . sanitize_text_field( $utm_parameters ) );
 
-			if ($page == 'polylang-atfp-dashboard') {
-				wp_enqueue_style('atfp-dashboard-style', ATFP_URL . 'admin/atfp-dashboard/css/admin-styles.min.css', null, ATFP_V, 'all');
-				wp_enqueue_script('atfp-dashboard-script', ATFP_URL . 'admin/atfp-dashboard/js/atfp-data-share-setting.min.js', array('jquery'), ATFP_V, true);
+			if ( 'polylang-atfp-dashboard' === $page ) {
+				wp_enqueue_style( 'atfp-dashboard-style', ATFP_URL . 'admin/atfp-dashboard/css/admin-styles.min.css', null, ATFP_V, 'all' );
+				wp_enqueue_script( 'atfp-dashboard-script', ATFP_URL . 'admin/atfp-dashboard/js/atfp-data-share-setting.min.js', array( 'jquery' ), ATFP_V, true );
 
-				if (empty($active_tab) || $active_tab === 'dashboard') {
+				if ( empty( $active_tab ) || 'dashboard' === $active_tab ) {
 					$dashboard_data = array(
-						'ajax_url' => esc_url(admin_url('admin-ajax.php')),
-						'nonce' => wp_create_nonce('atfp_update_enabled_providers'),
-						'buy_pro_url' => $buy_pro_url,
-						'dashboard_url' => esc_url(admin_url('admin.php?page=polylang-atfp-dashboard&tab=dashboard')),
+						'ajax_url'         => esc_url( admin_url( 'admin-ajax.php' ) ),
+						'nonce'            => wp_create_nonce( 'atfp_update_enabled_providers' ),
+						'buy_pro_url'      => $buy_pro_url,
+						'dashboard_url'    => esc_url( admin_url( 'admin.php?page=polylang-atfp-dashboard&tab=dashboard' ) ),
 						// The "Test Connection" popup of the Chrome AI and Edge AI setup: only strings that the script writes at runtime.
 						'test_translation' => array(
 							'maxLength' => 200,
@@ -216,7 +244,7 @@ if (! class_exists('AutoPoly')) {
 						),
 					);
 
-					wp_localize_script('atfp-dashboard-script', 'atfpSettingsScriptData', $dashboard_data);
+					wp_localize_script( 'atfp-dashboard-script', 'atfpSettingsScriptData', $dashboard_data );
 				}
 			}
 			// The Chrome AI and Edge AI setup is part of the provider list of the Dashboard tab.
@@ -266,18 +294,18 @@ if (! class_exists('AutoPoly')) {
 				);
 
 				$atfp_supported_langugages = ATFP_Helper::get_polylang_supported_languages();
-				$source_language = ATFP_Helper::get_polylang_default_language();
+				$source_language           = ATFP_Helper::get_polylang_default_language();
 
-				if (!empty($source_language) && !empty($atfp_supported_langugages)) {
+				if ( ! empty( $source_language ) && ! empty( $atfp_supported_langugages ) ) {
 					$atfp_langugages['all_languages'] = $atfp_supported_langugages;
 
 					$atfp_langugages['source_language'] = $source_language;
-					if (isset($atfp_supported_langugages[$source_language])) {
-						$atfp_langugages['source_language_label'] = $atfp_supported_langugages[$source_language]['name'];
+					if ( isset( $atfp_supported_langugages[ $source_language ] ) ) {
+						$atfp_langugages['source_language_label'] = $atfp_supported_langugages[ $source_language ]['name'];
 					}
 				}
 
-				wp_localize_script('cais-notice-script', 'caisNoticeData', $atfp_langugages);
+				wp_localize_script( 'cais-notice-script', 'caisNoticeData', $atfp_langugages );
 			}
 		}
 
@@ -307,60 +335,59 @@ if (! class_exists('AutoPoly')) {
 			);
 		}
 
-		/*
-		|------------------------------------------------------------------------
-		|  Hide unrelated notices
-		|------------------------------------------------------------------------
-		*/
-
-		public function atfp_hide_unrelated_notices()
-		{ // phpcs:ignore Generic.Metrics.CyclomaticComplexity.MaxExceeded, Generic.Metrics.NestingLevel.MaxExceeded
+		/**
+		 * Hide the notices of other plugins on the AutoPoly dashboard.
+		 *
+		 * @return void
+		 */
+		public function atfp_hide_unrelated_notices() {
+			// phpcs:ignore Generic.Metrics.CyclomaticComplexity.MaxExceeded, Generic.Metrics.NestingLevel.MaxExceeded
 			$cfkef_pages = false;
 
 			// nonce verification is not required here because we are not using the nonce here.
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$page = isset($_GET['page']) ? sanitize_text_field(wp_unslash($_GET['page'])) : '';
+			$page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
 
-			if ($page == 'polylang-atfp-dashboard') {
+			if ( 'polylang-atfp-dashboard' === $page ) {
 				$cfkef_pages = true;
 			}
 
-			if ($cfkef_pages) {
+			if ( $cfkef_pages ) {
 				global $wp_filter;
 				// Define rules to remove callbacks.
-				$rules = [
-					'user_admin_notices' => [], // remove all callbacks.
-					'admin_notices'      => [],
-					'all_admin_notices'  => [],
-					'admin_footer'       => [
+				$rules        = array(
+					'user_admin_notices' => array(), // remove all callbacks.
+					'admin_notices'      => array(),
+					'all_admin_notices'  => array(),
+					'admin_footer'       => array(
 						'render_delayed_admin_notices', // remove this particular callback.
-					],
-				];
-				$notice_types = array_keys($rules);
-				foreach ($notice_types as $notice_type) {
-					if (empty($wp_filter[$notice_type]->callbacks) || ! is_array($wp_filter[$notice_type]->callbacks)) {
+					),
+				);
+				$notice_types = array_keys( $rules );
+				foreach ( $notice_types as $notice_type ) {
+					if ( empty( $wp_filter[ $notice_type ]->callbacks ) || ! is_array( $wp_filter[ $notice_type ]->callbacks ) ) {
 						continue;
 					}
-					$remove_all_filters = empty($rules[$notice_type]);
-					foreach ($wp_filter[$notice_type]->callbacks as $priority => $hooks) {
-						foreach ($hooks as $name => $arr) {
-							if (is_object($arr['function']) && is_callable($arr['function'])) {
-								if ($remove_all_filters) {
-									unset($wp_filter[$notice_type]->callbacks[$priority][$name]);
+					$remove_all_filters = empty( $rules[ $notice_type ] );
+					foreach ( $wp_filter[ $notice_type ]->callbacks as $priority => $hooks ) {
+						foreach ( $hooks as $name => $arr ) {
+							if ( is_object( $arr['function'] ) && is_callable( $arr['function'] ) ) {
+								if ( $remove_all_filters ) {
+									unset( $wp_filter[ $notice_type ]->callbacks[ $priority ][ $name ] );
 								}
 								continue;
 							}
-							$class = ! empty($arr['function'][0]) && is_object($arr['function'][0]) ? strtolower(get_class($arr['function'][0])) : '';
+							$class = ! empty( $arr['function'][0] ) && is_object( $arr['function'][0] ) ? strtolower( get_class( $arr['function'][0] ) ) : '';
 							// Remove all callbacks except WPForms notices.
-							if ($remove_all_filters && strpos($class, 'wpforms') === false) {
-								unset($wp_filter[$notice_type]->callbacks[$priority][$name]);
+							if ( $remove_all_filters && strpos( $class, 'wpforms' ) === false ) {
+								unset( $wp_filter[ $notice_type ]->callbacks[ $priority ][ $name ] );
 								continue;
 							}
-							$cb = is_array($arr['function']) ? $arr['function'][1] : $arr['function'];
+							$cb = is_array( $arr['function'] ) ? $arr['function'][1] : $arr['function'];
 							// Remove a specific callback.
-							if (! $remove_all_filters) {
-								if (in_array($cb, $rules[$notice_type], true)) {
-									unset($wp_filter[$notice_type]->callbacks[$priority][$name]);
+							if ( ! $remove_all_filters ) {
+								if ( in_array( $cb, $rules[ $notice_type ], true ) ) {
+									unset( $wp_filter[ $notice_type ]->callbacks[ $priority ][ $name ] );
 								}
 								continue;
 							}
@@ -369,56 +396,63 @@ if (! class_exists('AutoPoly')) {
 				}
 			}
 
-			add_action('admin_notices', [$this, 'atfp_admin_notices'], PHP_INT_MAX);
+			add_action( 'admin_notices', array( $this, 'atfp_admin_notices' ), PHP_INT_MAX );
 		}
 
-		function atfp_admin_notices()
-		{
-			do_action('atfp_display_admin_notices');
+		/**
+		 * Admin notices.
+		 *
+		 * @return void
+		 */
+		public function atfp_admin_notices() {
+			do_action( 'atfp_display_admin_notices' );
 		}
 
 
 		/**
 		 * Add submenu page under the Polylang menu.
 		 */
-		public function atfp_add_submenu_page()
-		{
-			if (defined('ATFPP_V')) {
+		public function atfp_add_submenu_page() {
+			if ( defined( 'ATFPP_V' ) ) {
 				return;
 			}
 
 			add_submenu_page(
-				'mlang', // Parent slug
-				__('AutoPoly - AI Translation For Polylang', 'automatic-translations-for-polylang'), // Page title
-				__('AutoPoly', 'automatic-translations-for-polylang'), // Menu title
-				'manage_options', // Capability
-				'polylang-atfp-dashboard', // Menu slug
-				array($this, 'atfp_render_dashboard_page') // Callback function
+				'mlang', // Parent slug.
+				__( 'AutoPoly - AI Translation For Polylang', 'automatic-translations-for-polylang' ), // Page title.
+				__( 'AutoPoly', 'automatic-translations-for-polylang' ), // Menu title.
+				'manage_options', // Capability.
+				'polylang-atfp-dashboard', // Menu slug.
+				array( $this, 'atfp_render_dashboard_page' ) // Callback function.
 			);
 		}
 
-		public function atfp_render_dashboard_page()
-		{
+		/**
+		 * Render dashboard page.
+		 *
+		 * @return void
+		 */
+		public function atfp_render_dashboard_page() {
 			$file_prefix = 'admin/atfp-dashboard/views/';
 
-			$valid_tabs = [
-				'dashboard'       => __('Dashboard', 'automatic-translations-for-polylang'),
-				'settings'        => __('Settings', 'automatic-translations-for-polylang'),
-				'free-vs-pro'     => __('Free vs Pro', 'automatic-translations-for-polylang'),
-				'support-blocks'  => __('Supported Blocks', 'automatic-translations-for-polylang'),
-				'queue'           => __('Translation Queue', 'automatic-translations-for-polylang')
-			];
+			$valid_tabs = array(
+				'dashboard'      => __( 'Dashboard', 'automatic-translations-for-polylang' ),
+				'settings'       => __( 'Settings', 'automatic-translations-for-polylang' ),
+				'free-vs-pro'    => __( 'Free vs Pro', 'automatic-translations-for-polylang' ),
+				'support-blocks' => __( 'Supported Blocks', 'automatic-translations-for-polylang' ),
+				'queue'          => __( 'Translation Queue', 'automatic-translations-for-polylang' ),
+			);
 
-			// Get current tab with fallback
+			// Get current tab with fallback.
 
 			// nonce verification is not required here because we are not using the nonce here.
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$tab 			= isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : 'dashboard';
-			$current_tab 	= array_key_exists($tab, $valid_tabs) ? $tab : 'dashboard';
+			$tab         = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'dashboard';
+			$current_tab = array_key_exists( $tab, $valid_tabs ) ? $tab : 'dashboard';
 
 			$atfp_utm_parameters = 'utm_source=atfp_plugin';
 
-			if (class_exists('ATFP_Helper')) {
+			if ( class_exists( 'ATFP_Helper' ) ) {
 				$atfp_utm_parameters = ATFP_Helper::utm_source_text();
 			}
 
@@ -428,8 +462,8 @@ if (! class_exists('AutoPoly')) {
 			$atfp_support_url = 'https://wordpress.org/support/plugin/automatic-translations-for-polylang/';
 			$atfp_docs_url    = 'https://docs.coolplugins.net/plugin/ai-translation-for-polylang/?' . sanitize_text_field( $atfp_utm_parameters ) . '&utm_medium=inside&utm_campaign=docs&utm_content=dashboard_header';
 
-			// Start HTML output
-?>
+			// Start HTML output.
+			?>
 			<div class="atfp-dashboard-wrapper">
 				<div class="atfp-dashboard-header">
 					<?php
@@ -439,7 +473,7 @@ if (! class_exists('AutoPoly')) {
 					?>
 					<div class="atfp-dashboard-header-left">
 						<a href="<?php echo esc_url( $atfp_toolkit_hub_url ); ?>" class="atfp-dashboard-logo-link">
-							<img src="<?php echo esc_url(ATFP_URL . 'assets/images/toolkit-for-polylang-logo.svg'); ?>" alt="<?php esc_attr_e('Polylang Addon Logo', 'automatic-translations-for-polylang'); ?>">
+							<img src="<?php echo esc_url( ATFP_URL . 'assets/images/toolkit-for-polylang-logo.svg' ); ?>" alt="<?php esc_attr_e( 'Polylang Addon Logo', 'automatic-translations-for-polylang' ); ?>">
 							<h2 class="atfp-dashboard-logo-text"><?php esc_html_e( 'Toolkit for Polylang', 'automatic-translations-for-polylang' ); ?></h2>
 						</a>
 					</div>
@@ -457,11 +491,11 @@ if (! class_exists('AutoPoly')) {
 					</div>
 				</div>
 
-				<nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e('Dashboard navigation', 'automatic-translations-for-polylang'); ?>">
-					<?php foreach ($valid_tabs as $tab_key => $tab_title): ?>
-						<a href="?page=polylang-atfp-dashboard&tab=<?php echo esc_attr($tab_key); ?>"
-							class="nav-tab <?php echo esc_attr($tab === $tab_key ? 'nav-tab-active' : ''); ?>">
-							<?php echo esc_html($tab_title); ?>
+				<nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e( 'Dashboard navigation', 'automatic-translations-for-polylang' ); ?>">
+					<?php foreach ( $valid_tabs as $tab_key => $tab_title ) : ?>
+						<a href="?page=polylang-atfp-dashboard&tab=<?php echo esc_attr( $tab_key ); ?>"
+							class="nav-tab <?php echo esc_attr( $tab === $tab_key ? 'nav-tab-active' : '' ); ?>">
+							<?php echo esc_html( $tab_title ); ?>
 						</a>
 					<?php endforeach; ?>
 				</nav>
@@ -469,18 +503,22 @@ if (! class_exists('AutoPoly')) {
 				<div class="tab-content">
 					<?php
 					require_once ATFP_DIR_PATH . $file_prefix . $current_tab . '.php';
-					if (!in_array($current_tab, array('support-blocks', 'queue'), true)) {
+					if ( ! in_array( $current_tab, array( 'support-blocks', 'queue' ), true ) ) {
 						require_once ATFP_DIR_PATH . $file_prefix . 'sidebar.php';
 					}
 					?>
 				</div>
 			</div>
-		<?php
+			<?php
 		}
 
-		public function atfp_load_files()
-		{
-			if (!class_exists('Atfp_Dashboard')) {
+		/**
+		 * Load files.
+		 *
+		 * @return void
+		 */
+		public function atfp_load_files() {
+			if ( ! class_exists( 'Atfp_Dashboard' ) ) {
 				require_once ATFP_DIR_PATH . 'admin/cpt_dashboard/cpt_dashboard.php';
 				new Atfp_Dashboard();
 			}
@@ -520,18 +558,27 @@ if (! class_exists('AutoPoly')) {
 			ATFPP_BG_Loader::boot();
 		}
 
-		public function atfp_admin_notice()
-		{
-			// Check Polylang plugin is installed and active
+		/**
+		 * Admin notice.
+		 *
+		 * @return void
+		 */
+		public function atfp_admin_notice() {
+			// Check Polylang plugin is installed and active.
 			global $polylang;
 			$atfp_polylang = $polylang;
-			if (!isset($atfp_polylang) && is_admin()) {
+			if ( ! isset( $atfp_polylang ) && is_admin() ) {
 				$this->atfp_plugin_required_admin_notice();
 			}
 		}
 
-		public function atfp_language_switcher_admin_notice(){
-			if ( is_plugin_active('duplicate-content-addon-for-polylang/duplicate-content-addon-for-polylang.php')){
+		/**
+		 * Language switcher admin notice.
+		 *
+		 * @return void
+		 */
+		public function atfp_language_switcher_admin_notice() {
+			if ( is_plugin_active( 'duplicate-content-addon-for-polylang/duplicate-content-addon-for-polylang.php' ) ) {
 				return;
 			}
 			if ( get_option( 'dupcap-lsdp-notice' ) !== 'yes' || get_option( 'dupcap-lsdp-sidebar-notice' ) !== 'yes' ) {
@@ -539,21 +586,26 @@ if (! class_exists('AutoPoly')) {
 			}
 		}
 
-		public function atfp_admin_init(){
-			// Check Polylang plugin is installed and active
+		/**
+		 * Admin init.
+		 *
+		 * @return void
+		 */
+		public function atfp_admin_init() {
+			// Check Polylang plugin is installed and active.
 			global $polylang;
 			$atfp_polylang = $polylang;
 
-			if (isset($atfp_polylang) && is_admin()) {
+			if ( isset( $atfp_polylang ) && is_admin() ) {
 				require_once ATFP_DIR_PATH . '/helper/class-atfp-ajax-handler.php';
-				if (class_exists('ATFP_Ajax_Handler')) {
+				if ( class_exists( 'ATFP_Ajax_Handler' ) ) {
 					ATFP_Ajax_Handler::get_instance();
 				}
 
-				add_action('add_meta_boxes', array($this, 'atfp_shortcode_metabox'));
-				add_action('media_buttons', array($this, 'atfp_classic_editor_button'));
+				add_action( 'add_meta_boxes', array( $this, 'atfp_shortcode_metabox' ) );
+				add_action( 'media_buttons', array( $this, 'atfp_classic_editor_button' ) );
 
-				if (class_exists('ATFP_Bulk_Translation')) {
+				if ( class_exists( 'ATFP_Bulk_Translation' ) ) {
 					ATFP_Bulk_Translation::get_instance();
 				}
 
@@ -823,9 +875,9 @@ if (! class_exists('AutoPoly')) {
 					$atfp_opt_in = 'yes';
 				}
 				// Cron is scheduled only on plugin activation or explicit
-			// user opt-in (cpfm_after_opt_in_atfp hook).  Removed the
-			// every-page-load re-schedule that caused the cron to
-			// reappear immediately after manual deletion.
+				// user opt-in (cpfm_after_opt_in_atfp hook).  Removed the
+				// every-page-load re-schedule that caused the cron to
+				// reappear immediately after manual deletion.
 			}
 
 			// Supply the statistics and settings through the CPFM onboarding_data option (usage cron and deactivation feedback).
@@ -875,21 +927,20 @@ if (! class_exists('AutoPoly')) {
 		 *
 		 * @return void
 		 */
-		function atfp_plugin_required_admin_notice()
-		{
-			if (current_user_can('activate_plugins')) {
+		public function atfp_plugin_required_admin_notice() {
+			if ( current_user_can( 'activate_plugins' ) ) {
 				$url         = 'plugin-install.php?tab=plugin-information&plugin=polylang&TB_iframe=true';
 				$title       = 'Polylang';
-				$plugin_info = get_plugin_data(__FILE__, true, true);
+				$plugin_info = get_plugin_data( __FILE__, true, true );
 				echo '<div class="error"><p>' .
 					sprintf(
-						// translators: 1: Plugin Name, 2: Plugin URL
+						// translators: 1: Plugin Name, 2: Plugin URL.
 						esc_html__(
 							'In order to use %1$s plugin, please install and activate the latest version  of %2$s',
 							'automatic-translations-for-polylang'
 						),
-						wp_kses('<strong>' . esc_html($plugin_info['Name']) . '</strong>', 'strong'),
-						wp_kses('<a href="' . esc_url($url) . '" class="thickbox" title="' . esc_attr($title) . '">' . esc_html($title) . '</a>', 'a')
+						wp_kses( '<strong>' . esc_html( $plugin_info['Name'] ) . '</strong>', 'strong' ),
+						wp_kses( '<a href="' . esc_url( $url ) . '" class="thickbox" title="' . esc_attr( $title ) . '">' . esc_html( $title ) . '</a>', 'a' )
 					) . '.</p></div>';
 			}
 		}
@@ -899,9 +950,8 @@ if (! class_exists('AutoPoly')) {
 		 *
 		 * @return void
 		 */
-		function atfp_register_backend_assets()
-		{
-			if (class_exists('ATFP_Register_Backend_Assets')) {
+		public function atfp_register_backend_assets() {
+			if ( class_exists( 'ATFP_Register_Backend_Assets' ) ) {
 				ATFP_Register_Backend_Assets::get_instance();
 			}
 		}
@@ -911,9 +961,8 @@ if (! class_exists('AutoPoly')) {
 		 *
 		 * @return void
 		 */
-		function atfp_initialize_elementor_translation()
-		{
-			if (class_exists('ATFP_Elementor_Translate')) {
+		public function atfp_initialize_elementor_translation() {
+			if ( class_exists( 'ATFP_Elementor_Translate' ) ) {
 				ATFP_Elementor_Translate::get_instance();
 			}
 		}
@@ -921,176 +970,204 @@ if (! class_exists('AutoPoly')) {
 		/**
 		 * Register and display the automatic translation metabox.
 		 */
-		function atfp_shortcode_metabox()
-		{
+		public function atfp_shortcode_metabox() {
 			if (
-				isset($_GET['from_post'], $_GET['new_lang'], $_GET['_wpnonce']) &&
-				wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['_wpnonce'])), 'new-post-translation')
+				isset( $_GET['from_post'], $_GET['new_lang'], $_GET['_wpnonce'] ) &&
+				wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'new-post-translation' )
 			) {
-				$post_id = isset($_GET['from_post']) ? absint($_GET['from_post']) : 0;
+				$post_id = isset( $_GET['from_post'] ) ? absint( $_GET['from_post'] ) : 0;
 
-				if (0 === $post_id) {
+				if ( 0 === $post_id ) {
 					return;
 				}
 
 				$editor = '';
-				if ('builder' === get_post_meta($post_id, '_elementor_edit_mode', true)) {
+				if ( 'builder' === get_post_meta( $post_id, '_elementor_edit_mode', true ) ) {
 					$editor = 'Elementor';
 				}
-				if ('on' === get_post_meta($post_id, '_et_pb_use_builder', true)) {
+				if ( 'on' === get_post_meta( $post_id, '_et_pb_use_builder', true ) ) {
 					$editor = 'Divi';
 				}
 
-				if (!function_exists('get_current_screen')) {
+				if ( ! function_exists( 'get_current_screen' ) ) {
 					return;
 				}
 
 				$current_screen = get_current_screen();
-				if (method_exists($current_screen, 'is_block_editor') && $current_screen->is_block_editor() && ! in_array($editor, array('Elementor', 'Divi'), true)) {
-					if ('post-new.php' === $GLOBALS['pagenow'] && isset($_GET['from_post'], $_GET['new_lang'])) {
+				if ( method_exists( $current_screen, 'is_block_editor' ) && $current_screen->is_block_editor() && ! in_array( $editor, array( 'Elementor', 'Divi' ), true ) ) {
+					if ( 'post-new.php' === $GLOBALS['pagenow'] && isset( $_GET['from_post'], $_GET['new_lang'] ) ) {
 						global $post;
 
-						if (! ($post instanceof WP_Post)) {
+						if ( ! ( $post instanceof WP_Post ) ) {
 							return;
 						}
 
-						if (! function_exists('PLL') || ! PLL()->model->is_translated_post_type($post->post_type)) {
+						if ( ! function_exists( 'PLL' ) || ! PLL()->model->is_translated_post_type( $post->post_type ) ) {
 							return;
 						}
-						add_meta_box('atfp-meta-box', __('Automatic Translate', 'automatic-translations-for-polylang'), array($this, 'atfp_translate_button_new_post'), null, 'side', 'high');
+						add_meta_box( 'atfp-meta-box', __( 'Automatic Translate', 'automatic-translations-for-polylang' ), array( $this, 'atfp_translate_button_new_post' ), null, 'side', 'high' );
 					}
 				}
 			} else {
 				global $post;
 
-				if (!$post instanceof WP_Post || !isset($post->ID)) {
+				if ( ! $post instanceof WP_Post || ! isset( $post->ID ) ) {
 					return;
 				}
 
-				if (!class_exists('ATFPP_Re_Translation')) {
+				if ( ! class_exists( 'ATFPP_Re_Translation' ) ) {
 					return;
 				}
 
-				$old_untranslated_post = ATFPP_Re_Translation::is_old_untranslated_post($post->ID);
-				if ($old_untranslated_post) {
-					$source_language = pll_get_post_language($post->ID, 'name');
-					$target_language = pll_get_post_language($old_untranslated_post, 'name');
-					// $this->render_translate_button($source_language, $target_language, true);
+				$old_untranslated_post = ATFPP_Re_Translation::is_old_untranslated_post( $post->ID );
+				if ( $old_untranslated_post ) {
+					$source_language = pll_get_post_language( $post->ID, 'name' );
+					$target_language = pll_get_post_language( $old_untranslated_post, 'name' );
 
-					add_meta_box('atfp-meta-box', __('Automatic Translate', 'automatic-translations-for-polylang'),  function () use ($source_language, $target_language) {
-						$this->render_translate_button($source_language, $target_language, true);
-					}, null, 'side', 'high');
+					add_meta_box(
+						'atfp-meta-box',
+						__( 'Automatic Translate', 'automatic-translations-for-polylang' ),
+						function () use ( $source_language, $target_language ) {
+							$this->render_translate_button( $source_language, $target_language, true );
+						},
+						null,
+						'side',
+						'high'
+					);
 					return;
 				}
 
-				if (!ATFPP_Re_Translation::retranslation_status($post->ID)) {
+				if ( ! ATFPP_Re_Translation::retranslation_status( $post->ID ) ) {
 					return;
 				}
 
-				if (!function_exists('get_current_screen')) {
+				if ( ! function_exists( 'get_current_screen' ) ) {
 					return;
 				}
 
 				$editor = '';
-				if ('builder' === get_post_meta($post->ID, '_elementor_edit_mode', true)) {
+				if ( 'builder' === get_post_meta( $post->ID, '_elementor_edit_mode', true ) ) {
 					$editor = 'Elementor';
 				}
-				if ('on' === get_post_meta($post->ID, '_et_pb_use_builder', true)) {
+				if ( 'on' === get_post_meta( $post->ID, '_et_pb_use_builder', true ) ) {
 					$editor = 'Divi';
 				}
 
 				$current_screen = get_current_screen();
-				if (method_exists($current_screen, 'is_block_editor') && $current_screen->is_block_editor() && ! in_array($editor, array('Elementor', 'Divi'), true)) {
-					add_meta_box('atfp-meta-box', __('Automatic Translate', 'automatic-translations-for-polylang'), array($this, 'atfp_retranslation_text'), null, 'side', 'high');
+				if ( method_exists( $current_screen, 'is_block_editor' ) && $current_screen->is_block_editor() && ! in_array( $editor, array( 'Elementor', 'Divi' ), true ) ) {
+					add_meta_box( 'atfp-meta-box', __( 'Automatic Translate', 'automatic-translations-for-polylang' ), array( $this, 'atfp_retranslation_text' ), null, 'side', 'high' );
 				}
 			}
 		}
 
-		public function atfp_classic_editor_button()
-		{
+		/**
+		 * Classic editor button.
+		 *
+		 * @return void
+		 */
+		public function atfp_classic_editor_button() {
 			global $post;
 
-			if (!isset($post) || !isset($post->ID)) {
+			if ( ! isset( $post ) || ! isset( $post->ID ) ) {
 				return;
 			}
 
 			$current_screen = get_current_screen();
 
-			if (isset($current_screen) && isset($current_screen->id) && $current_screen->id === 'edit-page') {
+			if ( isset( $current_screen ) && isset( $current_screen->id ) && 'edit-page' === $current_screen->id ) {
 				return;
 			}
 
-			if (method_exists($current_screen, 'is_block_editor') && !$current_screen->is_block_editor()) {
+			if ( method_exists( $current_screen, 'is_block_editor' ) && ! $current_screen->is_block_editor() ) {
 				if (
-					isset($_GET['from_post'], $_GET['new_lang'], $_GET['_wpnonce']) &&
-					wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['_wpnonce'])), 'new-post-translation')
+					isset( $_GET['from_post'], $_GET['new_lang'], $_GET['_wpnonce'] ) &&
+					wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'new-post-translation' )
 				) {
-					$this->atfp_translate_button_new_post(false);
+					$this->atfp_translate_button_new_post( false );
 				} else {
-					$re_translation_status = ATFPP_Re_Translation::retranslation_status($post->ID);
+					$re_translation_status = ATFPP_Re_Translation::retranslation_status( $post->ID );
 
-					if ($re_translation_status) {
-						$this->atfp_retranslation_text(false);
+					if ( $re_translation_status ) {
+						$this->atfp_retranslation_text( false );
 					}
 				}
 			}
 		}
 
-		public function atfp_retranslation_text($desc = true)
-		{
-		?>
-			<a href="#" class="button button-primary" id="atfp-retranslate-button" value="<?php echo esc_attr__('Re-Translate', 'automatic-translations-for-polylang'); ?>" readonly><?php echo esc_html__('Re-Translate', 'automatic-translations-for-polylang'); ?></a>
-			<?php if ($desc) { ?>
+		/**
+		 * Retranslation text.
+		 *
+		 * @param bool $desc Desc.
+		 *
+		 * @return void
+		 */
+		public function atfp_retranslation_text( $desc = true ) {
+			?>
+			<a href="#" class="button button-primary" id="atfp-retranslate-button" value="<?php echo esc_attr__( 'Re-Translate', 'automatic-translations-for-polylang' ); ?>" readonly><?php echo esc_html__( 'Re-Translate', 'automatic-translations-for-polylang' ); ?></a>
+			<?php if ( $desc ) { ?>
 				<br><br>
-				<p style="margin-bottom: .5rem;"><?php echo esc_html__('Re-Translate the page content for updating changes.', 'automatic-translations-for-polylang'); ?></p>
-			<?php
+				<p style="margin-bottom: .5rem;"><?php echo esc_html__( 'Re-Translate the page content for updating changes.', 'automatic-translations-for-polylang' ); ?></p>
+				<?php
 			}
 		}
 
 		/**
 		 * Display the automatic translation metabox button.
+		 *
+		 * @param bool $desc Whether the description is shown.
+		 *
+		 * @return void
 		 */
-		public function atfp_translate_button_new_post($desc = true)
-		{
+		public function atfp_translate_button_new_post( $desc = true ) {
 			if (
-				isset($_GET['_wpnonce']) &&
-				wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['_wpnonce'])), 'new-post-translation')
+				isset( $_GET['_wpnonce'] ) &&
+				wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'new-post-translation' )
 			) {
 				$target_language = '';
-				$source_language = isset($_GET['from_post']) ? pll_get_post_language(absint($_GET['from_post']), 'name') : '';
-				if (function_exists('PLL')) {
-					$target_code = isset($_GET['new_lang']) ? sanitize_key($_GET['new_lang']) : '';
+				$source_language = isset( $_GET['from_post'] ) ? pll_get_post_language( absint( $_GET['from_post'] ), 'name' ) : '';
+				if ( function_exists( 'PLL' ) ) {
+					$target_code = isset( $_GET['new_lang'] ) ? sanitize_key( $_GET['new_lang'] ) : '';
 					$languages   = PLL()->model->get_languages_list();
-					foreach ($languages as $lang) {
-						if ($lang->slug === $target_code) {
+					foreach ( $languages as $lang ) {
+						if ( $lang->slug === $target_code ) {
 							$target_language = $lang->name;
 						}
 					}
 				}
-				$this->render_translate_button($source_language, $target_language, $desc);
+				$this->render_translate_button( $source_language, $target_language, $desc );
 			}
 		}
 
-		private function render_translate_button($source_language, $target_language, $desc = true)
-		{
+		/**
+		 * Render translate button.
+		 *
+		 * @param mixed $source_language Source language.
+		 * @param mixed $target_language Target language.
+		 * @param bool  $desc            Desc.
+		 *
+		 * @return void
+		 */
+		private function render_translate_button( $source_language, $target_language, $desc = true ) {
 			?>
-			<a href="#" class="button button-primary" id="atfp-translate-button"><?php echo esc_html__('Translate Page', 'automatic-translations-for-polylang'); ?></a>
-			<?php if ($desc) { ?>
+			<a href="#" class="button button-primary" id="atfp-translate-button"><?php echo esc_html__( 'Translate Page', 'automatic-translations-for-polylang' ); ?></a>
+			<?php if ( $desc ) { ?>
 				<br><br>
-				<p style="margin-bottom: .5rem;"><?php
-													// translators: 1: Source language, 2: Target language
-													echo esc_html(sprintf(__('Translate or duplicate content from %1$s to %2$s', 'automatic-translations-for-polylang'), $source_language, $target_language)); ?></p>
-<?php
+				<p style="margin-bottom: .5rem;">
+				<?php
+													// translators: 1: Source language, 2: Target language.
+													echo esc_html( sprintf( __( 'Translate or duplicate content from %1$s to %2$s', 'automatic-translations-for-polylang' ), $source_language, $target_language ) );
+				?>
+													</p>
+				<?php
 			}
 		}
 
-		/*
-		|----------------------------------------------------------------------------
-		| Run when activate plugin.
-		|----------------------------------------------------------------------------
-		*/
-		public static function atfp_activate()
-		{
+		/**
+		 * Run when the plugin is activated.
+		 *
+		 * @return void
+		 */
+		public static function atfp_activate() {
 			self::atfp_translation_string_migration();
 			// The activation runs after plugins_loaded, so the background layer is loaded here. With Pro loaded these are the classes of Pro.
 			self::atfp_load_background();
@@ -1102,8 +1179,8 @@ if (! class_exists('AutoPoly')) {
 				Atfp_Dashboard::maybe_migrate();
 			}
 
-			update_option('atfp-v', ATFP_V);
-			update_option('atfp-type', 'FREE');
+			update_option( 'atfp-v', ATFP_V );
+			update_option( 'atfp-type', 'FREE' );
 
 			// Write once — this value is hashed into the feedback site_id; overwriting
 			// on every activate creates duplicate Activated/Deactivated rows.
@@ -1111,21 +1188,21 @@ if (! class_exists('AutoPoly')) {
 				add_option( 'atfp-installDate', gmdate( 'Y-m-d h:i:s' ), '', false );
 			}
 
-			if (!get_option('atfp-install-date')) {
-				add_option('atfp-install-date', gmdate('Y-m-d h:i:s'));
+			if ( ! get_option( 'atfp-install-date' ) ) {
+				add_option( 'atfp-install-date', gmdate( 'Y-m-d h:i:s' ) );
 			}
 
 			if ( false === get_option( 'atfp-ratingDiv', false ) ) {
 				add_option( 'atfp-ratingDiv', 'no', '', false );
 			}
 
-			if (!get_option('atfp_initial_save_version')) {
-				add_option('atfp_initial_save_version', ATFP_V);
+			if ( ! get_option( 'atfp_initial_save_version' ) ) {
+				add_option( 'atfp_initial_save_version', ATFP_V );
 			}
 
-			$get_opt_in = get_option('atfp_feedback_opt_in');
+			$get_opt_in = get_option( 'atfp_feedback_opt_in' );
 
-			if ($get_opt_in === 'yes') {
+			if ( 'yes' === $get_opt_in ) {
 				$cron_file = ATFP_DIR_PATH . 'admin/cpfm-feedback/cron/class-cron.php';
 				if ( file_exists( $cron_file ) ) {
 					require_once $cron_file;
@@ -1138,14 +1215,13 @@ if (! class_exists('AutoPoly')) {
 			}
 		}
 
-		/*
-		|----------------------------------------------------------------------------
-		| Run when de-activate plugin.
-		|----------------------------------------------------------------------------
-		*/
-		public static function atfp_deactivate()
-		{
-			wp_clear_scheduled_hook('atfp_extra_data_update');
+		/**
+		 * Run when the plugin is deactivated.
+		 *
+		 * @return void
+		 */
+		public static function atfp_deactivate() {
+			wp_clear_scheduled_hook( 'atfp_extra_data_update' );
 
 			// With Pro loaded the scheduler is the one of Pro, and its events are not ours to remove.
 			if ( ! defined( 'ATFPP_V' ) && class_exists( 'ATFPP_Scheduler' ) ) {
@@ -1155,15 +1231,19 @@ if (! class_exists('AutoPoly')) {
 	}
 }
 
-// AutoPoly is our plugin name and it is used to call the plugin instance
+// AutoPoly is our plugin name and it is used to call the plugin instance.
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound
-function ATFP_AutoPoly()
-{
+/**
+ * Autopoly.
+ *
+ * @return mixed
+ */
+function ATFP_AutoPoly() { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid, Universal.Files.SeparateFunctionsFromOO.Mixed -- Public function name, kept for backward compatibility.
 	return AutoPoly::get_instance();
 }
 
-// AutoPoly is our plugin name and it is used to call the plugin instance
-// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+// AutoPoly is our plugin name and it is used to call the plugin instance.
+// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound, WordPress.NamingConventions.ValidVariableName.VariableNotSnakeCase
 $ATFP_AutoPoly = ATFP_AutoPoly();
 
 // Register Toolkit Hub as early as file load so a newer copy boots before

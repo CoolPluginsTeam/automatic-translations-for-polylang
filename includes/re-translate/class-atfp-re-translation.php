@@ -1,4 +1,9 @@
-<?php
+<?php // phpcs:disable WordPress.Files.FileName.InvalidClassFileName -- File name kept; the class is shared with AutoPoly Pro under a different prefix.
+/**
+ * Re-translation status helpers.
+ *
+ * @package ATFP
+ */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -23,20 +28,21 @@ if ( ! class_exists( 'ATFPP_Re_Translation' ) ) {
 		private static $current_post_id;
 
 		/**
-		 * Get the retranslation status
+		 * Get the retranslation status.
 		 *
-		 * @param int $post_id
+		 * @param int $post_id The post id.
+		 *
 		 * @return array|false
 		 */
 		public static function retranslation_status( $post_id ) {
 
-			if(isset($post_id) && $post_id > 0){
-				self::$current_post_id=$post_id;
+			if ( isset( $post_id ) && $post_id > 0 ) {
+				self::$current_post_id = $post_id;
 			}
 
-			$retranslation_post_ids=self::atfp_translated_post_ids_data();
+			$retranslation_post_ids = self::atfp_translated_post_ids_data();
 
-			if(!empty($retranslation_post_ids) && in_array($post_id, $retranslation_post_ids)){
+			if ( ! empty( $retranslation_post_ids ) && in_array( $post_id, $retranslation_post_ids ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Ids can be int or numeric string here; a strict match would change the result.
 				return true;
 			}
 
@@ -47,7 +53,7 @@ if ( ! class_exists( 'ATFPP_Re_Translation' ) ) {
 		 * Get the translation data
 		 *
 		 * @return array
-		*/
+		 */
 		private static function atfp_translated_post_ids_data() {
 			if ( ! isset( self::$current_post_id ) || false === self::$current_post_id ) {
 				return array();
@@ -66,7 +72,7 @@ if ( ! class_exists( 'ATFPP_Re_Translation' ) ) {
 			$data = get_transient( $cache_key );
 
 			if ( false !== $data ) {
-				// Re-prime object cache for this request
+				// Re-prime object cache for this request.
 				wp_cache_set( $cache_key, $data, $cache_group, DAY_IN_SECONDS );
 				return $data;
 			}
@@ -100,30 +106,31 @@ if ( ! class_exists( 'ATFPP_Re_Translation' ) ) {
 		}
 
 		/**
-		 * Check if the post is an old untranslated post
+		 * Check if the post is an old untranslated post.
 		 *
-		 * @param int $post_id
+		 * @param int $post_id The post id.
+		 *
 		 * @return bool
 		 */
-		public static function is_old_untranslated_post($post_id){
-			self::$current_post_id=$post_id;
-			$default_language = pll_default_language();
-			$post_language_slug = pll_get_post_language($post_id, 'slug');
+		public static function is_old_untranslated_post( $post_id ) {
+			self::$current_post_id = $post_id;
+			$default_language      = pll_default_language();
+			$post_language_slug    = pll_get_post_language( $post_id, 'slug' );
 
-			if($post_language_slug === $default_language){
+			if ( $post_language_slug === $default_language ) {
 				return false;
 			}
 
-			$translated_post_ids=self::atfp_translated_post_ids_data();
+			$translated_post_ids = self::atfp_translated_post_ids_data();
 
-			if(in_array($post_id, $translated_post_ids)){
+			if ( in_array( $post_id, $translated_post_ids ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- Ids can be int or numeric string here; a strict match would change the result.
 				return false;
 			}
 
-			$parent_post_language_slug=PLL()->model->post->get_translation($post_id, $default_language);
+			$parent_post_language_slug = PLL()->model->post->get_translation( $post_id, $default_language );
 
-			if($parent_post_language_slug){
-				return absint($parent_post_language_slug);
+			if ( $parent_post_language_slug ) {
+				return absint( $parent_post_language_slug );
 			}
 
 			return false;

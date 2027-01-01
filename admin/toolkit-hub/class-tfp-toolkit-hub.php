@@ -268,12 +268,12 @@ if ( ! class_exists( 'TFP_Toolkit_Hub' ) ) {
 			if ( ! function_exists( 'is_plugin_active' ) ) {
 				require_once ABSPATH . 'wp-admin/includes/plugin.php';
 			}
-			
+
 			$tool = self::tool_key_for_basename( $plugin_basename );
 			if ( '' !== $tool && self::tool_is_loaded( $tool ) ) {
 				return 'active';
 			}
-			
+
 			$candidates = self::basename_candidates( $plugin_basename );
 			foreach ( $candidates as $candidate ) {
 				if ( is_plugin_active( $candidate ) ) {
@@ -285,10 +285,10 @@ if ( ! class_exists( 'TFP_Toolkit_Hub' ) ) {
 					return 'inactive';
 				}
 			}
-			
+
 			return 'not_installed';
 		}
-		
+
 
 		/**
 		 * Which AutoPoly edition is present for the hub card badge.
@@ -347,7 +347,7 @@ if ( ! class_exists( 'TFP_Toolkit_Hub' ) ) {
 			}
 			return '';
 		}
-		
+
 		/**
 		 * Whether this request already loaded the sibling plugin's PHP.
 		 *
@@ -366,7 +366,7 @@ if ( ! class_exists( 'TFP_Toolkit_Hub' ) ) {
 					return false;
 			}
 		}
-		
+
 		/**
 		 * Candidate basenames for status / activate (constant + live file).
 		 *
@@ -375,7 +375,7 @@ if ( ! class_exists( 'TFP_Toolkit_Hub' ) ) {
 		 */
 		private static function basename_candidates( $plugin_basename ) {
 			$candidates = array();
-			
+
 			if ( self::PLUGIN_AUTOPOLY === $plugin_basename || self::PLUGIN_AUTOPOLY_PRO === $plugin_basename ) {
 				$candidates[] = self::PLUGIN_AUTOPOLY_PRO;
 				$candidates[] = self::PLUGIN_AUTOPOLY;
@@ -408,10 +408,10 @@ if ( ! class_exists( 'TFP_Toolkit_Hub' ) ) {
 			} else {
 				$candidates[] = $plugin_basename;
 			}
-			
+
 			return array_values( array_unique( array_filter( $candidates ) ) );
 		}
-		
+
 		/**
 		 * First basename on disk for activate links / AJAX.
 		 *
@@ -643,7 +643,7 @@ if ( ! class_exists( 'TFP_Toolkit_Hub' ) ) {
 			$plugin_file = $upgrader->plugin_info();
 			if ( ! $plugin_file ) {
 				// Fall back to known basenames for this slug.
-				$map = array(
+				$map         = array(
 					self::SLUG_AUTOPOLY  => self::PLUGIN_AUTOPOLY,
 					self::SLUG_INSPECTOR => self::PLUGIN_INSPECTOR,
 					self::SLUG_SWITCHER  => self::PLUGIN_SWITCHER,
@@ -653,7 +653,7 @@ if ( ! class_exists( 'TFP_Toolkit_Hub' ) ) {
 
 			$activated = false;
 			if ( $plugin_file && current_user_can( 'activate_plugins' ) ) {
-				$activate = activate_plugin( $plugin_file, '', false, false );
+				$activate  = activate_plugin( $plugin_file, '', false, false );
 				$activated = ! is_wp_error( $activate );
 			}
 
@@ -668,6 +668,13 @@ if ( ! class_exists( 'TFP_Toolkit_Hub' ) ) {
 			);
 		}
 
+		/**
+		 * Redirect to tool dashboard.
+		 *
+		 * @param mixed $plugin Plugin.
+		 *
+		 * @return void
+		 */
 		public function redirect_to_tool_dashboard( $plugin ) {
 			// AJAX activate (hub Install/Activate) returns JSON — JS handles redirect.
 			if ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) {
@@ -810,7 +817,7 @@ if ( ! class_exists( 'TFP_Toolkit_Hub' ) ) {
 			$block = array_merge( array( $toolkit_item ), $ordered_tools );
 			array_splice( $rest, $insert_at, 0, $block );
 
-			$submenu['mlang'] = array_values( $rest );
+			$submenu['mlang'] = array_values( $rest ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Reorders the Polylang submenu on purpose.
 		}
 
 		/**
@@ -949,10 +956,10 @@ if ( ! class_exists( 'TFP_Toolkit_Hub' ) ) {
 		 */
 		public static function header_migrate_config( $page ) {
 			$page_tool = array(
-				'polylang-atfp-dashboard'      => 'autopoly',
-				'polylang-atfpp-dashboard'     => 'autopoly',
+				'polylang-atfp-dashboard'        => 'autopoly',
+				'polylang-atfpp-dashboard'       => 'autopoly',
 				'translation-inspector-polylang' => 'inspector',
-				'lsdp-get-started'             => 'switcher',
+				'lsdp-get-started'               => 'switcher',
 			);
 
 			if ( ! isset( $page_tool[ $page ] ) ) {
@@ -983,12 +990,12 @@ if ( ! class_exists( 'TFP_Toolkit_Hub' ) ) {
 					);
 				}
 				$items[] = array(
-					'key'     => $key,
-					'label'   => $tool['label'],
-					'href'    => $href,
-					'here'    => ( $key === $active_tool ),
-					'active'  => $is_active,
-					'icon'    => isset( $nav_icons[ $key ] ) ? $nav_icons[ $key ] : '',
+					'key'    => $key,
+					'label'  => $tool['label'],
+					'href'   => $href,
+					'here'   => ( $key === $active_tool ),
+					'active' => $is_active,
+					'icon'   => isset( $nav_icons[ $key ] ) ? $nav_icons[ $key ] : '',
 				);
 			}
 
@@ -1045,7 +1052,7 @@ if ( ! class_exists( 'TFP_Toolkit_Hub' ) ) {
 				return;
 			}
 
-			$domain = self::$loader['text_domain'];
+			$domain  = self::$loader['text_domain'];
 			$payload = array(
 				'cfg'  => $cfg,
 				'i18n' => array(
@@ -1150,7 +1157,7 @@ JS;
 		 * @return string
 		 */
 		public static function redirect_url_for_slug( $slug ) {
-			$map = array(
+			$map  = array(
 				self::SLUG_AUTOPOLY  => 'autopoly',
 				self::SLUG_INSPECTOR => 'inspector',
 				self::SLUG_SWITCHER  => 'switcher',
@@ -1159,6 +1166,13 @@ JS;
 			return $tool ? self::tool_url( $tool ) : admin_url( 'admin.php?page=' . self::PAGE );
 		}
 
+		/**
+		 * Tool url.
+		 *
+		 * @param mixed $tool Tool.
+		 *
+		 * @return mixed
+		 */
 		public static function tool_url( $tool ) {
 			switch ( $tool ) {
 				case 'autopoly':
@@ -1336,8 +1350,8 @@ JS;
 		 * — it does not depend on AutoPoly's admin-styles.css being loaded.
 		 */
 		public static function render_header() {
-			$domain = self::$loader['text_domain'];
-			$hub_url = admin_url( 'admin.php?page=' . self::PAGE );
+			$domain   = self::$loader['text_domain'];
+			$hub_url  = admin_url( 'admin.php?page=' . self::PAGE );
 			$logo_url = plugins_url( 'images/toolkit-for-polylang-logo.svg', __FILE__ );
 			?>
 			<div class="atfp-dashboard-header">

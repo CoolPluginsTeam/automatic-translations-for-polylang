@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:disable Squiz.Commenting.BlockComment.NoEmptyLineBefore,PSR2.Methods.MethodDeclaration.Underscore -- Shared feedback library: kept as it is so it stays in sync with the other plugins that ship it.
 /**
  * CPFM Review - the embeddable inline surface.
  *
@@ -39,9 +39,7 @@ if ( ! class_exists( 'CPFM_Review_Inline' ) ) {
 		 */
 		public static function cpfm_init() {
 
-			
 			add_shortcode( 'cpfm_review', array( __CLASS__, 'cpfm_shortcode' ) );
-			
 		}
 
 		/**
@@ -51,7 +49,7 @@ if ( ! class_exists( 'CPFM_Review_Inline' ) ) {
 		 * @return string
 		 */
 		public static function cpfm_shortcode( $atts ) {
-			
+
 			$atts = shortcode_atts(
 				array(
 					'id'    => '',
@@ -62,10 +60,13 @@ if ( ! class_exists( 'CPFM_Review_Inline' ) ) {
 				'cpfm_review'
 			);
 
-			return self::cpfm_get( $atts['id'], array(
-				'style' => $atts['style'],
-				'hours' => (int) $atts['hours'],
-			) );
+			return self::cpfm_get(
+				$atts['id'],
+				array(
+					'style' => $atts['style'],
+					'hours' => (int) $atts['hours'],
+				)
+			);
 		}
 
 		/**
@@ -191,7 +192,6 @@ if ( ! class_exists( 'CPFM_Review_Inline' ) ) {
 
 			$html .= '</p></div>';
 
-			
 			CPFM_Review_Assets::cpfm_enqueue( 'cpfm-review-inline', 'cpfm-review-inline.css' );
 
 			return $html;

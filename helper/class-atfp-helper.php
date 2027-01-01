@@ -1,5 +1,4 @@
 <?php
-
 /**
  * ATFP Ajax Handler
  *
@@ -9,16 +8,19 @@
 /**
  * Do not access the page directly
  */
-if (! defined('ABSPATH')) {
+if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
  * ATFP Helper
  */
-if (! class_exists('ATFP_Helper')) {
-	class ATFP_Helper
-	{
+if ( ! class_exists( 'ATFP_Helper' ) ) {
+	/**
+	 * ATFP Helper.
+	 */
+	class ATFP_Helper {
+
 		/**
 		 * Member Variable
 		 *
@@ -40,18 +42,21 @@ if (! class_exists('ATFP_Helper')) {
 		/**
 		 * Gets an instance of our plugin.
 		 *
-		 * @param object $settings_obj timeline settings.
+		 * @return ATFP_Helper
 		 */
-		public static function get_instance()
-		{
-			if (null === self::$instance) {
+		public static function get_instance() {
+			if ( null === self::$instance ) {
 				self::$instance = new self();
 			}
 			return self::$instance;
 		}
 
-		public static function get_custom_block_post_id()
-		{
+		/**
+		 * Get custom block post id.
+		 *
+		 * @return mixed
+		 */
+		public static function get_custom_block_post_id() {
 			$first_post_id = null;
 
 			$query = new WP_Query(
@@ -65,8 +70,8 @@ if (! class_exists('ATFP_Helper')) {
 
 			$existing_post = $query->posts ? $query->posts[0] : null;
 
-			if (! $existing_post) {
-				$post_title    = esc_html__('Add More Gutenberg Blocks', 'automatic-translations-for-polylang');
+			if ( ! $existing_post ) {
+				$post_title    = esc_html__( 'Add More Gutenberg Blocks', 'automatic-translations-for-polylang' );
 				$first_post_id = wp_insert_post(
 					array(
 						'post_title'   => $post_title,
@@ -75,7 +80,7 @@ if (! class_exists('ATFP_Helper')) {
 						'post_type'    => 'atfp_add_blocks',
 					)
 				);
-			} elseif ($query->have_posts()) {
+			} elseif ( $query->have_posts() ) {
 				$first_post_id = (int) $existing_post->ID;
 			}
 
@@ -123,34 +128,38 @@ if (! class_exists('ATFP_Helper')) {
 			return $rules;
 		}
 
-		public function get_block_parse_rules()
-		{
-			$local_path = ATFP_DIR_PATH . 'includes/block-translation-rules/wpml-config.xml';
+		/**
+		 * Get block parse rules.
+		 *
+		 * @return mixed
+		 */
+		public function get_block_parse_rules() {
+			$local_path              = ATFP_DIR_PATH . 'includes/block-translation-rules/wpml-config.xml';
 			$block_translation_rules = array();
 
-			if (file_exists($local_path)) {
-				$block_translation_rules['AtfpBlockParseRules'] = $this->parse_single_wpml_config($local_path);
+			if ( file_exists( $local_path ) ) {
+				$block_translation_rules['AtfpBlockParseRules'] = $this->parse_single_wpml_config( $local_path );
 			} else {
 				$block_translation_rules['AtfpBlockParseRules'] = array();
 			}
 
 			$this->custom_block_data_array = $block_translation_rules['AtfpBlockParseRules'];
 
-			$custom_block_translation = get_option('atfp_custom_block_translation', false);
+			$custom_block_translation = get_option( 'atfp_custom_block_translation', false );
 
-			if (! empty($custom_block_translation) && is_array($custom_block_translation)) {
-				foreach ($custom_block_translation as $key => $block_data) {
-					$block_rules_existing = isset($block_translation_rules['AtfpBlockParseRules'][$key]) ? $block_translation_rules['AtfpBlockParseRules'][$key] : null;
-					$this->filter_custom_block_rules(array($key), $block_data, $block_rules_existing);
+			if ( ! empty( $custom_block_translation ) && is_array( $custom_block_translation ) ) {
+				foreach ( $custom_block_translation as $key => $block_data ) {
+					$block_rules_existing = isset( $block_translation_rules['AtfpBlockParseRules'][ $key ] ) ? $block_translation_rules['AtfpBlockParseRules'][ $key ] : null;
+					$this->filter_custom_block_rules( array( $key ), $block_data, $block_rules_existing );
 				}
 			}
 
 			$wpml_blocks = $this->parse_wpml_config_blocks();
-			if (!empty($wpml_blocks) && is_array($wpml_blocks)) {
-				foreach ($wpml_blocks as $key => $block_data) {
-					$block_rules_existing = isset($block_translation_rules['AtfpBlockParseRules'][$key]) ? $block_translation_rules['AtfpBlockParseRules'][$key] : null;
-					// filter_custom_block_rules expects an object for nested merging
-					$this->filter_custom_block_rules(array($key), json_decode(json_encode($block_data)), $block_rules_existing);
+			if ( ! empty( $wpml_blocks ) && is_array( $wpml_blocks ) ) {
+				foreach ( $wpml_blocks as $key => $block_data ) {
+					$block_rules_existing = isset( $block_translation_rules['AtfpBlockParseRules'][ $key ] ) ? $block_translation_rules['AtfpBlockParseRules'][ $key ] : null;
+					// filter_custom_block_rules expects an object for nested merging.
+					$this->filter_custom_block_rules( array( $key ), json_decode( wp_json_encode( $block_data ) ), $block_rules_existing );
 				}
 			}
 
@@ -262,62 +271,62 @@ if (! class_exists('ATFP_Helper')) {
 		private function parse_wpml_config_blocks() {
 			$wpml_rules = array();
 
-			if (!defined('ABSPATH')) {
+			if ( ! defined( 'ABSPATH' ) ) {
 				return $wpml_rules;
 			}
 
-			if (!function_exists('get_plugins')) {
+			if ( ! function_exists( 'get_plugins' ) ) {
 				require_once ABSPATH . 'wp-admin/includes/plugin.php';
 			}
 
-			$active_plugins = get_option('active_plugins', array());
-			$plugin_dirs = array();
+			$active_plugins = get_option( 'active_plugins', array() );
+			$plugin_dirs    = array();
 
-			foreach ($active_plugins as $plugin) {
-				$plugin_dir = WP_PLUGIN_DIR . '/' . dirname($plugin);
-				if (!in_array($plugin_dir, $plugin_dirs)) {
+			foreach ( $active_plugins as $plugin ) {
+				$plugin_dir = WP_PLUGIN_DIR . '/' . dirname( $plugin );
+				if ( ! in_array( $plugin_dir, $plugin_dirs, true ) ) {
 					$plugin_dirs[] = $plugin_dir;
 				}
 			}
 
-			$theme_dir = get_stylesheet_directory();
+			$theme_dir     = get_stylesheet_directory();
 			$plugin_dirs[] = $theme_dir;
-			
+
 			if ( get_template_directory() !== get_stylesheet_directory() ) {
 				$plugin_dirs[] = get_template_directory();
 			}
 
-			// Generate a fingerprint based on the active plugins and themes
-			$fingerprint = md5(serialize($plugin_dirs));
+			// Generate a fingerprint based on the active plugins and themes.
+			$fingerprint   = md5( serialize( $plugin_dirs ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- Only builds a cache fingerprint; the value is never unserialized.
 			$transient_key = 'atfp_wpml_blocks_rules';
-			$cached_data = get_transient($transient_key);
+			$cached_data   = get_transient( $transient_key );
 
-			// If the cached fingerprint matches the current fingerprint, return the cached rules
-			if (is_array($cached_data) && isset($cached_data['fingerprint']) && $cached_data['fingerprint'] === $fingerprint && isset($cached_data['rules'])) {
+			// If the cached fingerprint matches the current fingerprint, return the cached rules.
+			if ( is_array( $cached_data ) && isset( $cached_data['fingerprint'] ) && $cached_data['fingerprint'] === $fingerprint && isset( $cached_data['rules'] ) ) {
 				return $cached_data['rules'];
 			}
 
-			foreach ($plugin_dirs as $dir) {
+			foreach ( $plugin_dirs as $dir ) {
 				$xml_file = $dir . '/wpml-config.xml';
-				if (file_exists($xml_file) && is_readable($xml_file)) {
-					$parsed = $this->parse_single_wpml_config($xml_file);
-					if (!empty($parsed)) {
-						foreach ($parsed as $block_name => $attributes) {
-							if (!isset($wpml_rules[$block_name])) {
-								$wpml_rules[$block_name] = array();
+				if ( file_exists( $xml_file ) && is_readable( $xml_file ) ) {
+					$parsed = $this->parse_single_wpml_config( $xml_file );
+					if ( ! empty( $parsed ) ) {
+						foreach ( $parsed as $block_name => $attributes ) {
+							if ( ! isset( $wpml_rules[ $block_name ] ) ) {
+								$wpml_rules[ $block_name ] = array();
 							}
-							$wpml_rules[$block_name] = array_merge($wpml_rules[$block_name], $attributes);
+							$wpml_rules[ $block_name ] = array_merge( $wpml_rules[ $block_name ], $attributes );
 						}
 					}
 				}
 			}
 
-			// Cache the new rules along with the fingerprint
+			// Cache the new rules along with the fingerprint.
 			$cache_payload = array(
 				'fingerprint' => $fingerprint,
-				'rules' => $wpml_rules,
+				'rules'       => $wpml_rules,
 			);
-			set_transient($transient_key, $cache_payload, 12 * HOUR_IN_SECONDS);
+			set_transient( $transient_key, $cache_payload, 12 * HOUR_IN_SECONDS );
 
 			return $wpml_rules;
 		}
@@ -328,7 +337,7 @@ if (! class_exists('ATFP_Helper')) {
 		 * @param string $file_path Absolute path to the wpml-config.xml file.
 		 * @return array Extracted block translation rules.
 		 */
-		private function parse_single_wpml_config($file_path) {
+		private function parse_single_wpml_config( $file_path ) {
 			$rules = array();
 
 			if ( ! function_exists( 'WP_Filesystem' ) ) {
@@ -346,50 +355,51 @@ if (! class_exists('ATFP_Helper')) {
 				return $rules;
 			}
 
-			// Prevent XXE attacks by disabling external entities
+			// Prevent XXE attacks by disabling external entities.
 			$old_disable_entity_loader = null;
 			if ( function_exists( 'libxml_disable_entity_loader' ) && \PHP_VERSION_ID < 80000 ) {
-				$old_disable_entity_loader = libxml_disable_entity_loader( true );
+				$old_disable_entity_loader = libxml_disable_entity_loader( true ); // phpcs:ignore Generic.PHP.DeprecatedFunctions.Deprecated -- Only called below PHP 8.0, where it is not deprecated.
 			}
 
-			// Suppress warnings in case of malformed XML and prevent network entity loading
+			// Suppress warnings in case of malformed XML and prevent network entity loading.
 			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Malformed XML is an expected, handled case (checked via $xml below), not swallowed silently.
 			$xml = @simplexml_load_string( $xml_contents, 'SimpleXMLElement', LIBXML_NONET );
 
 			if ( null !== $old_disable_entity_loader && function_exists( 'libxml_disable_entity_loader' ) ) {
-				libxml_disable_entity_loader( $old_disable_entity_loader );
+				libxml_disable_entity_loader( $old_disable_entity_loader ); // phpcs:ignore Generic.PHP.DeprecatedFunctions.Deprecated -- Only reached when the value was set below PHP 8.0.
 			}
-			if (!$xml) {
+			if ( ! $xml ) {
+				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Genuine failure diagnostic, mirrors the read-failure log above.
 				error_log( sprintf( 'ATFP Error: Failed to parse XML file at %s', $file_path ) );
 				return $rules;
 			}
 
-			if (!isset($xml->{'gutenberg-blocks'})) {
+			if ( ! isset( $xml->{'gutenberg-blocks'} ) ) {
 				return $rules;
 			}
 
-			if (isset($xml->{'gutenberg-blocks'}->{'gutenberg-block'})) {
-				foreach ($xml->{'gutenberg-blocks'}->{'gutenberg-block'} as $block) {
+			if ( isset( $xml->{'gutenberg-blocks'}->{'gutenberg-block'} ) ) {
+				foreach ( $xml->{'gutenberg-blocks'}->{'gutenberg-block'} as $block ) {
 					$block_type = (string) $block['type'];
-					if (empty($block_type)) {
+					if ( empty( $block_type ) ) {
 						continue;
 					}
 
 					$translate = (string) $block['translate'];
-					if ($translate === '0') {
+					if ( '0' === $translate ) {
 						continue;
 					}
 
-					$attributes = $this->parse_wpml_keys($block);
-					$rules[$block_type] = !empty($attributes) ? $attributes : array();
-					
-					if (isset($block->xpath)) {
+					$attributes           = $this->parse_wpml_keys( $block );
+					$rules[ $block_type ] = ! empty( $attributes ) ? $attributes : array();
+
+					if ( isset( $block->xpath ) ) {
 						$xpaths = array();
-						foreach ($block->xpath as $xpath_node) {
+						foreach ( $block->xpath as $xpath_node ) {
 							$xpaths[] = (string) $xpath_node;
 						}
-						if (!empty($xpaths)) {
-							$rules[$block_type]['xpaths'] = $xpaths;
+						if ( ! empty( $xpaths ) ) {
+							$rules[ $block_type ]['xpaths'] = $xpaths;
 						}
 					}
 				}
@@ -404,81 +414,105 @@ if (! class_exists('ATFP_Helper')) {
 		 * @param SimpleXMLElement $xml_node The XML node containing key elements.
 		 * @return array Extracted attributes and their translation settings.
 		 */
-		private function parse_wpml_keys($xml_node) {
+		private function parse_wpml_keys( $xml_node ) {
 			$attributes = array();
-			if (isset($xml_node->key)) {
-				foreach ($xml_node->key as $key_node) {
+			if ( isset( $xml_node->key ) ) {
+				foreach ( $xml_node->key as $key_node ) {
 					$key_name = (string) $key_node['name'];
-					if (empty($key_name)) {
+					if ( empty( $key_name ) ) {
 						continue;
 					}
 
-					if (isset($key_node->key) && count($key_node->key) > 0) {
-						$nested = $this->parse_wpml_keys($key_node);
-						if ($key_name === '*') {
-							return array($nested);
+					if ( isset( $key_node->key ) && count( $key_node->key ) > 0 ) {
+						$nested = $this->parse_wpml_keys( $key_node );
+						if ( '*' === $key_name ) {
+							return array( $nested );
 						}
-						$attributes[$key_name] = $nested;
+						$attributes[ $key_name ] = $nested;
 					} else {
-						if ($key_name === '*') {
-							return array(true);
+						if ( '*' === $key_name ) {
+							return array( true );
 						}
-						$attributes[$key_name] = true;
+						$attributes[ $key_name ] = true;
 					}
 				}
 			}
 			return $attributes;
 		}
 
-		private function filter_custom_block_rules(array $id_keys, $value, $block_rules, $attr_key = false)
-		{
-			$block_rules = is_object($block_rules) ? json_decode(json_encode($block_rules)) : $block_rules;
+		/**
+		 * Filter custom block rules.
+		 *
+		 * @param array $id_keys     Id keys.
+		 * @param mixed $value       Value.
+		 * @param mixed $block_rules Block rules.
+		 * @param bool  $attr_key    Attr key.
+		 *
+		 * @return mixed
+		 */
+		private function filter_custom_block_rules( array $id_keys, $value, $block_rules, $attr_key = false ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Kept so the signature of the existing calls stays the same.
+			$block_rules = is_object( $block_rules ) ? json_decode( wp_json_encode( $block_rules ) ) : $block_rules;
 
-			if (! isset($block_rules)) {
-				return $this->merge_nested_attribute($id_keys, $value);
+			if ( ! isset( $block_rules ) ) {
+				return $this->merge_nested_attribute( $id_keys, $value );
 			}
-			if (is_object($value) && isset($block_rules)) {
-				foreach ($value as $key => $item) {
-					if (isset($block_rules[$key]) && is_object($item)) {
-						$this->filter_custom_block_rules(array_merge($id_keys, array($key)), $item, $block_rules[$key], false);
+			if ( is_object( $value ) && isset( $block_rules ) ) {
+				foreach ( $value as $key => $item ) {
+					if ( isset( $block_rules[ $key ] ) && is_object( $item ) ) {
+						$this->filter_custom_block_rules( array_merge( $id_keys, array( $key ) ), $item, $block_rules[ $key ], false );
 						continue;
-					} elseif (! isset($block_rules[$key]) && true === $item) {
-						$this->merge_nested_attribute(array_merge($id_keys, array($key)), true);
+					} elseif ( ! isset( $block_rules[ $key ] ) && true === $item ) {
+						$this->merge_nested_attribute( array_merge( $id_keys, array( $key ) ), true );
 						continue;
-					} elseif (! isset($block_rules[$key]) && is_object($item)) {
-						$this->merge_nested_attribute(array_merge($id_keys, array($key)), $item);
+					} elseif ( ! isset( $block_rules[ $key ] ) && is_object( $item ) ) {
+						$this->merge_nested_attribute( array_merge( $id_keys, array( $key ) ), $item );
 						continue;
 					}
 				}
 			}
 		}
 
-		private function merge_nested_attribute(array $id_keys, $value)
-		{
-			$value = is_object($value) ? json_decode(json_encode($value), true) : $value;
+		/**
+		 * Merge nested attribute.
+		 *
+		 * @param array $id_keys Id keys.
+		 * @param mixed $value   Value.
+		 *
+		 * @return void
+		 */
+		private function merge_nested_attribute( array $id_keys, $value ) {
+			$value = is_object( $value ) ? json_decode( wp_json_encode( $value ), true ) : $value;
 
 			$current_array = &$this->custom_block_data_array;
 
-			foreach ($id_keys as $index => $id) {
-				if (! isset($current_array[$id])) {
-					$current_array[$id] = array();
+			foreach ( $id_keys as $index => $id ) {
+				if ( ! isset( $current_array[ $id ] ) ) {
+					$current_array[ $id ] = array();
 				}
-				$current_array = &$current_array[$id];
+				$current_array = &$current_array[ $id ];
 			}
 
 			$current_array = $value;
 		}
 
-		public static function replace_links_with_translations($content, $locale, $current_locale)
-		{
-			// Get all URLs in the content that start with the current home page URL (current domain), regardless of attribute or tag
-			$home_url = get_home_url();
-			$pattern = '/(' . preg_quote($home_url, '/') . '[^\s"\'<>]*)/i';
-			$terms_data=self::get_terms_data();
+		/**
+		 * Replace links with translations.
+		 *
+		 * @param mixed $content        Content.
+		 * @param mixed $locale         Locale.
+		 * @param mixed $current_locale Current locale.
+		 *
+		 * @return mixed
+		 */
+		public static function replace_links_with_translations( $content, $locale, $current_locale ) {
+			// Get all URLs in the content that start with the current home page URL (current domain), regardless of attribute or tag.
+			$home_url   = get_home_url();
+			$pattern    = '/(' . preg_quote( $home_url, '/' ) . '[^\s"\'<>]*)/i';
+			$terms_data = self::get_terms_data();
 
-			preg_match_all($pattern, $content, $matches);
-			$content=self::update_urls_translations_in_arrya($content, $matches, $terms_data, $pattern, $locale, $current_locale);
-			
+			preg_match_all( $pattern, $content, $matches );
+			$content = self::update_urls_translations_in_arrya( $content, $matches, $terms_data, $pattern, $locale, $current_locale );
+
 			$home_url = untrailingslashit(
 				str_replace( '\/', '/', $home_url )
 			);
@@ -493,177 +527,214 @@ if (! class_exists('ATFP_Helper')) {
 			);
 
 			$pattern = '~(' . $escaped_home_url . '[^\s"\'<>]*)~i';
-			preg_match_all($pattern, $content, $matches);
-			
-			$content=self::update_urls_translations_in_arrya($content, $matches, $terms_data, $pattern, $locale, $current_locale, true);
+			preg_match_all( $pattern, $content, $matches );
+
+			$content = self::update_urls_translations_in_arrya( $content, $matches, $terms_data, $pattern, $locale, $current_locale, true );
 
 			return $content;
 		}
 
-		private static function update_urls_translations_in_arrya($content, $matches = [], $terms_data = [], $pattern = '', $locale = '', $current_locale = '', $is_plain_url = false){
-			if ($matches && count($matches) > 0) {
+		/**
+		 * Update urls translations in arrya.
+		 *
+		 * @param mixed  $content        Content.
+		 * @param array  $matches        Matches.
+		 * @param array  $terms_data     Terms data.
+		 * @param string $pattern        Pattern.
+		 * @param string $locale         Locale.
+		 * @param string $current_locale Current locale.
+		 * @param bool   $is_plain_url   Is plain url.
+		 *
+		 * @return mixed
+		 */
+		private static function update_urls_translations_in_arrya( $content, $matches = array(), $terms_data = array(), $pattern = '', $locale = '', $current_locale = '', $is_plain_url = false ) {
+			if ( $matches && count( $matches ) > 0 ) {
 
-				if($is_plain_url){
-					$matches[1]=str_replace('\/', '/', $matches[1]);
+				if ( $is_plain_url ) {
+					$matches[1] = str_replace( '\/', '/', $matches[1] );
 				}
 
-				$image_urls=self::get_image_ids_by_urls($matches[1], $locale);
+				$image_urls = self::get_image_ids_by_urls( $matches[1], $locale );
 
-				$content = preg_replace_callback($pattern, function ($match) use ($image_urls, $locale, $current_locale, $terms_data, $is_plain_url) {		
-					$original_href = $match[1];
-					$href = $match[1];
+				$content = preg_replace_callback(
+					$pattern,
+					function ( $match ) use ( $image_urls, $locale, $current_locale, $terms_data, $is_plain_url ) { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.matchFound -- Closure parameter; it is not used as the match keyword.
+						$original_href = $match[1];
+						$href          = $match[1];
 
-					if($is_plain_url){
-						$href = str_replace('\/', '/', $href);
-					}
-		
-					if (preg_match('/<img[^>]+(src|srcset)=[\'"][^\'"]*' . preg_quote($href, '/') . '[\'"][^>]*>/i', $match[0])) {
+						if ( $is_plain_url ) {
+							$href = str_replace( '\/', '/', $href );
+						}
+
+						if ( preg_match( '/<img[^>]+(src|srcset)=[\'"][^\'"]*' . preg_quote( $href, '/' ) . '[\'"][^>]*>/i', $match[0] ) ) {
+							return $href;
+						}
+
+						if ( isset( $image_urls[ $href ] ) && ! empty( $image_urls[ $href ] ) ) {
+							return $image_urls[ $href ];
+						}
+
+						$post_id = url_to_postid( $href );
+
+						if ( $post_id > 0 ) {
+							$translated_post = pll_get_post( $post_id, $locale );
+							if ( $translated_post ) {
+								$link = get_permalink( $translated_post );
+								if ( $link ) {
+									return esc_url( urldecode_deep( $link ) );
+								}
+							}
+						}
+
+						$path          = trim( str_replace( pll_home_url( $current_locale ), '', $original_href ), '/' );
+						$path_segments = array_filter( explode( '/', $path ) );
+						$category_slug = end( $path_segments );
+
+						$taxonomy_name = self::extract_taxonomy_name( $path, $terms_data );
+						$taxonomy_name = $taxonomy_name ? $taxonomy_name : 'category';
+
+						$category = get_term_by( 'slug', $category_slug, $taxonomy_name );
+
+						if ( ! $category ) {
+							// Remove the language prefix if using Polylang.
+							$languages = pll_languages_list(); // The language slugs, for example en and fr.
+							$segments  = explode( '/', $path );
+							if ( in_array( $segments[0], $languages, true ) ) {
+								$lang_code   = $segments[0];
+								$category_id = Pll()->model->term_exists_by_slug( $category_slug, $lang_code, $taxonomy_name );
+
+								if ( $category_id ) {
+									$category = get_term( $category_id, $taxonomy_name );
+								}
+							}
+						}
+
+						if ( $category ) {
+							$term_id = pll_get_term( $category->term_id, $locale );
+							if ( $term_id > 0 ) {
+								$link = get_category_link( $term_id );
+								return esc_url( $link );
+
+							}
+						}
 						return $href;
-					}
-		
-					if (isset($image_urls[$href]) && !empty($image_urls[$href])) {
-						return $image_urls[$href];
-					}
-		
-					$postID = url_to_postid($href);
-
-					if ($postID > 0) {
-						$translatedPost = pll_get_post($postID, $locale);
-						if ($translatedPost) {
-							$link = get_permalink($translatedPost);
-							if ($link) {
-								return esc_url(urldecode_deep($link));
-							}
-						}
-					}
-
-					$path = trim(str_replace(pll_home_url($current_locale), '', $original_href), '/');
-					$path_segments = array_filter( explode( '/', $path ) );
-					$category_slug = end( $path_segments );
-		
-					$taxonomy_name = self::extract_taxonomy_name($path, $terms_data);
-					$taxonomy_name = $taxonomy_name ? $taxonomy_name : 'category';
-		
-					$category = get_term_by('slug', $category_slug, $taxonomy_name);
-		
-					if (!$category) {
-						// Remove the language prefix if using Polylang
-						$languages = pll_languages_list(); // e.g., ['en', 'fr']
-						$segments = explode('/', $path);
-						if (in_array($segments[0], $languages)) {
-							$lang_code = $segments[0];
-							$category_id = Pll()->model->term_exists_by_slug($category_slug, $lang_code, $taxonomy_name);
-
-							if ($category_id) {
-								$category = get_term($category_id, $taxonomy_name);
-							}
-						}
-					}
-		
-					if ($category) {
-						$term_id = pll_get_term($category->term_id, $locale);
-						if ($term_id > 0) {
-							$link = get_category_link($term_id);
-							return esc_url($link);
-
-						}
-					}
-					return $href;
-		
-				}, $content);
+					},
+					$content
+				);
 			}
 
 			return $content;
 		}
 
-		private static function extract_taxonomy_name($path, $terms_data){
-			// Remove the language prefix if using Polylang
-			$languages = pll_languages_list(); // e.g., ['en', 'fr']
-			$segments = explode('/', $path);
-			if (in_array($segments[0], $languages)) {
-				array_shift($segments); // remove 'en', 'fr', etc.
+		/**
+		 * Extract taxonomy name.
+		 *
+		 * @param mixed $path       Path.
+		 * @param mixed $terms_data Terms data.
+		 *
+		 * @return mixed
+		 */
+		private static function extract_taxonomy_name( $path, $terms_data ) {
+			// Remove the language prefix if using Polylang.
+			$languages = pll_languages_list(); // The language slugs, for example en and fr.
+			$segments  = explode( '/', $path );
+			if ( in_array( $segments[0], $languages, true ) ) {
+				array_shift( $segments ); // remove 'en', 'fr', etc.
 			}
-			
-			if (empty($segments)) {
+
+			if ( empty( $segments ) ) {
 				return null;
 			}
 
-			// First segment after language is usually the taxonomy slug
+			// First segment after language is usually the taxonomy slug.
 			$possible_tax = $segments[0];
 
-			if (taxonomy_exists($possible_tax) || (isset($terms_data[$possible_tax]) && taxonomy_exists($terms_data[$possible_tax]))) {
-		   		return isset($terms_data[$possible_tax]) ? $terms_data[$possible_tax] : $possible_tax;
+			if ( taxonomy_exists( $possible_tax ) || ( isset( $terms_data[ $possible_tax ] ) && taxonomy_exists( $terms_data[ $possible_tax ] ) ) ) {
+				return isset( $terms_data[ $possible_tax ] ) ? $terms_data[ $possible_tax ] : $possible_tax;
 			}
 
 			return false;
 		}
 
-		private static function get_terms_data(){
-			$taxonomies=get_taxonomies([],'objects');
+		/**
+		 * Get terms data.
+		 *
+		 * @return mixed
+		 */
+		private static function get_terms_data() {
+			$taxonomies = get_taxonomies( array(), 'objects' );
 
-			$taxonomies_data=array();
-			foreach($taxonomies as $key=>$taxonomy){
-				if(isset($taxonomy->rewrite['slug'])){
-					$taxonomies_data[$taxonomy->rewrite['slug']]=$key;
-				}else{
-					$taxonomies_data[$key]=$key;
+			$taxonomies_data = array();
+			foreach ( $taxonomies as $key => $taxonomy ) {
+				if ( isset( $taxonomy->rewrite['slug'] ) ) {
+					$taxonomies_data[ $taxonomy->rewrite['slug'] ] = $key;
+				} else {
+					$taxonomies_data[ $key ] = $key;
 				}
 			}
 
 			return $taxonomies_data;
 		}
 
-		private static function get_image_ids_by_urls( $image_urls = [] , $locale='en') {
+		/**
+		 * Get image ids by urls.
+		 *
+		 * @param array  $image_urls Image urls.
+		 * @param string $locale     Locale.
+		 *
+		 * @return mixed
+		 */
+		private static function get_image_ids_by_urls( $image_urls = array(), $locale = 'en' ) {
 			global $wpdb;
-		
-			// Convert single URL string to array
+
+			// Convert single URL string to array.
 			if ( is_string( $image_urls ) ) {
-				$image_urls = [ $image_urls ];
+				$image_urls = array( $image_urls );
 			}
-		
+
 			if ( empty( $image_urls ) || ! is_array( $image_urls ) ) {
-				return [];
+				return array();
 			}
-		
+
 			$upload_dir = wp_upload_dir();
 			$base_url   = $upload_dir['baseurl'];
-			$results    = [];
+			$results    = array();
 
-			$cleaned_paths_map = []; // [cleaned_path] => [original_urls]
-		
+			$cleaned_paths_map = array(); // Original urls by cleaned path.
+
 			foreach ( $image_urls as $url ) {
 				if ( strpos( $url, $base_url ) === false ) {
 					$results[ $url ] = false;
 					continue;
 				}
-		
-				// Relative path
+
+				// Relative path.
 				$relative_path = str_replace( $base_url . '/', '', $url );
-		
-				// Strip size suffix if present
+
+				// Strip size suffix if present.
 				$cleaned_path = preg_replace( '/-\d+x\d+(?=\.(jpg|jpeg|png|gif|webp)$)/i', '', $relative_path );
 
-				if(empty($cleaned_path)){
+				if ( empty( $cleaned_path ) ) {
 					$results[ $url ] = false;
 					continue;
 				}
-		
-				// Map cleaned path to original URL(s)
+
+				// Map cleaned path to original URL(s).
 				if ( ! isset( $cleaned_paths_map[ $cleaned_path ] ) ) {
-					$cleaned_paths_map[ $cleaned_path ] = [];
+					$cleaned_paths_map[ $cleaned_path ] = array();
 				}
-		
+
 				$cleaned_paths_map[ $cleaned_path ][] = $url;
 			}
 
-			$like_parts = [];
-			$args       = [];
+			$like_parts = array();
+			$args       = array();
 
-			// Build the OR'ed LIKEs and gather args
+			// Build the OR'ed LIKEs and gather args.
 			foreach ( array_keys( $cleaned_paths_map ) as $path ) {
 				$like_parts[] = 'guid LIKE %s';
-				// Always escape for LIKE, then add wildcards yourself
-				$args[] = '%' . $wpdb->esc_like( sanitize_text_field($path) ) . '%';
+				// Always escape for LIKE, then add wildcards yourself.
+				$args[] = '%' . $wpdb->esc_like( sanitize_text_field( $path ) ) . '%';
 			}
 
 			// Nothing to search? bail early.
@@ -671,68 +742,67 @@ if (! class_exists('ATFP_Helper')) {
 				return $results;
 			}
 
-			// Compose the SQL with placeholders only
+			// Compose the SQL with placeholders only.
 			$sql = "
 				SELECT ID, guid
 				FROM {$wpdb->posts}
 				WHERE post_type = %s
-				AND (" . implode( ' OR ', $like_parts ) . ")
-			";
+				AND (" . implode( ' OR ', $like_parts ) . ')
+			';
 
-			// First arg is for post_type, then all the LIKE args
+			// First arg is for post_type, then all the LIKE args.
 			array_unshift( $args, 'attachment' );
 
-			// Run the query
+			// Run the query.
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.DirectQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $sql is already sanitized and sql esc_like it's safe.
 			$found = $wpdb->get_results( $wpdb->prepare( $sql, $args ) );
 
-		
-			// Map found GUIDs to IDs
-			$guid_to_id = [];
+			// Map found GUIDs to IDs.
+			$guid_to_id = array();
 			foreach ( $found as $row ) {
-				
-				$guid_to_id[ $row->guid ] = esc_url($row->guid);
-				$translated_post=pll_get_post(intval($row->ID), $locale);
 
-				if($translated_post){
-					$image_url=wp_get_attachment_url(intval($translated_post));
+				$guid_to_id[ $row->guid ] = esc_url( $row->guid );
+				$translated_post          = pll_get_post( intval( $row->ID ), $locale );
 
-					if($image_url && !empty($image_url)){
-						$guid_to_id[$row->guid]=esc_url($image_url);
+				if ( $translated_post ) {
+					$image_url = wp_get_attachment_url( intval( $translated_post ) );
+
+					if ( $image_url && ! empty( $image_url ) ) {
+						$guid_to_id[ $row->guid ] = esc_url( $image_url );
 					}
 				}
 			}
-		
-			// Match original URLs to found IDs
+
+			// Match original URLs to found IDs.
 			foreach ( $image_urls as $original_url ) {
 				$found_id = false;
-		
-				if(isset($guid_to_id[$original_url])){
-					$results[$original_url]=$guid_to_id[$original_url];
+
+				if ( isset( $guid_to_id[ $original_url ] ) ) {
+					$results[ $original_url ] = $guid_to_id[ $original_url ];
 					continue;
 				}
 
-				// Exact match first
+				// Exact match first.
 				if ( isset( $guid_to_id[ $original_url ] ) ) {
 					$found_id = $guid_to_id[ $original_url ];
 				} else {
-					// Fallback to cleaned path match
+					// Fallback to cleaned path match.
 					$relative_path = str_replace( $base_url . '/', '', $original_url );
-					$cleaned_path  = preg_replace('/-\d+x\d+(?=\.(jpg|jpeg|png|gif|webp)$)/i', '', $relative_path );
+					$cleaned_path  = preg_replace( '/-\d+x\d+(?=\.(jpg|jpeg|png|gif|webp)$)/i', '', $relative_path );
 
-					if(empty($cleaned_path)){
+					if ( empty( $cleaned_path ) ) {
 						$results[ $original_url ] = $original_url;
 						continue;
 					}
 
-					preg_match('/-\d+x\d+(?=\.(jpg|jpeg|png|gif|webp)$)/i', $original_url, $matches);
-					$suffix = isset($matches[0]) ? $matches[0] : '';
+					preg_match( '/-\d+x\d+(?=\.(jpg|jpeg|png|gif|webp)$)/i', $original_url, $matches );
+					$suffix = isset( $matches[0] ) ? $matches[0] : '';
 
 					foreach ( $guid_to_id as $guid => $url ) {
 						if ( strpos( $guid, $cleaned_path ) !== false ) {
-							if (!empty($suffix)) {
-								// Insert $suffix before the file extension in $url
-								$found_id = preg_replace('/(\.[a-zA-Z0-9]+)$/', $suffix . '$1', $url);
+							if ( ! empty( $suffix ) ) {
+								// Insert $suffix before the file extension in $url.
+								$found_id = preg_replace( '/(\.[a-zA-Z0-9]+)$/', $suffix . '$1', $url );
 							} else {
 								$found_id = $url;
 							}
@@ -740,10 +810,9 @@ if (! class_exists('ATFP_Helper')) {
 						}
 					}
 				}
-		
-				$results[ $original_url ] = esc_url($found_id);
-			}
 
+				$results[ $original_url ] = esc_url( $found_id );
+			}
 
 			return $results;
 		}
@@ -767,132 +836,172 @@ if (! class_exists('ATFP_Helper')) {
 			);
 		}
 
-		public static function translation_data_migration(){
-			$already_migrated = get_option('atfp_translation_string_migration', false);
+		/**
+		 * Translation data migration.
+		 *
+		 * @return void
+		 */
+		public static function translation_data_migration() {
+			$already_migrated = get_option( 'atfp_translation_string_migration', false );
 
-			if(!$already_migrated){
-				$old_data=get_option('cpt_dashboard_data', array());
+			if ( ! $already_migrated ) {
+				$old_data = get_option( 'cpt_dashboard_data', array() );
 
-				$updated=array();
+				$updated = array();
 
-				if(isset($old_data['atfp']) && count($old_data['atfp']) > 0){
-					foreach($old_data['atfp'] as $data){
-						$updated_data=$data;
-						if(isset($data['string_count'])){
-							$updated_data['word_count']=$data['string_count'];
-							$updated_data['string_count']=$data['string_count'] / 30;
+				if ( isset( $old_data['atfp'] ) && count( $old_data['atfp'] ) > 0 ) {
+					foreach ( $old_data['atfp'] as $data ) {
+						$updated_data = $data;
+						if ( isset( $data['string_count'] ) ) {
+							$updated_data['word_count']   = $data['string_count'];
+							$updated_data['string_count'] = $data['string_count'] / 30;
 						}
 
-						if(isset($data['source_string_count'])){
-							$updated_data['source_word_count']=$data['source_string_count'];
-							$updated_data['source_string_count']=$data['source_string_count'] / 30;
+						if ( isset( $data['source_string_count'] ) ) {
+							$updated_data['source_word_count']   = $data['source_string_count'];
+							$updated_data['source_string_count'] = $data['source_string_count'] / 30;
 						}
 
-						$updated[]=$updated_data;
+						$updated[] = $updated_data;
 					}
 
-					if(count($updated) > 0){
-						$old_data['atfp']=$updated;
+					if ( count( $updated ) > 0 ) {
+						$old_data['atfp'] = $updated;
 
-						update_option('cpt_dashboard_data', $old_data);
+						update_option( 'cpt_dashboard_data', $old_data );
 					}
 				}
 
-				update_option('atfp_translation_string_migration', true);
+				update_option( 'atfp_translation_string_migration', true );
 			}
 		}
 
-		public static function is_translated_post_type($current_screen){
+		/**
+		 * Is translated post type.
+		 *
+		 * @param mixed $current_screen Current screen.
+		 *
+		 * @return bool
+		 */
+		public static function is_translated_post_type( $current_screen ) {
 			global $polylang;
-        
-			if(!$polylang || !property_exists($polylang, 'model')){
+
+			if ( ! $polylang || ! property_exists( $polylang, 'model' ) ) {
 				return false;
 			}
 
 			$translated_post_types = $polylang->model->get_translated_post_types();
 			$translated_taxonomies = $polylang->model->get_translated_taxonomies();
-	
-			$translated_post_types = array_values($translated_post_types);
-			$translated_taxonomies = array_values($translated_taxonomies);
-				
-			$translated_post_types=array_filter($translated_post_types, function($post_type){
-				return is_string($post_type);
-			});
-	
-			$translated_taxonomies=array_filter($translated_taxonomies, function($taxonomy){
-				return is_string($taxonomy);
-			});
-	
-			$valid_post_type=(isset($current_screen->post_type) && !empty($current_screen->post_type)) && in_array($current_screen->post_type, $translated_post_types) && $current_screen->post_type !== 'attachment' ? $current_screen->post_type : false;
-			$valid_taxonomy=(isset($current_screen->taxonomy) && !empty($current_screen->taxonomy)) && in_array($current_screen->taxonomy, $translated_taxonomies) ? $current_screen->taxonomy : false;
-	
-			if((!$valid_post_type && !$valid_taxonomy) || ((!$valid_post_type || empty($valid_post_type)) && !isset($valid_taxonomy)) || (isset($current_screen->taxonomy) && !empty($current_screen->taxonomy) && !$valid_taxonomy)){
+
+			$translated_post_types = array_values( $translated_post_types );
+			$translated_taxonomies = array_values( $translated_taxonomies );
+
+			$translated_post_types = array_filter(
+				$translated_post_types,
+				function ( $post_type ) {
+					return is_string( $post_type );
+				}
+			);
+
+			$translated_taxonomies = array_filter(
+				$translated_taxonomies,
+				function ( $taxonomy ) {
+					return is_string( $taxonomy );
+				}
+			);
+
+			$valid_post_type = ( isset( $current_screen->post_type ) && ! empty( $current_screen->post_type ) ) && in_array( $current_screen->post_type, $translated_post_types, true ) && 'attachment' !== $current_screen->post_type ? $current_screen->post_type : false;
+			$valid_taxonomy  = ( isset( $current_screen->taxonomy ) && ! empty( $current_screen->taxonomy ) ) && in_array( $current_screen->taxonomy, $translated_taxonomies, true ) ? $current_screen->taxonomy : false;
+
+			if ( ( ! $valid_post_type && ! $valid_taxonomy ) || ( ( ! $valid_post_type || empty( $valid_post_type ) ) && ! isset( $valid_taxonomy ) ) || ( isset( $current_screen->taxonomy ) && ! empty( $current_screen->taxonomy ) && ! $valid_taxonomy ) ) {
 				return false;
 			}
 
 			return true;
 		}
 
-		public static function utm_source_text(){
-			
-			if(defined('ATFP_REDIRECT_REFRENCE_TEXT')){
-				return self::get_utm_parameter(sanitize_text_field(ATFP_REDIRECT_REFRENCE_TEXT));
+		/**
+		 * Utm source text.
+		 *
+		 * @return mixed
+		 */
+		public static function utm_source_text() {
+
+			if ( defined( 'ATFP_REDIRECT_REFRENCE_TEXT' ) ) {
+				return self::get_utm_parameter( sanitize_text_field( ATFP_REDIRECT_REFRENCE_TEXT ) );
 			}
-			
-			if(function_exists('get_option') ){
-				$refrence_text=get_option('cpel_autopoly_installed', 'atfp');
-				
-				if(!defined('ATFP_REDIRECT_REFRENCE_TEXT')){
-					define('ATFP_REDIRECT_REFRENCE_TEXT', sanitize_text_field($refrence_text));
+
+			if ( function_exists( 'get_option' ) ) {
+				$refrence_text = get_option( 'cpel_autopoly_installed', 'atfp' );
+
+				if ( ! defined( 'ATFP_REDIRECT_REFRENCE_TEXT' ) ) {
+					define( 'ATFP_REDIRECT_REFRENCE_TEXT', sanitize_text_field( $refrence_text ) );
 				}
 
-				return self::get_utm_parameter(sanitize_text_field($refrence_text));
+				return self::get_utm_parameter( sanitize_text_field( $refrence_text ) );
 			}
 
-			return self::get_utm_parameter('atfp');
+			return self::get_utm_parameter( 'atfp' );
 		}
 
-		private static function get_utm_parameter($prefix){
-			if($prefix === 'cpel'){
-				return 'ref=creame&utm_source='.$prefix.'_plugin';
-			}else{
-				return 'utm_source='.$prefix.'_plugin';
+		/**
+		 * Get utm parameter.
+		 *
+		 * @param mixed $prefix Prefix.
+		 *
+		 * @return string
+		 */
+		private static function get_utm_parameter( $prefix ) {
+			if ( 'cpel' === $prefix ) {
+				return 'ref=creame&utm_source=' . $prefix . '_plugin';
+			} else {
+				return 'utm_source=' . $prefix . '_plugin';
 			}
 		}
 
-		public static function bulk_translation_render($current_screen){
+		/**
+		 * Bulk translation render.
+		 *
+		 * @param mixed $current_screen Current screen.
+		 *
+		 * @return mixed
+		 */
+		public static function bulk_translation_render( $current_screen ) {
 			global $polylang;
 
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce verification is not required here
-			$post_status=isset($_GET['post_status']) ? sanitize_text_field(wp_unslash($_GET['post_status'])) : '';
+			$post_status = isset( $_GET['post_status'] ) ? sanitize_text_field( wp_unslash( $_GET['post_status'] ) ) : '';
 
-			if('trash' === $post_status){
+			if ( 'trash' === $post_status ) {
 				return;
 			}
-        
+
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- No need to verify nonce here.
-			if(!$polylang || !property_exists($polylang, 'model') || (isset($current_screen->action) && $current_screen->action === 'add') || (isset($_GET['post']) && isset($_GET['action']) && $_GET['action'] === 'edit')){
+			if ( ! $polylang || ! property_exists( $polylang, 'model' ) || ( isset( $current_screen->action ) && 'add' === $current_screen->action ) || ( isset( $_GET['post'] ) && isset( $_GET['action'] ) && 'edit' === $_GET['action'] ) ) {
 				return false;
 			}
 
 			$translated_post_types = $polylang->model->get_translated_post_types();
-			$translated_post_types = array_values($translated_post_types);
-				
-			$translated_post_types=array_filter($translated_post_types, function($post_type){
-				return is_string($post_type);
-			});
+			$translated_post_types = array_values( $translated_post_types );
 
-			if(isset($current_screen->taxonomy) && !empty($current_screen->taxonomy)){
+			$translated_post_types = array_filter(
+				$translated_post_types,
+				function ( $post_type ) {
+					return is_string( $post_type );
+				}
+			);
+
+			if ( isset( $current_screen->taxonomy ) && ! empty( $current_screen->taxonomy ) ) {
 				return false;
 			}
-	
-			$valid_post_type=(isset($current_screen->post_type) && !empty($current_screen->post_type)) && in_array($current_screen->post_type, $translated_post_types) && $current_screen->post_type !== 'attachment' ? $current_screen->post_type : false;
 
-			if(isset($current_screen->is_block_editor) && true === $current_screen->is_block_editor){
+			$valid_post_type = ( isset( $current_screen->post_type ) && ! empty( $current_screen->post_type ) ) && in_array( $current_screen->post_type, $translated_post_types, true ) && 'attachment' !== $current_screen->post_type ? $current_screen->post_type : false;
+
+			if ( isset( $current_screen->is_block_editor ) && true === $current_screen->is_block_editor ) {
 				return false;
 			}
-	
-			if(!$valid_post_type || empty($valid_post_type)){
+
+			if ( ! $valid_post_type || empty( $valid_post_type ) ) {
 				return false;
 			}
 
@@ -907,19 +1016,29 @@ if (! class_exists('ATFP_Helper')) {
 			return true;
 		}
 
-		public static function get_polylang_default_language(){
-			if(function_exists('pll_default_language')){
+		/**
+		 * Get polylang default language.
+		 *
+		 * @return mixed
+		 */
+		public static function get_polylang_default_language() {
+			if ( function_exists( 'pll_default_language' ) ) {
 				return pll_default_language();
 			}
 			return '';
 		}
 
-		public static function get_polylang_supported_languages(){
-			if(function_exists('PLL') && property_exists(PLL(), 'model')){
-				$atfp_polylang_languages = PLL()->model->get_languages_list();
+		/**
+		 * Get polylang supported languages.
+		 *
+		 * @return mixed
+		 */
+		public static function get_polylang_supported_languages() {
+			if ( function_exists( 'PLL' ) && property_exists( PLL(), 'model' ) ) {
+				$atfp_polylang_languages        = PLL()->model->get_languages_list();
 				$atfp_polylang_languages_object = array();
-				foreach ($atfp_polylang_languages as $lang) {
-					$atfp_polylang_languages_object[$lang->slug] = array('name' => $lang->name);
+				foreach ( $atfp_polylang_languages as $lang ) {
+					$atfp_polylang_languages_object[ $lang->slug ] = array( 'name' => $lang->name );
 				}
 
 				return $atfp_polylang_languages_object;
@@ -937,8 +1056,8 @@ if (! class_exists('ATFP_Helper')) {
 		 *
 		 * @return string[] Provider keys.
 		 */
-		public static function get_supported_providers(){
-			return array('chrome-built-in-ai', 'edge-built-in-ai', 'yandex-translate', 'google-translate');
+		public static function get_supported_providers() {
+			return array( 'chrome-built-in-ai', 'edge-built-in-ai', 'yandex-translate', 'google-translate' );
 		}
 
 		/**
@@ -991,8 +1110,8 @@ if (! class_exists('ATFP_Helper')) {
 				// pll_get_post_translations() includes the post itself.
 				$translations  = pll_get_post_translations( $post_id );
 				$post_language = function_exists( 'pll_get_post_language' ) ? pll_get_post_language( $post_id, 'slug' ) : '';
-				$title = get_the_title( $post_id );
-				$uri   = get_page_uri( $post_id );
+				$title         = get_the_title( $post_id );
+				$uri           = get_page_uri( $post_id );
 
 				$meta[ (string) $post_id ] = array(
 					'title'     => '' !== trim( $title ) ? $title : __( '(no title)', 'automatic-translations-for-polylang' ),
@@ -1007,67 +1126,156 @@ if (! class_exists('ATFP_Helper')) {
 			return $meta;
 		}
 
-		public static function get_default_provider(){
+		/**
+		 * Get default provider.
+		 *
+		 * @return bool
+		 */
+		public static function get_default_provider() {
 			$default_provider = sanitize_key( get_option( 'atfp_default_provider', 'google-translate' ) );
 
 			return in_array( $default_provider, self::get_active_providers(), true ) ? $default_provider : '';
 		}
 
-		public static function get_active_providers(){
-			$active_providers = get_option('atfp_enabled_providers', array());
+		/**
+		 * Get active providers.
+		 *
+		 * @return mixed
+		 */
+		public static function get_active_providers() {
+			$active_providers = get_option( 'atfp_enabled_providers', array() );
 
-			$default_active_providers = array_fill_keys(self::get_supported_providers(), true);
+			$default_active_providers = array_fill_keys( self::get_supported_providers(), true );
 
-			if($active_providers && !empty($active_providers)){
-				$active_providers_values=array_values($active_providers);
+			if ( $active_providers && ! empty( $active_providers ) ) {
+				$active_providers_values = array_values( $active_providers );
 
-				$first_value_type=gettype($active_providers_values[0]);
+				$first_value_type = gettype( $active_providers_values[0] );
 
-				if($first_value_type !== 'boolean'){
-					$update_values=array_fill_keys($active_providers_values, true);
-					update_option('atfp_enabled_providers', $update_values);
+				if ( 'boolean' !== $first_value_type ) {
+					$update_values = array_fill_keys( $active_providers_values, true );
+					update_option( 'atfp_enabled_providers', $update_values );
 				}
 			}
 
-			$active_providers=array_merge($default_active_providers, $active_providers);
-	
-			$valid_providers = self::get_supported_providers();
-	
-			$active_providers = array_filter($active_providers, function($status) {
-				return $status === true;
-			});
+			$active_providers = array_merge( $default_active_providers, $active_providers );
 
-			$active_providers = array_intersect(array_keys($active_providers), $valid_providers);
+			$valid_providers = self::get_supported_providers();
+
+			$active_providers = array_filter(
+				$active_providers,
+				function ( $status ) {
+					return true === $status;
+				}
+			);
+
+			$active_providers = array_intersect( array_keys( $active_providers ), $valid_providers );
 
 			return $active_providers;
 		}
 
 
+		/**
+		 * Get automatic translate meta fields.
+		 *
+		 * @param int $post_id Post id.
+		 *
+		 * @return mixed
+		 */
 		public static function get_automatic_translate_meta_fields( $post_id = 0 ) {
 			$allowed_fields = array(
-				'_yoast_wpseo_title'                 => array( 'status' => true, 'type' => 'string' ),
-				'_yoast_wpseo_focuskw'               => array( 'status' => true, 'type' => 'string' ),
-				'_yoast_wpseo_metadesc'              => array( 'status' => true, 'type' => 'string' ),
-				'_yoast_wpseo_bctitle'               => array( 'status' => true, 'type' => 'string' ),
-				'_yoast_wpseo_opengraph-title'       => array( 'status' => true, 'type' => 'string' ),
-				'_yoast_wpseo_opengraph-description' => array( 'status' => true, 'type' => 'string' ),
-				'_yoast_wpseo_twitter-title'         => array( 'status' => true, 'type' => 'string' ),
-				'_yoast_wpseo_twitter-description'   => array( 'status' => true, 'type' => 'string' ),
-				'rank_math_title'                    => array( 'status' => true, 'type' => 'string' ),
-				'rank_math_description'              => array( 'status' => true, 'type' => 'string' ),
-				'rank_math_focus_keyword'            => array( 'status' => true, 'type' => 'string' ),
-				'rank_math_facebook_title'           => array( 'status' => true, 'type' => 'string' ),
-				'rank_math_facebook_description'     => array( 'status' => true, 'type' => 'string' ),
-				'rank_math_twitter_title'            => array( 'status' => true, 'type' => 'string' ),
-				'rank_math_twitter_description'      => array( 'status' => true, 'type' => 'string' ),
-				'rank_math_breadcrumb_title'         => array( 'status' => true, 'type' => 'string' ),
-				'_seopress_titles_title'             => array( 'status' => true, 'type' => 'string' ),
-				'_seopress_titles_desc'              => array( 'status' => true, 'type' => 'string' ),
-				'_seopress_social_fb_title'          => array( 'status' => true, 'type' => 'string' ),
-				'_seopress_social_fb_desc'           => array( 'status' => true, 'type' => 'string' ),
-				'_seopress_social_twitter_title'     => array( 'status' => true, 'type' => 'string' ),
-				'_seopress_social_twitter_desc'      => array( 'status' => true, 'type' => 'string' ),
-				'_seopress_analysis_target_kw'       => array( 'status' => true, 'type' => 'string' ),
+				'_yoast_wpseo_title'                 => array(
+					'status' => true,
+					'type'   => 'string',
+				),
+				'_yoast_wpseo_focuskw'               => array(
+					'status' => true,
+					'type'   => 'string',
+				),
+				'_yoast_wpseo_metadesc'              => array(
+					'status' => true,
+					'type'   => 'string',
+				),
+				'_yoast_wpseo_bctitle'               => array(
+					'status' => true,
+					'type'   => 'string',
+				),
+				'_yoast_wpseo_opengraph-title'       => array(
+					'status' => true,
+					'type'   => 'string',
+				),
+				'_yoast_wpseo_opengraph-description' => array(
+					'status' => true,
+					'type'   => 'string',
+				),
+				'_yoast_wpseo_twitter-title'         => array(
+					'status' => true,
+					'type'   => 'string',
+				),
+				'_yoast_wpseo_twitter-description'   => array(
+					'status' => true,
+					'type'   => 'string',
+				),
+				'rank_math_title'                    => array(
+					'status' => true,
+					'type'   => 'string',
+				),
+				'rank_math_description'              => array(
+					'status' => true,
+					'type'   => 'string',
+				),
+				'rank_math_focus_keyword'            => array(
+					'status' => true,
+					'type'   => 'string',
+				),
+				'rank_math_facebook_title'           => array(
+					'status' => true,
+					'type'   => 'string',
+				),
+				'rank_math_facebook_description'     => array(
+					'status' => true,
+					'type'   => 'string',
+				),
+				'rank_math_twitter_title'            => array(
+					'status' => true,
+					'type'   => 'string',
+				),
+				'rank_math_twitter_description'      => array(
+					'status' => true,
+					'type'   => 'string',
+				),
+				'rank_math_breadcrumb_title'         => array(
+					'status' => true,
+					'type'   => 'string',
+				),
+				'_seopress_titles_title'             => array(
+					'status' => true,
+					'type'   => 'string',
+				),
+				'_seopress_titles_desc'              => array(
+					'status' => true,
+					'type'   => 'string',
+				),
+				'_seopress_social_fb_title'          => array(
+					'status' => true,
+					'type'   => 'string',
+				),
+				'_seopress_social_fb_desc'           => array(
+					'status' => true,
+					'type'   => 'string',
+				),
+				'_seopress_social_twitter_title'     => array(
+					'status' => true,
+					'type'   => 'string',
+				),
+				'_seopress_social_twitter_desc'      => array(
+					'status' => true,
+					'type'   => 'string',
+				),
+				'_seopress_analysis_target_kw'       => array(
+					'status' => true,
+					'type'   => 'string',
+				),
 			);
 
 			// Public filter (kept from the old editor flow): the list of the SEO meta keys that are translated. A key that the filter adds is a plain string field.
@@ -1076,7 +1284,10 @@ if (! class_exists('ATFP_Helper')) {
 
 			foreach ( (array) $seo_keys as $seo_key ) {
 				if ( is_string( $seo_key ) && '' !== $seo_key ) {
-					$filtered[ $seo_key ] = isset( $allowed_fields[ $seo_key ] ) ? $allowed_fields[ $seo_key ] : array( 'status' => true, 'type' => 'string' );
+					$filtered[ $seo_key ] = isset( $allowed_fields[ $seo_key ] ) ? $allowed_fields[ $seo_key ] : array(
+						'status' => true,
+						'type'   => 'string',
+					);
 				}
 			}
 
@@ -1144,7 +1355,10 @@ if (! class_exists('ATFP_Helper')) {
 
 				foreach ( $acf_fields as $field ) {
 					if ( isset( $field['type'], $field['name'] ) && in_array( $field['type'], array( 'text', 'textarea', 'wysiwyg' ), true ) && ! empty( $field['name'] ) ) {
-						$allowed_fields[ $field['name'] ] = array( 'status' => true, 'type' => 'string' );
+						$allowed_fields[ $field['name'] ] = array(
+							'status' => true,
+							'type'   => 'string',
+						);
 					}
 				}
 
@@ -1170,7 +1384,10 @@ if (! class_exists('ATFP_Helper')) {
 					continue;
 				}
 
-				$allowed_fields[ $key ] = array( 'status' => true, 'type' => 'string' );
+				$allowed_fields[ $key ] = array(
+					'status' => true,
+					'type'   => 'string',
+				);
 			}
 
 			return $allowed_fields;
@@ -1211,7 +1428,7 @@ if (! class_exists('ATFP_Helper')) {
 
 			foreach ( array_keys( (array) get_post_meta( $post_id ) ) as $key ) {
 				if ( '' !== $key && '_' !== $key[0] && self::is_acf_structural_field( $key, $post_id ) ) {
-					$value           = get_post_meta( $post_id, $key, true );
+					$value                                 = get_post_meta( $post_id, $key, true );
 					$hashes[ sanitize_text_field( $key ) ] = md5( sanitize_text_field( is_array( $value ) ? maybe_serialize( $value ) : $value ) );
 				}
 			}
@@ -1237,8 +1454,8 @@ if (! class_exists('ATFP_Helper')) {
 				return;
 			}
 
-			$source_meta              = get_post_meta( $source_post_id );
-			$structural_field_hashes  = self::get_acf_structural_field_hashes( $source_post_id );
+			$source_meta             = get_post_meta( $source_post_id );
+			$structural_field_hashes = self::get_acf_structural_field_hashes( $source_post_id );
 
 			foreach ( array_keys( $structural_field_hashes ) as $key ) {
 				if ( isset( $source_meta[ $key ][0] ) ) {
@@ -1401,47 +1618,61 @@ if (! class_exists('ATFP_Helper')) {
 			return $edit_link ? html_entity_decode( $edit_link ) : '';
 		}
 
-		public static function has_elementor_data(int $post_id): bool {
-			$elementor_data = get_post_meta($post_id, '_elementor_data', true);
+		/**
+		 * Has elementor data.
+		 *
+		 * @param int $post_id Post id.
+		 *
+		 * @return mixed
+		 */
+		public static function has_elementor_data( int $post_id ): bool {
+			$elementor_data = get_post_meta( $post_id, '_elementor_data', true );
 
-			if (is_array($elementor_data)) {
-				return !empty($elementor_data);
+			if ( is_array( $elementor_data ) ) {
+				return ! empty( $elementor_data );
 			}
 
-			if (!is_string($elementor_data)) {
-				return !empty($elementor_data);
+			if ( ! is_string( $elementor_data ) ) {
+				return ! empty( $elementor_data );
 			}
 
-			$elementor_data = trim($elementor_data);
+			$elementor_data = trim( $elementor_data );
 
-			if ('' === $elementor_data) {
+			if ( '' === $elementor_data ) {
 				return false;
 			}
 
-			$decoded_data = json_decode($elementor_data, true);
+			$decoded_data = json_decode( $elementor_data, true );
 
-			if (JSON_ERROR_NONE === json_last_error()) {
-				return self::elementor_data_has_widgets($decoded_data);
+			if ( JSON_ERROR_NONE === json_last_error() ) {
+				return self::elementor_data_has_widgets( $decoded_data );
 			}
 
 			return true;
 		}
 
-		private static function elementor_data_has_widgets($data): bool {
-			if (!is_array($data) || empty($data)) {
+		/**
+		 * Elementor data has widgets.
+		 *
+		 * @param mixed $data Data.
+		 *
+		 * @return bool
+		 */
+		private static function elementor_data_has_widgets( $data ): bool {
+			if ( ! is_array( $data ) || empty( $data ) ) {
 				return false;
 			}
 
-			foreach ($data as $element) {
-				if (!is_array($element)) {
+			foreach ( $data as $element ) {
+				if ( ! is_array( $element ) ) {
 					continue;
 				}
 
-				if ((isset($element['elType']) && 'widget' === $element['elType']) || !empty($element['widgetType'])) {
+				if ( ( isset( $element['elType'] ) && 'widget' === $element['elType'] ) || ! empty( $element['widgetType'] ) ) {
 					return true;
 				}
 
-				if (isset($element['elements']) && self::elementor_data_has_widgets($element['elements'])) {
+				if ( isset( $element['elements'] ) && self::elementor_data_has_widgets( $element['elements'] ) ) {
 					return true;
 				}
 			}

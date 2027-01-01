@@ -1,4 +1,10 @@
-<?php
+<?php // phpcs:disable WordPress.Files.FileName.InvalidClassFileName -- File name kept; it is loaded by this name.
+/**
+ * Marketing notices of AutoPoly.
+ *
+ * @package ATFP
+ */
+
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -6,18 +12,39 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 if ( ! class_exists( 'ATFP_Notices' ) ) :
 
+	/**
+	 * ATFP Notices.
+	 */
 	final class ATFP_Notices {
 
+		/**
+		 * Instance.
+		 *
+		 * @var mixed
+		 */
 		private static $instance = null;
 
+		/**
+		 * Notice data cache.
+		 *
+		 * @var array
+		 */
 		private $notice_data_cache = array();
 
+		/**
+		 * Constructor.
+		 */
 		private function __construct() {
 			add_action( 'admin_notices', array( $this, 'language_switcher_notice' ) );
 			add_action( 'admin_footer', array( $this, 'language_switcher_sidebar_notice' ) );
 			add_action( 'wp_ajax_atfp_notice_dismiss', array( $this, 'atfp_notice_dismiss' ) );
 		}
 
+		/**
+		 * Get instance.
+		 *
+		 * @return mixed
+		 */
 		public static function get_instance() {
 			if ( null === self::$instance ) {
 				self::$instance = new self();
@@ -25,6 +52,13 @@ if ( ! class_exists( 'ATFP_Notices' ) ) :
 			return self::$instance;
 		}
 
+		/**
+		 * Get language switcher notice config.
+		 *
+		 * @param string $notice_option Notice option.
+		 *
+		 * @return array
+		 */
 		private function get_language_switcher_notice_config( $notice_option = 'dupcap-lsdp-notice' ) {
 			return array(
 				'notice_option'       => $notice_option,
@@ -38,6 +72,13 @@ if ( ! class_exists( 'ATFP_Notices' ) ) :
 			);
 		}
 
+		/**
+		 * Get plugin notice data.
+		 *
+		 * @param mixed $config Config.
+		 *
+		 * @return mixed
+		 */
 		private function get_plugin_notice_data( $config ) {
 			$notice_option = isset( $config['notice_option'] ) ? $config['notice_option'] : '';
 
@@ -82,6 +123,14 @@ if ( ! class_exists( 'ATFP_Notices' ) ) :
 			return $this->cache_notice_data( $notice_option, $data );
 		}
 
+		/**
+		 * Cache notice data.
+		 *
+		 * @param mixed $notice_option Notice option.
+		 * @param mixed $data          Data.
+		 *
+		 * @return mixed
+		 */
 		private function cache_notice_data( $notice_option, $data ) {
 			if ( '' !== $notice_option ) {
 				$this->notice_data_cache[ $notice_option ] = $data;
@@ -89,6 +138,14 @@ if ( ! class_exists( 'ATFP_Notices' ) ) :
 			return $data;
 		}
 
+		/**
+		 * Maybe render notice.
+		 *
+		 * @param mixed $notice_option Notice option.
+		 * @param mixed $layout        Layout.
+		 *
+		 * @return void
+		 */
 		private function maybe_render_notice( $notice_option, $layout ) {
 			$data = $this->get_plugin_notice_data( $this->get_language_switcher_notice_config( $notice_option ) );
 			if ( $data ) {
@@ -96,6 +153,14 @@ if ( ! class_exists( 'ATFP_Notices' ) ) :
 			}
 		}
 
+		/**
+		 * Render notice.
+		 *
+		 * @param mixed  $data   Data.
+		 * @param string $layout Layout.
+		 *
+		 * @return void
+		 */
 		private function render_notice( $data, $layout = 'admin' ) {
 			wp_enqueue_style( 'atfp-marketing-notice', ATFP_URL . 'admin/notice/assets/css/markting-notice.min.css', array(), ATFP_V );
 			wp_enqueue_script( 'atfp-language-switcher-notice', ATFP_URL . 'admin/notice/assets/js/atfp-language-switcher-notice.min.js', array( 'jquery' ), ATFP_V, true );
@@ -122,12 +187,19 @@ if ( ! class_exists( 'ATFP_Notices' ) ) :
 				</div>';
 		}
 
+		/**
+		 * Language switcher notice.
+		 *
+		 * @return void
+		 */
 		public function language_switcher_notice() {
 			$screen = get_current_screen();
 			if ( ! $screen ) {
 				return;
 			}
 
+			// Only compared with a list of page slugs; nothing is changed, so no nonce is needed.
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			$page           = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
 			$polylang_pages = array( 'mlang', 'mlang_strings', 'mlang_settings' );
 
@@ -138,6 +210,11 @@ if ( ! class_exists( 'ATFP_Notices' ) ) :
 			$this->maybe_render_notice( 'dupcap-lsdp-notice', 'admin' );
 		}
 
+		/**
+		 * Language switcher sidebar notice.
+		 *
+		 * @return void
+		 */
 		public function language_switcher_sidebar_notice() {
 			$screen = get_current_screen();
 			if ( ! $screen || 'post' !== $screen->base ) {
@@ -147,6 +224,11 @@ if ( ! class_exists( 'ATFP_Notices' ) ) :
 			$this->maybe_render_notice( 'dupcap-lsdp-sidebar-notice', 'sidebar' );
 		}
 
+		/**
+		 * Notice dismiss.
+		 *
+		 * @return void
+		 */
 		public function atfp_notice_dismiss() {
 			if ( ! current_user_can( 'manage_options' ) ) {
 				wp_send_json_error( __( 'Unauthorized access.', 'automatic-translations-for-polylang' ) );

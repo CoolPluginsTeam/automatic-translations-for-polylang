@@ -1,7 +1,10 @@
 <?php
 /**
- * Do not access the page directly
+ * Custom post type that stores the custom block translation rules.
+ *
+ * @package ATFP
  */
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -35,22 +38,30 @@ if ( ! class_exists( 'ATFP_Custom_Block_Post' ) ) {
 
 		/**
 		 * Enqueue scripts.
+		 *
+		 * @param string $hook The hook suffix of the current admin page.
+		 *
+		 * @return void
 		 */
 		public function enqueue_scripts( $hook ) {
 			$current_screen = get_current_screen();
 			if ( is_object( $current_screen ) && 'atfp_add_blocks' === $current_screen->post_type && 'post.php' === $hook && $current_screen->is_block_editor ) {
-				wp_enqueue_script( 'atfp-add-new-block', ATFP_URL . 'assets/js/atfp-add-new-block.min.js', array( 'jquery','wp-data', 'wp-element' ), ATFP_V, true );
+				wp_enqueue_script( 'atfp-add-new-block', ATFP_URL . 'assets/js/atfp-add-new-block.min.js', array( 'jquery', 'wp-data', 'wp-element' ), ATFP_V, true );
 				wp_enqueue_style( 'atfp-supported-blocks', ATFP_URL . 'assets/css/atfp-supported-blocks.min.css', array(), ATFP_V, 'all' );
 
-				$atfp_utm_parameters='utm_source=atfp_plugin';
+				$atfp_utm_parameters = 'utm_source=atfp_plugin';
 
-				if(class_exists('ATFP_Helper')){
-					$atfp_utm_parameters=ATFP_Helper::utm_source_text();
+				if ( class_exists( 'ATFP_Helper' ) ) {
+					$atfp_utm_parameters = ATFP_Helper::utm_source_text();
 				}
 
-				wp_localize_script( 'atfp-add-new-block', 'atfpAddBlockVars', array(
-					'atfp_demo_page_url' => esc_url('https://coolplugins.net/product/automatic-translations-for-polylang/?'.sanitize_text_field($atfp_utm_parameters).'&utm_medium=page&utm_campaign=get_pro&utm_content=buy_pro'),
-				) );
+				wp_localize_script(
+					'atfp-add-new-block',
+					'atfpAddBlockVars',
+					array(
+						'atfp_demo_page_url' => esc_url( 'https://coolplugins.net/product/automatic-translations-for-polylang/?' . sanitize_text_field( $atfp_utm_parameters ) . '&utm_medium=page&utm_campaign=get_pro&utm_content=buy_pro' ),
+					)
+				);
 			}
 		}
 
@@ -61,22 +72,22 @@ if ( ! class_exists( 'ATFP_Custom_Block_Post' ) ) {
 		 * @param WP_Post|null $post The post object.
 		 * @param bool         $update Whether this is an existing post being updated.
 		 */
-		public function on_save_post( $post_id, $post, $update ) {
+		public function on_save_post( $post_id, $post, $update ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Signature of the save_post callback.
 
-			if(!current_user_can('manage_options')){
+			if ( ! current_user_can( 'manage_options' ) ) {
 				return;
 			}
 
 			if ( isset( $post->post_type ) && 'atfp_add_blocks' === $post->post_type ) {
-				
-				if(wp_is_post_autosave($post_id) || wp_is_post_revision($post_id)){
+
+				if ( wp_is_post_autosave( $post_id ) || wp_is_post_revision( $post_id ) ) {
 					return;
 				}
 
-				if (strpos($post->post_content, 'Make This Content Available for Translation') !== false) {
+				if ( strpos( $post->post_content, 'Make This Content Available for Translation' ) !== false ) {
 					update_option( 'atfp_custom_block_data', $post->post_content );
 					update_option( 'atfp_custom_block_status', 'true' );
-				}else{
+				} else {
 					delete_option( 'atfp_custom_block_data' );
 					update_option( 'atfp_custom_block_status', 'false' );
 				}
@@ -116,21 +127,21 @@ if ( ! class_exists( 'ATFP_Custom_Block_Post' ) ) {
 			);
 
 			$args = array(
-				'labels'             => $labels,
-				'public'             => false,
-				'publicly_queryable' => false,
+				'labels'              => $labels,
+				'public'              => false,
+				'publicly_queryable'  => false,
 				'exclude_from_search' => true,
-				'show_ui'            => true,
-				'show_in_menu'       => false, // Ensure it does not show in the menu
-				'query_var'          => false,
-				'rewrite'            => array( 'slug' => 'automatic-translation' ),
-				'capability_type'    => 'page',
-				'has_archive'        => false,
-				'hierarchical'       => true,
-				'menu_position'      => 0,
-				'show_in_rest'       => true,
-				'supports'           => array( 'editor' ), // Added support for excerpt and thumbnail
-				'capabilities'       => array(
+				'show_ui'             => true,
+				'show_in_menu'        => false, // Ensure it does not show in the menu.
+				'query_var'           => false,
+				'rewrite'             => array( 'slug' => 'automatic-translation' ),
+				'capability_type'     => 'page',
+				'has_archive'         => false,
+				'hierarchical'        => true,
+				'menu_position'       => 0,
+				'show_in_rest'        => true,
+				'supports'            => array( 'editor' ), // Added support for excerpt and thumbnail.
+				'capabilities'        => array(
 					'create_post'  => false,
 					'create_posts' => false,
 					'delete_post'  => false,
@@ -138,17 +149,16 @@ if ( ! class_exists( 'ATFP_Custom_Block_Post' ) ) {
 					'delete_posts' => false,
 					'edit_posts'   => 'edit_pages',
 					'edit_pages'   => 'edit_pages',
-					'edit_page'    => 'edit_pages'
+					'edit_page'    => 'edit_pages',
 				),
 			);
 
 			register_post_type( 'atfp_add_blocks', $args );
 
-
 			ATFP_Helper::get_custom_block_post_id();
 		}
 	}
 
-	// Initialize the class
+	// Initialize the class.
 	Atfp_Custom_Block_Post::get_instance();
 }

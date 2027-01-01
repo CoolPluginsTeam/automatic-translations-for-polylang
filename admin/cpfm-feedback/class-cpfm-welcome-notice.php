@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:disable Universal.NamingConventions.NoReservedKeywordParameterNames.defaultFound,PSR2.Methods.MethodDeclaration.Underscore -- Shared feedback library: kept as it is so it stays in sync with the other plugins that ship it.
 /**
  * CPFM Welcome Notice — the one-time "major update is here" announcement.
  *

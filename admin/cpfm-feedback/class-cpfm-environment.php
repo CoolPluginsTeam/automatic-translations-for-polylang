@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:disable Universal.Operators.DisallowShortTernary.Found,Universal.CodeAnalysis.ConstructorDestructorReturn.ReturnValueFound -- Shared feedback library: kept as it is so it stays in sync with the other plugins that ship it.
 /**
  * CPFM Environment — shared non-sensitive site snapshot for feedback payloads.
  *
