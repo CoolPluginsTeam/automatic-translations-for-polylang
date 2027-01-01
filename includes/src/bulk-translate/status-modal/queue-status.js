@@ -585,13 +585,15 @@ const QueueStatus = ({ prefix, onDestory, postIds = [], selectedLanguages = [], 
         ? list.reduce((sum, job) => sum + (isClosed(job) ? 100 : Math.min(99, percentOf(job))), 0) / list.length
         : 0;
 
-    // The cards at the end of a run: rows done, cancelled and failed rows, pages, time from the first queue to the last close.
+    // The cards at the end of a run: rows done, cancelled and failed rows, pages, characters (when the queue sends them), time from the first queue to the last close.
     const pageIds = [...new Set(list.map((job) => `${job.run_id}-${job.source_id}`))];
     const rowsDone = list.filter((job) => ['done', 'done_warn'].includes(job.state)).length;
     const stamp = (value) => Date.parse(`${String(value).replace(' ', 'T')}Z`);
     const queuedAt = list.map((job) => stamp(job.queued_at)).filter((value) => value > 0);
     const closedAt = list.map((job) => stamp(job.closed_at)).filter((value) => value > 0);
     const seconds = queuedAt.length > 0 && closedAt.length > 0 ? Math.max(0, Math.round((Math.max(...closedAt) - Math.min(...queuedAt)) / 1000)) : 0;
+    const hasChars = list.some((job) => undefined !== job.char_count);
+    const chars = list.reduce((sum, job) => sum + (Number(job.char_count) || 0), 0);
 
     // The progress card: the row being worked on (else the next open one), pages with every row closed, time since the first queue.
     const activeJob = list.find((job) => WORKING_STATES.includes(job.state)) || list.find((job) => !isClosed(job) && !needsLanguagePack(job)) || list.find((job) => !isClosed(job));
@@ -929,6 +931,15 @@ const QueueStatus = ({ prefix, onDestory, postIds = [], selectedLanguages = [], 
                                         <strong className={`${prefix}-result-card-value`}>{pageIds.length}</strong>
                                     </div>
                                 </div>
+                                {hasChars && (
+                                    <div className={`${prefix}-result-card info`}>
+                                        <span className="dashicons dashicons-translation" aria-hidden="true"></span>
+                                        <div>
+                                            <span className={`${prefix}-result-card-label`}>{__('Total Characters', 'automatic-translations-for-polylang')}</span>
+                                            <strong className={`${prefix}-result-card-value`}>{chars.toLocaleString()}</strong>
+                                        </div>
+                                    </div>
+                                )}
                                 <div className={`${prefix}-result-card time`}>
                                     <span className="dashicons dashicons-clock" aria-hidden="true"></span>
                                     <div>

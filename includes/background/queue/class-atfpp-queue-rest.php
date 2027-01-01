@@ -967,6 +967,7 @@ if ( ! class_exists( 'ATFPP_Queue_REST' ) ) {
 				'state'           => $state,
 				'message'         => (string) $row['last_error'],
 				'segments_done'   => (int) $row['segments_done'],
+				'char_count'      => isset( $row['char_count'] ) ? (int) $row['char_count'] : 0,
 				'segment_count'   => (int) $row['segment_count'],
 				'warnings'        => is_array( $warnings ) ? $warnings : array(),
 				'target_id'       => $target,
