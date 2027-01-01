@@ -200,7 +200,20 @@ if (! class_exists('AutoPoly')) {
 						'ajax_url' => esc_url(admin_url('admin-ajax.php')),
 						'nonce' => wp_create_nonce('atfp_update_enabled_providers'),
 						'buy_pro_url' => $buy_pro_url,
-						'dashboard_url' => esc_url(admin_url('admin.php?page=polylang-atfp-dashboard&tab=dashboard'))
+						'dashboard_url' => esc_url(admin_url('admin.php?page=polylang-atfp-dashboard&tab=dashboard')),
+						// The "Test Connection" popup of the Chrome AI and Edge AI setup: only strings that the script writes at runtime.
+						'test_translation' => array(
+							'maxLength' => 200,
+							'texts'     => array(
+								/* translators: 1: characters typed, 2: maximum allowed characters. */
+								'charCount'      => __( '%1$d / %2$d characters', 'automatic-translations-for-polylang' ),
+								'outPlaceholder' => __( 'The translation will appear here.', 'automatic-translations-for-polylang' ),
+								'run'            => __( 'Run test', 'automatic-translations-for-polylang' ),
+								'running'        => __( 'Translating...', 'automatic-translations-for-polylang' ),
+								'failed'         => __( 'The test failed.', 'automatic-translations-for-polylang' ),
+								'noLanguages'    => __( 'Add a second language in Polylang before testing a translation.', 'automatic-translations-for-polylang' ),
+							),
+						),
 					);
 
 					wp_localize_script('atfp-dashboard-script', 'atfpSettingsScriptData', $dashboard_data);

@@ -408,3 +408,154 @@ jQuery(function($) {
         });
     }
 });
+
+
+/**
+ * "Test Connection" popup of the Chrome AI and Edge AI setup on the Dashboard tab.
+ *
+ * The button of the setup box raises `cais:test-connection` with what the popup needs: the name of the
+ * browser AI, the languages whose packs are installed and a translate() function that runs in the browser.
+ */
+jQuery(function ($) {
+    const config = window.atfpSettingsScriptData && window.atfpSettingsScriptData.test_translation;
+    const $modal = $('#atfp-test-modal');
+
+    if (!config || !$modal.length) {
+        return;
+    }
+
+    const texts = config.texts || {};
+    const $target = $('#atfp-test-target');
+    const $sample = $('#atfp-test-sample');
+    const $charCount = $('#atfp-test-char-count');
+    const $output = $('#atfp-test-output');
+    const $note = $('#atfp-test-note');
+    const $runBtn = $('#atfp-test-run');
+    const $providerName = $('#atfp-test-provider-name');
+    const $modelName = $('#atfp-test-model-name');
+    let tester = null;
+    let cancelled = false;
+
+    const fillTargets = (languages) => {
+        $target.empty();
+
+        languages.forEach((language) => {
+            $target.append($('<option></option>').attr('value', language.code).text(language.name));
+        });
+    };
+
+    const updateCharCount = () => {
+        if (texts.charCount) {
+            $charCount.text(texts.charCount.replace('%1$d', $sample.val().length).replace('%2$d', config.maxLength || 0));
+        }
+    };
+
+    const updateRunButtonState = () => {
+        $runBtn.prop('disabled', !$target.children().length || !$sample.val().trim());
+    };
+
+    const resetOutput = () => {
+        $output.removeClass('cais-out-ok cais-out-error')
+            .html($('<span class="cais-placeholder cais-muted"></span>').text(texts.outPlaceholder || ''));
+        $note.text('');
+        $modal.find('.atfp-test-modal-error').remove();
+    };
+
+    const showError = (message, detail) => {
+        $output.removeClass('cais-out-ok').addClass('cais-out-error').text(texts.failed || 'The test failed.');
+
+        const $box = $('<div class="atfp-test-modal-error"></div>').text(message || '');
+
+        if (detail && detail !== message) {
+            $box.append($('<span class="atfp-test-modal-error-detail"></span>').text(detail));
+        }
+
+        $modal.find('.atfp-test-modal-error').remove();
+        $modal.find('.atfp-test-modal-body').append($box);
+    };
+
+    const finishRun = () => {
+        $runBtn.prop('disabled', false).text(texts.run || 'Run test');
+    };
+
+    const closeModal = () => {
+        cancelled = true;
+        $modal.addClass('atfp-hidden').attr('aria-hidden', 'true');
+        finishRun();
+    };
+
+    const openModal = (detail) => {
+        tester = detail;
+        cancelled = false;
+        $providerName.text(detail.providerName);
+        $modelName.text(detail.providerName + ' Translation');
+        fillTargets(detail.languages || []);
+        resetOutput();
+        updateCharCount();
+        $modal.removeClass('atfp-hidden').attr('aria-hidden', 'false');
+
+        if (!$target.children().length) {
+            showError(texts.noLanguages || '');
+            $runBtn.prop('disabled', true);
+            return;
+        }
+
+        updateRunButtonState();
+        $target.trigger('focus');
+    };
+
+    const runTest = () => {
+        const targetLanguage = $target.val();
+
+        if (!tester || !targetLanguage || !$sample.val().trim()) {
+            return;
+        }
+
+        resetOutput();
+        cancelled = false;
+        $runBtn.prop('disabled', true).text(texts.running || 'Translating...');
+        $output.html($('<span class="cais-muted"></span>').text(texts.running || 'Translating...'));
+
+        tester.translate($sample.val(), targetLanguage).then((result) => {
+            if (cancelled) {
+                return;
+            }
+
+            $output.removeClass('cais-out-error').addClass('cais-out-ok').text(result.translation);
+            $note.text(result.note);
+            finishRun();
+        }).catch((error) => {
+            if (cancelled) {
+                return;
+            }
+
+            showError(tester.errorMessage, error && error.message);
+            finishRun();
+        });
+    };
+
+    // Raised by the Test Connection button of the Chrome AI or Edge AI card.
+    document.addEventListener('cais:test-connection', (event) => openModal(event.detail));
+
+    $modal.on('click', '.atfp-test-modal-close', closeModal);
+
+    // Backdrop click, but not clicks inside the dialog.
+    $modal.on('click', function (event) {
+        if (event.target === this) {
+            closeModal();
+        }
+    });
+
+    $(document).on('keyup', (event) => {
+        if ('Escape' === event.key && !$modal.hasClass('atfp-hidden')) {
+            closeModal();
+        }
+    });
+
+    $runBtn.on('click', runTest);
+    $target.on('change', resetOutput);
+    $sample.on('input', () => {
+        updateCharCount();
+        updateRunButtonState();
+    });
+});

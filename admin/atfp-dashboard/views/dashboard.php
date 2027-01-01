@@ -237,5 +237,52 @@ $atfp_video_poster_alt  = 'https://i.ytimg.com/vi/' . $atfp_video_id . '/hqdefau
 
 	</div>
 
+	<?php if ( ! empty( $atfp_polylang_languages ) ) : ?>
+		<div id="atfp-test-modal" class="atfp-test-modal atfp-hidden" role="dialog" aria-modal="true" aria-labelledby="atfp-test-modal-title" aria-hidden="true">
+			<div class="atfp-test-modal-content">
+				<div class="atfp-test-modal-header">
+					<h2 id="atfp-test-modal-title"><?php esc_html_e( 'Test Connection', 'automatic-translations-for-polylang' ); ?></h2>
+					<button type="button" class="atfp-test-modal-close" aria-label="<?php esc_attr_e( 'Close', 'automatic-translations-for-polylang' ); ?>">&times;</button>
+				</div>
+
+				<div class="atfp-test-modal-body">
+					<div class="cais-preview-section" style="display:block;">
+						<div class="cais-preview-header">
+							<strong id="atfp-test-provider-name"></strong>
+							<span class="cais-muted"><?php esc_html_e( 'Translates a sample string so you can see the real result before translating a page.', 'automatic-translations-for-polylang' ); ?></span>
+						</div>
+
+						<div class="cais-lang-row">
+							<span class="cais-lang-fixed" id="atfp-test-model-name"></span>
+							<span class="cais-lang-arrow">&#8594;</span>
+							<select id="atfp-test-target" class="cais-lang-select" aria-label="<?php esc_attr_e( 'Translate into', 'automatic-translations-for-polylang' ); ?>"></select>
+						</div>
+
+						<div class="cais-preview-grid">
+							<div class="cais-preview-col">
+								<label for="atfp-test-sample"><?php esc_html_e( 'Sample text', 'automatic-translations-for-polylang' ); ?></label>
+								<textarea id="atfp-test-sample" rows="3" maxlength="200"><?php echo esc_textarea( 'Hello world' ); ?></textarea>
+								<span class="cais-count cais-muted" id="atfp-test-char-count"></span>
+							</div>
+							<div class="cais-preview-col">
+								<label for="atfp-test-output"><?php esc_html_e( 'Translation', 'automatic-translations-for-polylang' ); ?></label>
+								<div class="cais-preview-out" id="atfp-test-output">
+									<span class="cais-placeholder cais-muted"><?php esc_html_e( 'The translation will appear here.', 'automatic-translations-for-polylang' ); ?></span>
+								</div>
+							</div>
+						</div>
+
+						<div class="cais-preview-actions">
+							<button type="button" class="cais-btn cais-btn-primary atfp-dashboard-btn primary" id="atfp-test-run">
+								<?php esc_html_e( 'Run test', 'automatic-translations-for-polylang' ); ?>
+							</button>
+							<span class="cais-preview-note cais-muted" id="atfp-test-note"></span>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	<?php endif; ?>
+
 	<?php require_once ATFP_DIR_PATH . $file_prefix . 'footer.php'; ?>
 </div>

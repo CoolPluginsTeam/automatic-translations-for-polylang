@@ -1713,3 +1713,115 @@ li.atfp-engine-row.is-default {
         width: 100%;
     }
 }
+
+/* Test Connection popup of the Chrome AI and Edge AI setup. */
+.atfp-hidden {
+    display: none;
+}
+
+/* Translation test popup
+   Shell only. The body reuses the .cais-* preview styles from
+   chrome-ai-setup-framework.css, which is already enqueued on this screen. */
+.atfp-test-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(2px);
+}
+
+/* Beats the .atfp-hidden rule, which the display:flex above would win against. */
+.atfp-test-modal.atfp-hidden {
+    display: none;
+}
+
+.atfp-test-modal-content {
+    width: 720px;
+    max-width: 100%;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+.atfp-test-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #e2e4e7;
+}
+
+.atfp-test-modal-header h2 {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+.atfp-test-modal-close {
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    font-size: 22px;
+    line-height: 1;
+    color: #50575e;
+    cursor: pointer;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 4px;
+}
+
+.atfp-test-modal-close:hover,
+.atfp-test-modal-close:focus {
+    color: #d63638;
+    border-color: #d63638;
+}
+
+.atfp-test-modal-body {
+    padding: 20px;
+    overflow: auto;
+}
+
+/* The shared preview section already carries its own border and padding. */
+.atfp-test-modal-body .cais-preview-section {
+    margin: 0;
+}
+
+/* Shown next to a model select, and inside the test dialog, while the chosen
+   model differs from the saved one. */
+.atfp-test-modal-error {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-left: 4px solid #d63638;
+    background: #fcf0f1;
+    color: #8a2424;
+    font-size: 13px;
+}
+
+.atfp-test-modal-error-hint {
+    display: block;
+    margin-top: 6px;
+    color: #50575e;
+}
+
+.atfp-test-modal-error-detail {
+    display: block;
+    margin-top: 6px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 12px;
+    color: #646970;
+    word-break: break-word;
+}
+
+@media screen and (max-width: 782px) {
+    .atfp-test-modal-content {
+        width: 100%;
+    }
+}
